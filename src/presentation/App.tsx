@@ -3,11 +3,12 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import type { Nivel } from '../domain/niveis';
-import { estaLiberado, nivelSugerido, type Resultado } from '../domain/progresso';
+import { estaLiberado, type Resultado } from '../domain/progresso';
 import type { Instalacao } from '../services/instalacao';
 import type { ServicoDeJogadores } from '../services/servicoDeJogadores';
 import type { ServicoDePreferencias } from '../services/servicoDePreferencias';
@@ -36,11 +37,14 @@ export function App({ servicos }: { readonly servicos: Servicos }): ReactNode {
   const { jogadores, preferencias, instalacao } = servicos;
   const pedida = useRota();
   const estado = useSyncExternalStore(jogadores.assinar, jogadores.ver);
-  const { dispensouInstalacao } = useSyncExternalStore(preferencias.assinar, preferencias.ver);
+  const { dispensouInstalacao, tema } = useSyncExternalStore(
+    preferencias.assinar,
+    preferencias.ver,
+  );
   const { progresso } = estado;
-  // O endereço de um nível fechado mostra a lista.
+  // O endereço de um nível fechado mostra o que falta para abrir.
   const fechado = pedida.tela === 'jogo' && !estaLiberado(progresso, pedida.nivel);
-  const rota: Rota = fechado ? { tela: 'niveis', tamanho: null } : pedida;
+  const rota: Rota = fechado ? { ...pedida, tela: 'niveis' } : pedida;
 
   useEffect(() => {
     document.title = tituloDa(rota);
@@ -68,20 +72,16 @@ export function App({ servicos }: { readonly servicos: Servicos }): ReactNode {
     case 'jogadores':
       return <TelaDeJogadores servico={jogadores} estado={estado} />;
     case 'tempos':
-      return (
-        <TelaDeTempos
-          estado={estado}
-          todos={jogadores.progressoDeTodos()}
-          tamanho={rota.tamanho ?? nivelSugerido(progresso).tamanho}
-        />
-      );
+      return <TelaDeTempos estado={estado} todos={jogadores.progressoDeTodos()} tema={tema} />;
     case 'niveis': {
       // Quem ainda não montou nenhum nível não sabe se quer o jogo na tela inicial.
       const convidar = progresso.size > 0 && !dispensouInstalacao;
       return (
         <TelaDeNiveis
           estado={estado}
-          tamanho={rota.tamanho}
+          nivel={rota.nivel}
+          tema={tema}
+          aoEscolherTema={(escolhido) => preferencias.escolherTema(escolhido)}
           convite={
             convidar && (
               <ConviteParaInstalar
@@ -104,6 +104,8 @@ interface PropriedadesDoJogo {
 function Jogo({ nivel, servicos: { jogadores, preferencias, sons } }: PropriedadesDoJogo) {
   const { progresso } = useSyncExternalStore(jogadores.assinar, jogadores.ver);
   const { mudo } = useSyncExternalStore(preferencias.assinar, preferencias.ver);
+  // Se outra aba escolher outro tema, a partida aberta segue com o dela.
+  const [{ tema }] = useState(preferencias.ver);
   const guardarVitoria = useCallback(
     (resultado: Resultado) => jogadores.concluir(nivel, resultado).novoRecorde,
     [jogadores, nivel],
@@ -117,6 +119,7 @@ function Jogo({ nivel, servicos: { jogadores, preferencias, sons } }: Propriedad
     <Suspense fallback={<p className="carregando">{TEXTOS.carregando}</p>}>
       <TelaDeJogo
         nivel={nivel}
+        tema={tema}
         recorde={progresso.get(nivel.id) ?? null}
         aoVencer={guardarVitoria}
         sons={sons}
@@ -131,7 +134,7 @@ function tituloDa(rota: Rota): string {
   switch (rota.tela) {
     case 'jogo': {
       const { nivel } = rota;
-      return `${nomeDoTamanho(nivel.tamanho)}, ${nomeDoNivel(nivel)} · ${TEXTOS.jogo}`;
+      return `${nomeDoNivel(nivel)}, ${nomeDoTamanho(nivel)} · ${TEXTOS.jogo}`;
     }
     case 'jogadores':
       return `${TEXTOS.jogadores.titulo} · ${TEXTOS.jogo}`;

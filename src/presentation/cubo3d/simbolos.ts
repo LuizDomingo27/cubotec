@@ -1,4 +1,4 @@
-import type { Tecnologia } from '../../domain/colecoes';
+import type { Tecnologia } from '../../domain/temas';
 
 export interface Simbolo {
   /** Fundo do adesivo. Nunca é a cor do logo oficial da tecnologia. */

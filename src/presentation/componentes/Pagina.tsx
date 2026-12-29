@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import type { Jogador } from '../../domain/jogadores';
 import {
   ENDERECO_DOS_JOGADORES,
+  ENDERECO_DOS_TEMPOS,
   enderecoDosNiveis,
-  enderecoDosTempos,
   seguirSemEmpilhar,
   type Rota,
 } from '../rota';
@@ -15,14 +15,12 @@ import './pagina.css';
 interface Propriedades {
   readonly tela: Exclude<Rota['tela'], 'jogo'>;
   readonly jogador: Jogador;
-  /** O tamanho aberto, que acompanha o jogador de uma tela para a outra. */
-  readonly tamanho?: number;
   readonly rodape?: ReactNode;
   readonly children: ReactNode;
 }
 
 /** A moldura das telas fora do jogo. No celular, a navegação fica ao alcance do polegar. */
-export function Pagina({ tela, jogador, tamanho, rodape, children }: Propriedades): ReactNode {
+export function Pagina({ tela, jogador, rodape, children }: Propriedades): ReactNode {
   const atual = (cada: Propriedades['tela']) =>
     // A tela já aberta não entra de novo no histórico: o voltar pareceria quebrado.
     cada === tela ? ({ 'aria-current': 'page', onClick: seguirSemEmpilhar } as const) : {};
@@ -34,11 +32,11 @@ export function Pagina({ tela, jogador, tamanho, rodape, children }: Propriedade
           {TEXTOS.jogo}
         </span>
         <nav className="navegacao" aria-label={TEXTOS.navegacao}>
-          <a href={enderecoDosNiveis(tamanho)} {...atual('niveis')}>
+          <a href={enderecoDosNiveis()} {...atual('niveis')}>
             <IconeNiveis />
             {TEXTOS.niveis.titulo}
           </a>
-          <a href={enderecoDosTempos(tamanho)} {...atual('tempos')}>
+          <a href={ENDERECO_DOS_TEMPOS} {...atual('tempos')}>
             <IconeTempos />
             {TEXTOS.tempos.titulo}
           </a>

@@ -1,8 +1,13 @@
 import { expect, it } from 'vitest';
-import { NIVEIS } from '../../../src/domain/niveis';
+import type { Situacao } from '../../../src/domain/progresso';
 import type { Vista } from '../../../src/presentation/jogo/controleDaPartida';
-import { avisoDaPartida, nomeDoDestino, TEXTOS } from '../../../src/presentation/textos';
-import { nivel } from '../../apoio/niveis';
+import {
+  avisoDaPartida,
+  fraseDaSituacao,
+  sinalDaSituacao,
+  TEXTOS,
+} from '../../../src/presentation/textos';
+import { nivelDoTamanho } from '../../apoio/niveis';
 
 const JOGANDO: Vista = {
   etapa: 'jogando',
@@ -25,15 +30,22 @@ it('reiniciar avisa que o cubo é outro: sem animação, a troca pode passar des
   expect(avisoDaPartida({ ...pronta, reiniciada: true })).toContain('Cubo embaralhado de novo');
 });
 
-it('o convite para jogar diz o nível e o tamanho', () => {
-  expect(TEXTOS.niveis.jogarQual(nivel('2x2-1'))).toBe('Jogar o nível 1 do 2×2');
-  expect(TEXTOS.niveis.jogarQual(nivel('3x3-8'))).toBe('Jogar o nível Mestre do 3×3');
+it('diz em que pé está o nível, por extenso e no espaço curto do cartão', () => {
+  const dizer = (situacao: Situacao, tamanho = 3) => [
+    fraseDaSituacao(nivelDoTamanho(tamanho), situacao),
+    sinalDaSituacao(situacao),
+  ];
+  expect(dizer({ estado: 'aberto' }, 2)).toEqual(['Comece por aqui', 'Próximo']);
+  expect(dizer({ estado: 'aberto' })).toEqual(['Próximo nível', 'Próximo']);
+  expect(dizer({ estado: 'montado', recorde: 62_300 })).toEqual(['Montado em 1:02,3', '1:02,3']);
+  expect(dizer({ estado: 'montado', recorde: null })).toEqual(['Montado com dica', 'Com dica']);
+  expect(dizer({ estado: 'fechado', chave: nivelDoTamanho(2) })).toEqual(['Fechado', 'Fechado']);
 });
 
-it('depois da vitória, o botão diz para onde vai', () => {
-  expect(nomeDoDestino(nivel('2x2-1'), nivel('2x2-2'))).toBe('Nível 2');
-  expect(nomeDoDestino(nivel('2x2-7'), nivel('2x2-8'))).toBe('Mestre');
-  expect(nomeDoDestino(nivel('2x2-7'), nivel('3x3-1'))).toBe('Cubo 3×3');
+it('o nível fechado diz como abrir', () => {
+  expect(TEXTOS.niveis.comoAbrir(nivelDoTamanho(2))).toBe(
+    'Monte o 2×2 para abrir. Com dica também vale.',
+  );
 });
 
 it('o teclado só fala das camadas de dentro nos cubos que têm', () => {
@@ -42,11 +54,4 @@ it('o teclado só fala das camadas de dentro nos cubos que têm', () => {
   expect(teclasDeDentro(2)).toBeUndefined();
   expect(teclasDeDentro(3)).toEqual(['2']);
   expect(teclasDeDentro(5)).toEqual(['2', '3']);
-});
-
-it('a chamada da tela de níveis acompanha o progresso', () => {
-  const montou = (quantos: number) => new Map(NIVEIS.slice(0, quantos).map(({ id }) => [id, 1]));
-  expect(TEXTOS.niveis.chamada(montou(0))).toBe('Comece por aqui');
-  expect(TEXTOS.niveis.chamada(montou(31))).toBe('Próximo nível');
-  expect(TEXTOS.niveis.chamada(montou(32))).toContain('Tudo montado');
 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Nivel } from '../../domain/niveis';
 import type { Resultado } from '../../domain/progresso';
+import type { Tema } from '../../domain/temas';
 import type { Sons } from '../../services/sons';
 import { carregarLetra } from '../carregarLetra';
 import { CenaDoCubo } from '../cubo3d/cenaDoCubo';
@@ -15,9 +16,10 @@ interface PartidaNaTela {
   readonly vista: Vista;
 }
 
-/** Abre o cubo 3D de um nível e acompanha a partida. O nível não muda depois de aberto. */
+/** Abre o cubo 3D de um nível e acompanha a partida. O nível e o tema não mudam depois de abertos. */
 export function usePartida(
   nivel: Nivel,
+  tema: Tema,
   aoVencer: (resultado: Resultado) => boolean,
   sons: Sons,
 ): PartidaNaTela {
@@ -47,7 +49,7 @@ export function usePartida(
         cena = new CenaDoCubo({
           elemento,
           tamanho: nivel.tamanho,
-          colecao: nivel.colecao,
+          tema,
           aoComecarGiro: controle.aoComecarGiro,
           aoGirar: controle.aoGirar,
           aoEncaixar: () => sons.encaixe(),
@@ -69,7 +71,7 @@ export function usePartida(
       controle.desligar();
       cena?.destruir();
     };
-  }, [controle, nivel, sons]);
+  }, [controle, nivel, tema, sons]);
 
   useEffect(() => {
     const aoEsconder = () => {

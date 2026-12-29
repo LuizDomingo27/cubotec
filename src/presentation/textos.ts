@@ -1,6 +1,9 @@
+import { quantasPecas } from '../domain/cubo';
 import { MAXIMO_DE_JOGADORES } from '../domain/jogadores';
-import { ehMestre, NIVEIS, niveisDoTamanho, type Nivel } from '../domain/niveis';
-import type { Progresso } from '../domain/progresso';
+import { NIVEIS, type Nivel } from '../domain/niveis';
+import type { Situacao } from '../domain/progresso';
+import type { Tema } from '../domain/temas';
+import { formatarTempo } from './formatarTempo';
 import type { Vista } from './jogo/controleDaPartida';
 
 interface Atalho {
@@ -9,7 +12,7 @@ interface Atalho {
 }
 
 /**
- * Os textos das telas. Os nomes das coleções e das tecnologias estão em domain/colecoes.ts,
+ * Os textos das telas. Os nomes dos temas e das tecnologias estão em domain/temas.ts,
  * e o apelido do primeiro jogador, em domain/jogadores.ts.
  */
 export const TEXTOS = {
@@ -21,25 +24,20 @@ export const TEXTOS = {
 
   niveis: {
     titulo: 'Níveis',
-    montados: 'Níveis montados',
-    chamada: (progresso: Progresso) => {
-      if (progresso.size === 0) return 'Comece por aqui';
-      return progresso.size < NIVEIS.length
-        ? 'Próximo nível'
-        : 'Tudo montado. Agora, bata seus tempos';
-    },
-    lista: (tamanho: number) => `Níveis do cubo ${nomeDoTamanho(tamanho)}`,
-    fechados: (tamanho: number, chave: Nivel) =>
-      `O ${nomeDoTamanho(tamanho)} abre quando você montar o ${nivelNoMeioDaFrase(chave)}.`,
-    comDica: 'Com dica',
-    fechado: 'Fechado',
+    embaralhado: ({ tamanho }: Nivel) => `${quantasPecas(tamanho)} peças, totalmente embaralhado`,
+    comoAbrir: (chave: Nivel) =>
+      `Monte o ${nomeDoTamanho(chave)} para abrir. Com dica também vale.`,
+    irPara: (nivel: Nivel) => `Ir para o ${nomeDoTamanho(nivel)}`,
     semGuardar: 'Este navegador não está guardando seus tempos. Eles somem quando a página fechar.',
     jogar: 'Jogar',
-    jogarQual: (nivel: Nivel) => `Jogar o ${nivelNoMeioDaFrase(nivel)}`,
-    giros: ({ giros }: Nivel) => `${giros} ${giros === 1 ? 'giro' : 'giros'}`,
+    jogarQual: (nivel: Nivel) => `Jogar o ${nomeDoTamanho(nivel)}`,
   },
 
-  tamanhos: 'Tamanho do cubo',
+  tema: {
+    titulo: 'Tema',
+    /** Duas das tecnologias que aparecem no desenho. */
+    exemplos: ({ tecnologias }: Tema) => `${tecnologias.frente}, ${tecnologias.cima}`,
+  },
 
   instalar: {
     botao: 'Instale o jogo para abrir direto da tela inicial, em tela cheia e sem internet.',
@@ -53,8 +51,7 @@ export const TEXTOS = {
   tempos: {
     titulo: 'Tempos',
     explicacao: 'Os melhores tempos de quem joga neste aparelho. Partida com dica não entra.',
-    vazio: (tamanho: number) =>
-      `Ninguém tem tempo no ${nomeDoTamanho(tamanho)} ainda. Monte um nível sem dica para abrir a tabela.`,
+    vazio: 'Ninguém tem tempo ainda. Monte um cubo sem dica para abrir a tabela.',
     semTempo: 'Sem tempo',
   },
 
@@ -82,9 +79,9 @@ export const TEXTOS = {
 
   partida: {
     voltar: 'Níveis',
-    regua: ({ tamanho, numero }: Nivel) => `Nível ${numero} de ${niveisDoTamanho(tamanho).length}`,
-    cubo: ({ tamanho, colecao }: Nivel) =>
-      `Cubo ${nomeDoTamanho(tamanho)}, coleção ${colecao.nome}`,
+    regua: ({ numero }: Nivel) => `Nível ${numero} de ${NIVEIS.length}`,
+    cubo: (nivel: Nivel, tema: Tema) => `Cubo ${nomeDoTamanho(nivel)}, tema ${tema.nome}`,
+    proximo: (nivel: Nivel) => `Cubo ${nomeDoTamanho(nivel)}`,
     silenciar: 'Silenciar',
     ligarSom: 'Ligar o som',
     giros: 'Giros',
@@ -126,22 +123,38 @@ export const TEXTOS = {
   },
 } as const;
 
-export function nomeDoTamanho(tamanho: number): string {
+export function nomeDoTamanho({ tamanho }: Nivel): string {
   return `${tamanho}×${tamanho}`;
 }
 
-export function nomeDoNivel(nivel: Nivel): string {
-  return ehMestre(nivel) ? 'Nível Mestre' : `Nível ${nivel.numero}`;
+export function nomeDoNivel({ numero }: Nivel): string {
+  return `Nível ${numero}`;
 }
 
-/** O nome de um nível no botão de quem acabou de montar outro. */
-export function nomeDoDestino(montado: Nivel, destino: Nivel): string {
-  if (destino.tamanho !== montado.tamanho) return `Cubo ${nomeDoTamanho(destino.tamanho)}`;
-  return ehMestre(destino) ? 'Mestre' : nomeDoNivel(destino);
+/** Em que pé está o nível, por extenso. */
+export function fraseDaSituacao({ numero }: Nivel, situacao: Situacao): string {
+  switch (situacao.estado) {
+    case 'montado': {
+      const { recorde } = situacao;
+      return recorde === null ? 'Montado com dica' : `Montado em ${formatarTempo(recorde)}`;
+    }
+    case 'aberto':
+      return numero === 1 ? 'Comece por aqui' : 'Próximo nível';
+    case 'fechado':
+      return 'Fechado';
+  }
 }
 
-function nivelNoMeioDaFrase(nivel: Nivel): string {
-  return `${nomeDoNivel(nivel).replace('Nível', 'nível')} do ${nomeDoTamanho(nivel.tamanho)}`;
+/** O mesmo, no espaço curto do cartão. */
+export function sinalDaSituacao(situacao: Situacao): string {
+  switch (situacao.estado) {
+    case 'montado':
+      return situacao.recorde === null ? 'Com dica' : formatarTempo(situacao.recorde);
+    case 'aberto':
+      return 'Próximo';
+    case 'fechado':
+      return 'Fechado';
+  }
 }
 
 /** A frase perto do cubo, que diz o que está acontecendo ou o que fazer agora. */

@@ -1,5 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import type { Tecnologia } from '../../domain/colecoes';
+import type { Tecnologia } from '../../domain/temas';
 import { APARENCIA } from './aparencia';
 import { SIMBOLOS } from './simbolos';
 

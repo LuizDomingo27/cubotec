@@ -1,5 +1,5 @@
 import { Vector2 } from 'three';
-import type { Colecao } from '../../domain/colecoes';
+import type { Tema } from '../../domain/temas';
 import {
   camadaDaPeca,
   criarCubo,
@@ -57,7 +57,7 @@ interface MovimentoDaCamada extends Pick<
 interface OpcoesDaCena {
   readonly elemento: HTMLElement;
   readonly tamanho: number;
-  readonly colecao: Colecao;
+  readonly tema: Tema;
   /** O jogador começou a mover uma camada. */
   readonly aoComecarGiro: () => void;
   /** A camada movida pelo jogador parou. O giro é nulo quando ela voltou ao lugar. */
@@ -91,7 +91,7 @@ export class CenaDoCubo implements CuboNaTela {
   /** Lança erro se o navegador não oferecer WebGL. */
   constructor(private readonly opcoes: OpcoesDaCena) {
     this.cubo = criarCubo(opcoes.tamanho);
-    this.modelo = criarModeloDoCubo(this.cubo, opcoes.colecao);
+    this.modelo = criarModeloDoCubo(this.cubo, opcoes.tema);
     this.modelo.grupo.quaternion.copy(VISTA_INICIAL);
     this.posicionarPecas();
     this.modelo.atualizar();

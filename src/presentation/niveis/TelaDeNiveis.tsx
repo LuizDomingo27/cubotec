@@ -1,151 +1,136 @@
 import type { ReactNode } from 'react';
-import { niveisDoTamanho, nivelQueLibera, type Nivel } from '../../domain/niveis';
-import { estaLiberado, nivelSugerido, type Progresso } from '../../domain/progresso';
+import { NIVEIS, type Nivel } from '../../domain/niveis';
+import { nivelSugerido, situacaoDoNivel, type Progresso } from '../../domain/progresso';
+import type { Tema } from '../../domain/temas';
 import type { EstadoDosJogadores } from '../../services/servicoDeJogadores';
-import { AbasDeTamanho } from '../componentes/AbasDeTamanho';
 import { IconeContinuar, IconeFechado, IconeMontado } from '../componentes/Icones';
-import { Montados } from '../componentes/Montados';
 import { Pagina } from '../componentes/Pagina';
 import { CuboDesenhado } from '../desenho/CuboDesenhado';
-import { formatarTempo } from '../formatarTempo';
-import { enderecoDoNivel, enderecoDosNiveis } from '../rota';
-import { nomeDoNivel, nomeDoTamanho, TEXTOS } from '../textos';
+import { enderecoDaPartida, enderecoDosNiveis, seguirSemEmpilhar } from '../rota';
+import { fraseDaSituacao, nomeDoNivel, nomeDoTamanho, sinalDaSituacao, TEXTOS } from '../textos';
+import { EscolhaDeTema } from './EscolhaDeTema';
 import './niveis.css';
 
 interface Propriedades {
   readonly estado: EstadoDosJogadores;
-  /** Nulo mostra o tamanho em que o jogador está. */
-  readonly tamanho: number | null;
+  /** Nulo abre no nível em que o jogador está. */
+  readonly nivel: Nivel | null;
+  readonly tema: Tema;
+  readonly aoEscolherTema: (tema: Tema) => void;
   readonly convite: ReactNode;
 }
 
-export function TelaDeNiveis({ estado, tamanho, convite }: Propriedades): ReactNode {
+/** Os níveis em cima e, embaixo, o escolhido: o cubo, o tema e o botão de jogar. */
+export function TelaDeNiveis(propriedades: Propriedades): ReactNode {
+  const { estado, nivel, tema, aoEscolherTema, convite } = propriedades;
   const { jogador, progresso, guardando } = estado;
-  const sugerido = nivelSugerido(progresso);
-  const aberto = tamanho ?? sugerido.tamanho;
+  const escolhido = nivel ?? nivelSugerido(progresso);
   return (
-    <Pagina tela="niveis" jogador={jogador} tamanho={aberto} rodape={TEXTOS.semLigacao}>
+    <Pagina tela="niveis" jogador={jogador} rodape={TEXTOS.semLigacao}>
       {!guardando && (
         <p className="alerta" role="status">
           {TEXTOS.niveis.semGuardar}
         </p>
       )}
-      <Chamada nivel={sugerido} progresso={progresso} />
-      {convite}
-      <section className="niveis">
-        <div className="cabeca-da-secao">
-          <h2>{TEXTOS.niveis.titulo}</h2>
-          <AbasDeTamanho tamanho={aberto} progresso={progresso} enderecoDe={enderecoDosNiveis} />
-        </div>
-        <ListaDeNiveis key={aberto} tamanho={aberto} progresso={progresso} sugerido={sugerido} />
+      <nav className="lista-de-niveis" aria-label={TEXTOS.niveis.titulo}>
+        {NIVEIS.map((cada) => (
+          <CartaoDoNivel
+            key={cada.id}
+            nivel={cada}
+            tema={tema}
+            progresso={progresso}
+            escolhido={cada.id === escolhido.id}
+          />
+        ))}
+      </nav>
+      <section className="nivel-escolhido">
+        <Ficha key={escolhido.id} nivel={escolhido} tema={tema} progresso={progresso} />
+        <EscolhaDeTema tema={tema} aoEscolher={aoEscolherTema} />
       </section>
+      {convite}
     </Pagina>
   );
 }
 
-interface PropriedadesDaChamada {
+interface PropriedadesDoNivel {
   readonly nivel: Nivel;
+  readonly tema: Tema;
   readonly progresso: Progresso;
 }
 
-/** O nível em que o jogador está, a um toque de jogar. */
-function Chamada({ nivel, progresso }: PropriedadesDaChamada) {
-  const { colecao, tamanho } = nivel;
+function CartaoDoNivel({
+  nivel,
+  tema,
+  progresso,
+  escolhido,
+}: PropriedadesDoNivel & { readonly escolhido: boolean }) {
+  const situacao = situacaoDoNivel(progresso, nivel);
+  const { estado } = situacao;
   return (
-    <section className="chamada">
-      <div className="nivel-da-chamada">
-        <p className="apagado">{TEXTOS.niveis.chamada(progresso)}</p>
-        <h1>
-          <span className="apagado">{nomeDoTamanho(tamanho)}</span> {nomeDoNivel(nivel)}
-        </h1>
-        <p>
-          {colecao.nome}, {TEXTOS.niveis.giros(nivel)}
-        </p>
-      </div>
-      <CuboDesenhado nivel={nivel} montado={progresso.has(nivel.id)} comSimbolos />
-      <a
-        className="botao principal"
-        href={enderecoDoNivel(nivel)}
-        aria-label={TEXTOS.niveis.jogarQual(nivel)}
-      >
-        <IconeContinuar />
-        {TEXTOS.niveis.jogar}
-      </a>
-      <div className="andamento">
-        <span className="apagado">{TEXTOS.niveis.montados}</span>
-        <Montados progresso={progresso} />
-      </div>
-    </section>
-  );
-}
-
-interface PropriedadesDaLista {
-  readonly tamanho: number;
-  readonly progresso: Progresso;
-  readonly sugerido: Nivel;
-}
-
-function ListaDeNiveis({ tamanho, progresso, sugerido }: PropriedadesDaLista) {
-  const niveis = niveisDoTamanho(tamanho);
-  const [primeiro] = niveis;
-  const chave = primeiro && !estaLiberado(progresso, primeiro) && nivelQueLibera(primeiro);
-  return (
-    <div className="conteudo-da-aba">
-      {chave && (
-        <p className="aviso-de-fechado">
-          <IconeFechado />
-          {TEXTOS.niveis.fechados(tamanho, chave)}
-        </p>
-      )}
-      <ol className="lista-de-niveis" aria-label={TEXTOS.niveis.lista(tamanho)}>
-        {niveis.map((nivel) => (
-          <li key={nivel.id} data-estado={estadoDoNivel(progresso, nivel, sugerido)}>
-            <CartaoDoNivel nivel={nivel} progresso={progresso} />
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-interface PropriedadesDoCartao {
-  readonly nivel: Nivel;
-  readonly progresso: Progresso;
-}
-
-function CartaoDoNivel({ nivel, progresso }: PropriedadesDoCartao) {
-  const montado = progresso.has(nivel.id);
-  const liberado = estaLiberado(progresso, nivel);
-  const conteudo = (
-    <>
+    <a
+      className="opcao cartao"
+      href={enderecoDosNiveis(nivel)}
+      aria-current={escolhido ? 'page' : undefined}
+      data-estado={estado}
+      // Passear pelos níveis não enche o histórico: voltar sai da tela.
+      onClick={seguirSemEmpilhar}
+    >
+      <CuboDesenhado nivel={nivel} tema={tema} montado={estado === 'montado'} />
       <span className="numero">{nomeDoNivel(nivel)}</span>
+      <strong>{nomeDoTamanho(nivel)}</strong>
       <span className="sinal-do-nivel">
-        {montado && <IconeMontado />}
-        {!liberado && <IconeFechado />}
+        {estado === 'montado' && <IconeMontado />}
+        {estado === 'fechado' && <IconeFechado />}
+        {sinalDaSituacao(situacao)}
       </span>
-      <CuboDesenhado nivel={nivel} montado={montado} />
-      <strong>{nivel.colecao.nome}</strong>
-      <span className="giros">{TEXTOS.niveis.giros(nivel)}</span>
-      <span className="tempo">{tempoDoCartao(nivel, progresso)}</span>
-    </>
-  );
-  if (!liberado) return <div className="cartao">{conteudo}</div>;
-  return (
-    <a className="cartao" href={enderecoDoNivel(nivel)}>
-      {conteudo}
     </a>
   );
 }
 
-function tempoDoCartao(nivel: Nivel, progresso: Progresso): string {
-  if (!estaLiberado(progresso, nivel)) return TEXTOS.niveis.fechado;
-  const recorde = progresso.get(nivel.id);
-  if (recorde === undefined) return TEXTOS.niveis.jogar;
-  return recorde === null ? TEXTOS.niveis.comDica : formatarTempo(recorde);
+/** O nível escolhido, a um toque de jogar ou, se estiver fechado, de ir para o que falta. */
+function Ficha({ nivel, tema, progresso }: PropriedadesDoNivel) {
+  const situacao = situacaoDoNivel(progresso, nivel);
+  const { estado } = situacao;
+  return (
+    <div className="ficha" data-estado={estado}>
+      <div className="nome-do-nivel">
+        <p className="apagado">{fraseDaSituacao(nivel, situacao)}</p>
+        <h1>
+          <span className="apagado">{nomeDoNivel(nivel)}</span> {nomeDoTamanho(nivel)}
+        </h1>
+        <p>
+          {estado === 'fechado'
+            ? TEXTOS.niveis.comoAbrir(situacao.chave)
+            : TEXTOS.niveis.embaralhado(nivel)}
+        </p>
+      </div>
+      <CuboDesenhado nivel={nivel} tema={tema} montado={estado === 'montado'} comSimbolos />
+      {estado === 'fechado' ? (
+        <IrParaOQueFalta destino={nivelSugerido(progresso)} />
+      ) : (
+        <Jogar nivel={nivel} />
+      )}
+    </div>
+  );
 }
 
-function estadoDoNivel(progresso: Progresso, nivel: Nivel, sugerido: Nivel) {
-  if (progresso.has(nivel.id)) return 'feito';
-  if (nivel === sugerido) return 'atual';
-  return estaLiberado(progresso, nivel) ? 'aberto' : 'fechado';
+function Jogar({ nivel }: { readonly nivel: Nivel }) {
+  return (
+    <a
+      className="botao principal"
+      href={enderecoDaPartida(nivel)}
+      aria-label={TEXTOS.niveis.jogarQual(nivel)}
+    >
+      <IconeContinuar />
+      {TEXTOS.niveis.jogar}
+    </a>
+  );
+}
+
+function IrParaOQueFalta({ destino }: { readonly destino: Nivel }) {
+  return (
+    <a className="botao" href={enderecoDosNiveis(destino)} onClick={seguirSemEmpilhar}>
+      {TEXTOS.niveis.irPara(destino)}
+    </a>
+  );
 }

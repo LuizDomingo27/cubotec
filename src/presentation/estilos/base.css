@@ -98,16 +98,6 @@ button {
   overflow: visible;
 }
 
-/* O conteúdo troca junto com a aba: a entrada curta evita o estalo da lista inteira mudando. */
-.conteudo-da-aba {
-  opacity: 1;
-  transition: opacity 160ms ease;
-
-  @starting-style {
-    opacity: 0;
-  }
-}
-
 .botao,
 .botao-de-icone {
   display: inline-flex;
@@ -201,14 +191,46 @@ button {
   }
 }
 
+/* ---------- um cartão entre outros, para escolher ---------- */
+
+.opcao {
+  border: 1px solid var(--borda);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--toque),
+    border-color var(--realce),
+    background-color var(--realce);
+}
+
+.opcao:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:hover {
+    border-color: var(--borda-forte);
+    background: var(--superficie-alta);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .botao,
   .botao-de-icone {
     transition: background-color var(--realce);
   }
 
+  .opcao {
+    transition:
+      border-color var(--realce),
+      background-color var(--realce);
+  }
+
   .botao:active:not(:disabled),
-  .botao-de-icone:active {
+  .botao-de-icone:active,
+  .opcao:active {
     transform: none;
   }
 }

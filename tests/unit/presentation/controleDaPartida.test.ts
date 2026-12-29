@@ -13,7 +13,7 @@ import {
   ControleDaPartida,
   type CuboNaTela,
 } from '../../../src/presentation/jogo/controleDaPartida';
-import { nivel } from '../../apoio/niveis';
+import { nivelDoTamanho } from '../../apoio/niveis';
 
 /** Com o sorteio em zero, o embaralhamento de 1 giro é este. */
 const EMBARALHADO: Giro = { eixo: 'x', camada: 0, quartos: 1 };
@@ -151,7 +151,7 @@ function novoJogo(giros: number) {
   const vitorias: Resultado[] = [];
   const cubo = new CuboDeMentira();
   const controle = new ControleDaPartida({
-    nivel: { ...nivel(1), giros },
+    nivel: { ...nivelDoTamanho(2), giros },
     sortear: () => 0,
     agora: () => relogio.agora,
     aoVencer: (resultado) => {

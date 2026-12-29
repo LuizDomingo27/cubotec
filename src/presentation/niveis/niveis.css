@@ -6,37 +6,120 @@
   font-size: var(--letra-media);
 }
 
-/* ---------- o próximo nível ---------- */
+/* ---------- os quatro níveis ---------- */
 
-.chamada {
+.lista-de-niveis {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cartao {
+  display: grid;
+  justify-items: center;
+  padding: 12px 4px 10px;
+  border-radius: var(--canto-do-cartao);
+  background: var(--superficie);
+  font-size: var(--letra-pequena);
+  white-space: nowrap;
+}
+
+.cartao .cubo-desenhado {
+  width: 44px;
+  margin-bottom: 8px;
+}
+
+.cartao .numero {
+  color: var(--apagado);
+}
+
+.cartao strong {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.sinal-do-nivel {
+  display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 4px;
+  color: var(--apagado);
+}
+
+/* No cartão estreito só cabe a palavra; o desenho já mostra montado ou apagado. */
+.sinal-do-nivel .icone {
+  display: none;
+  width: 14px;
+  height: 14px;
+}
+
+.cartao[data-estado='montado'] .sinal-do-nivel {
+  color: var(--texto);
+}
+
+.cartao[data-estado='montado'] .icone {
+  color: var(--certo);
+}
+
+.cartao[data-estado='aberto'] .sinal-do-nivel {
+  color: var(--sinal);
+}
+
+.cartao[aria-current] {
+  border-color: var(--sinal);
+  background: var(--superficie-alta);
+}
+
+.cartao[data-estado='fechado'] .cubo-desenhado,
+.ficha[data-estado='fechado'] .cubo-desenhado {
+  filter: saturate(0.6);
+  opacity: 0.4;
+}
+
+/* ---------- o nível escolhido ---------- */
+
+.nivel-escolhido {
+  display: grid;
+  gap: 24px;
   padding: 20px;
   border: 1px solid var(--borda);
   border-radius: var(--canto-grande);
   background: linear-gradient(160deg, var(--superficie-alta), var(--superficie) 60%);
 }
 
-.nivel-da-chamada {
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  opacity: 1;
+  transition: opacity 160ms ease;
+
+  /* O cubo troca de tamanho com o nível: a entrada curta evita o estalo. */
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.nome-do-nivel {
   display: grid;
   gap: 4px;
 }
 
-.chamada .cubo-desenhado {
+.nome-do-nivel p {
+  text-wrap: balance;
+}
+
+.nome-do-nivel h1 span {
+  white-space: nowrap;
+}
+
+.ficha .cubo-desenhado {
   width: 112px;
 }
 
-.chamada .botao,
-.andamento {
+.ficha .botao {
   grid-column: 1 / -1;
-}
-
-.andamento {
-  display: grid;
-  gap: 4px;
-  font-size: var(--letra-pequena);
 }
 
 /* ---------- convite para instalar ---------- */
@@ -59,191 +142,90 @@
   font-size: var(--letra-media);
 }
 
-/* ---------- a lista ---------- */
-
-.niveis {
-  display: grid;
-  gap: 16px;
-}
-
-.cabeca-da-secao {
-  display: grid;
-  gap: 12px;
-}
-
-.aviso-de-fechado {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 16px;
-  color: var(--apagado);
-  font-size: var(--letra-media);
-  text-wrap: balance;
-}
-
-.lista-de-niveis {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.cartao {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  height: 100%;
-  padding: 14px;
-  border: 1px solid var(--borda);
-  border-radius: var(--canto-do-cartao);
-  background: var(--superficie);
-  font-size: var(--letra-pequena);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.cartao .numero,
-.cartao .giros {
-  white-space: nowrap;
-  color: var(--apagado);
-}
-
-.sinal-do-nivel {
-  justify-self: end;
-  height: 20px;
-  color: var(--apagado);
-}
-
-.sinal-do-nivel .icone {
-  width: 20px;
-  height: 20px;
-}
-
-.cartao .cubo-desenhado {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: 84px;
-  margin: 10px 0 14px;
-}
-
-.cartao strong {
-  grid-column: 1 / -1;
-  overflow: hidden;
-  font-size: var(--letra-media);
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cartao .tempo {
-  justify-self: end;
-  font-weight: 600;
-}
-
-a.cartao {
-  touch-action: manipulation;
-  -webkit-touch-callout: none;
-  transition:
-    transform var(--toque),
-    border-color var(--realce),
-    background-color var(--realce);
-}
-
-a.cartao:active {
-  transform: scale(0.98);
-}
-
-[data-estado='feito'] .sinal-do-nivel {
-  color: var(--certo);
-}
-
-[data-estado='atual'] .cartao {
-  border-color: var(--sinal);
-}
-
-[data-estado='atual'] .tempo {
-  color: var(--sinal);
-}
-
-[data-estado='fechado'] .cartao {
-  background: none;
-  color: var(--apagado);
-}
-
-[data-estado='fechado'] .cubo-desenhado {
-  filter: saturate(0.6);
-  opacity: 0.4;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a.cartao:hover {
-    background: var(--superficie-alta);
-  }
-
-  [data-estado]:not([data-estado='atual']) a.cartao:hover {
-    border-color: var(--borda-forte);
-  }
-}
-
 @media (min-width: 700px) {
-  /* O cubo encosta no texto, e a barra vai até o fim: nada fica solto no meio. */
-  .chamada {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    column-gap: 32px;
-    row-gap: 24px;
-    padding: 28px 36px;
-  }
-
-  .chamada .cubo-desenhado {
-    grid-area: 1 / 1 / 3 / 2;
-    width: clamp(150px, 17vw, 200px);
-    margin-right: 8px;
-  }
-
-  .nivel-da-chamada {
-    grid-column: 2 / 4;
-    align-self: end;
-  }
-
-  .chamada .botao {
-    grid-column: 2;
-    align-self: start;
-    min-width: 168px;
-    min-height: 56px;
-    font-size: 1.0625rem;
-  }
-
-  .andamento {
-    grid-column: 3;
-    align-self: start;
-    padding-top: 4px;
-  }
-
-  .cabeca-da-secao {
-    grid-template-columns: 1fr minmax(360px, 520px);
-    align-items: center;
-  }
-
   .lista-de-niveis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
 
   .cartao {
-    padding: 16px 18px;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 16px;
+    padding: 14px 16px;
   }
 
   .cartao .cubo-desenhado {
-    width: 96px;
-    margin: 4px 0 10px;
+    grid-row: 1 / 4;
+    align-self: center;
+    width: 52px;
+    margin: 0;
+  }
+
+  .nivel-escolhido {
+    gap: 32px;
+    padding: 28px 32px;
+  }
+
+  .ficha {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px 36px;
+  }
+
+  .ficha .cubo-desenhado {
+    grid-area: 1 / 1 / 3 / 2;
+    width: 180px;
+  }
+
+  .nome-do-nivel {
+    align-self: end;
+  }
+
+  .ficha .botao {
+    grid-column: 2;
+    place-self: start;
+    min-width: 168px;
+    min-height: 56px;
+    font-size: 1.0625rem;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  a.cartao {
-    transition: background-color var(--realce);
+@media (min-width: 1000px) {
+  .cartao {
+    column-gap: 20px;
+    padding: 16px 24px;
   }
 
-  a.cartao:active {
-    transform: none;
+  .cartao .cubo-desenhado {
+    width: 68px;
+  }
+
+  .sinal-do-nivel .icone {
+    display: block;
+  }
+
+  .nivel-escolhido {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 456px);
+    align-items: center;
+    gap: 40px;
+    padding: 36px 40px;
+  }
+
+  .ficha .cubo-desenhado {
+    width: clamp(180px, 19vw, 236px);
+  }
+}
+
+/* Na tela alta o painel cresce, para não sobrar um vão embaixo dele. */
+@media (min-width: 1240px) and (min-height: 860px) {
+  .cartao {
+    padding-block: 22px;
+  }
+
+  .nivel-escolhido {
+    padding-block: 48px;
+  }
+
+  .ficha .cubo-desenhado {
+    width: 312px;
   }
 }

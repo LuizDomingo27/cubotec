@@ -1,3 +1,4 @@
+import { TEMAS, type Tema } from '../domain/temas';
 import { tentarNoAparelho, type ArmazenamentoIndisponivelError } from './armazenamento';
 import { Ouvintes } from './ouvintes';
 
@@ -7,9 +8,15 @@ export interface Preferencias {
   readonly mudo: boolean;
   /** Já fechou o convite para instalar o jogo. */
   readonly dispensouInstalacao: boolean;
+  /** Os símbolos dos cubos, em qualquer nível. */
+  readonly tema: Tema;
 }
 
-export const PREFERENCIAS_INICIAIS: Preferencias = { mudo: false, dispensouInstalacao: false };
+export const PREFERENCIAS_INICIAIS: Preferencias = {
+  mudo: false,
+  dispensouInstalacao: false,
+  tema: TEMAS[0],
+};
 
 /** Os dois métodos lançam ArmazenamentoIndisponivelError quando o aparelho não colabora. */
 export interface RepositorioDePreferencias {
@@ -34,6 +41,10 @@ export class ServicoDePreferencias {
 
   alternarSom(): void {
     this.trocar({ mudo: !this.preferencias.mudo });
+  }
+
+  escolherTema(tema: Tema): void {
+    this.trocar({ tema });
   }
 
   dispensarInstalacao(): void {

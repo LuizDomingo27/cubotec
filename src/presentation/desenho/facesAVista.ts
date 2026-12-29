@@ -26,10 +26,9 @@ export function facesAVista(cubo: Cubo): Record<FaceAVista, Face[]> {
   return { cima: ler(cubo, 'cima'), frente: ler(cubo, 'frente'), direita: ler(cubo, 'direita') };
 }
 
-/** O cubo que ilustra um nível, com os giros dele. É sempre o mesmo: a semente é o próprio nível. */
-export function embaralhadoDoNivel({ tamanho, numero, giros }: Nivel): Cubo {
-  const semente = Number(`${tamanho}${numero}`);
-  return embaralhar(criarCubo(tamanho), giros, sorteioFixo(semente)).cubo;
+/** O cubo que ilustra um nível. É sempre o mesmo: a semente é o próprio tamanho. */
+export function embaralhadoDoNivel({ tamanho, giros }: Nivel): Cubo {
+  return embaralhar(criarCubo(tamanho), giros, sorteioFixo(tamanho)).cubo;
 }
 
 function ler(cubo: Cubo, face: FaceAVista): Face[] {

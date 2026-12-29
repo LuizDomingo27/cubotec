@@ -1,6 +1,7 @@
 import { useId, useMemo, type ReactNode } from 'react';
 import { criarCubo, type Face } from '../../domain/cubo';
 import type { Nivel } from '../../domain/niveis';
+import type { Tema } from '../../domain/temas';
 import { APARENCIA } from '../cubo3d/aparencia';
 import { SIMBOLOS, type Simbolo } from '../cubo3d/simbolos';
 import { embaralhadoDoNivel, FACES_A_VISTA, facesAVista, type FaceAVista } from './facesAVista';
@@ -32,20 +33,21 @@ const LUGAR_DA_FACE: Readonly<Record<FaceAVista, string>> = {
 
 interface Propriedades {
   readonly nivel: Nivel;
-  /** Montado, ou embaralhado com a dificuldade do nível. */
+  readonly tema: Tema;
   readonly montado: boolean;
   /** Em um desenho pequeno, os símbolos viram sujeira: ficam só as cores. */
   readonly comSimbolos?: boolean;
 }
 
 /** O cubo de um nível em um desenho leve, sem abrir o 3D. */
-export function CuboDesenhado({ nivel, montado, comSimbolos = false }: Propriedades): ReactNode {
+export function CuboDesenhado(propriedades: Propriedades): ReactNode {
+  const { nivel, tema, montado, comSimbolos = false } = propriedades;
   const id = useId();
   const faces = useMemo(
     () => facesAVista(montado ? criarCubo(nivel.tamanho) : embaralhadoDoNivel(nivel)),
     [nivel, montado],
   );
-  const { tamanho, colecao } = nivel;
+  const { tamanho } = nivel;
   const escala = 1 / (tamanho * LADO);
   const usados = new Set(FACES_A_VISTA.flatMap((face) => faces[face]));
   return (
@@ -55,7 +57,7 @@ export function CuboDesenhado({ nivel, montado, comSimbolos = false }: Proprieda
           <Adesivo
             key={face}
             id={`${id}${face}`}
-            simbolo={SIMBOLOS[colecao.tecnologias[face]]}
+            simbolo={SIMBOLOS[tema.tecnologias[face]]}
             comSimbolos={comSimbolos}
           />
         ))}

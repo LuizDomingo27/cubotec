@@ -102,6 +102,11 @@ export function criarCubo(tamanho: number): Cubo {
   return { tamanho, pecas };
 }
 
+/** Só as peças de fora contam: por dentro, o cubo é oco. */
+export function quantasPecas(tamanho: number): number {
+  return tamanho ** 3 - (tamanho - 2) ** 3;
+}
+
 /** Gira uma camada e devolve o novo cubo. Lança CamadaInvalidaError se ela não existir. */
 export function girar(cubo: Cubo, giro: Giro): Cubo {
   if (!Number.isInteger(giro.camada) || giro.camada < 0 || giro.camada >= cubo.tamanho) {
