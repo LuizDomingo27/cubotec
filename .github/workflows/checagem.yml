@@ -1,0 +1,57 @@
+# Tipos, linter, testes e build, só na PR da dev para a main (mais o disparo à
+# mão). Não tem segredo e não acessa nada de produção.
+name: Checagem
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: checagem-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  regras:
+    name: Regras
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  telas:
+    name: Telas
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:telas
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: telas-com-falha
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
