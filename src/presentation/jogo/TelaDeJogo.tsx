@@ -48,10 +48,13 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
 
   return (
     <main className="tela-de-jogo" data-etapa={etapa}>
-      <header className="topo">
-        <a className="voltar" href={enderecoDosNiveis(nivel)}>
+      <header className="capsula">
+        <a
+          className="botao-redondo"
+          href={enderecoDosNiveis(nivel)}
+          aria-label={TEXTOS.partida.voltar}
+        >
           <IconeVoltar />
-          {TEXTOS.partida.voltar}
         </a>
         <div className="titulo-do-jogo">
           <h1>
@@ -59,11 +62,11 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
           </h1>
           <Regua nivel={nivel} />
         </div>
-        <div className="fim-do-topo">
+        <div className="fim-da-capsula">
           {etapa === 'jogando' && (
             <button
               type="button"
-              className="botao-de-icone"
+              className="botao-redondo"
               aria-label={TEXTOS.partida.pausar}
               onClick={() => controle.pausar()}
             >
@@ -72,7 +75,7 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
           )}
           <button
             type="button"
-            className="botao-de-icone"
+            className="botao-redondo"
             aria-label={mudo ? TEXTOS.partida.ligarSom : TEXTOS.partida.silenciar}
             onClick={aoAlternarSom}
           >
@@ -104,7 +107,7 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
       </div>
 
       <section className="painel">
-        <div className="marcador">
+        <div className="miolo marcador">
           <Cronometro controle={controle} contando={etapa === 'jogando'} />
           <dl className="medidas">
             <div>
@@ -151,7 +154,7 @@ function estadoDoTraco(numero: number, atual: number): 'antes' | 'atual' | 'depo
 
 function Teclado({ tamanho }: { readonly tamanho: number }) {
   return (
-    <section className="teclado">
+    <section className="miolo teclado">
       <h2>{TEXTOS.partida.teclado}</h2>
       <dl>
         {TEXTOS.partida.atalhos(tamanho).map(({ teclas, efeito }) => (
@@ -175,37 +178,46 @@ interface PropriedadesDosComandos {
 }
 
 function ComandosDaPartida({ vista, controle }: PropriedadesDosComandos) {
+  const { partida } = TEXTOS;
   const emJogo = vista.etapa === 'pronta' || vista.etapa === 'jogando';
   return (
     <div className="comandos">
-      <button
-        type="button"
-        className="botao"
-        disabled={!vista.podeDesfazer}
-        onClick={() => controle.desfazer()}
-      >
-        <IconeDesfazer />
-        {TEXTOS.partida.desfazer}
-      </button>
-      <button
-        type="button"
-        className="botao"
-        disabled={!emJogo}
-        onClick={() => controle.pedirDica()}
-      >
-        <IconeDica />
-        {TEXTOS.partida.dica}
-      </button>
-      <button
-        type="button"
-        className="botao"
-        disabled={!emJogo}
-        onClick={() => controle.recomecar()}
-      >
-        <IconeEmbaralhar />
-        {TEXTOS.partida.reiniciar}
-      </button>
+      <Acao
+        nome={partida.desfazer}
+        icone={<IconeDesfazer />}
+        desligada={!vista.podeDesfazer}
+        aoTocar={() => controle.desfazer()}
+      />
+      <Acao
+        nome={partida.dica}
+        icone={<IconeDica />}
+        desligada={!emJogo}
+        aoTocar={() => controle.pedirDica()}
+      />
+      <Acao
+        nome={partida.reiniciar}
+        icone={<IconeEmbaralhar />}
+        desligada={!emJogo}
+        aoTocar={() => controle.recomecar()}
+      />
     </div>
+  );
+}
+
+interface PropriedadesDaAcao {
+  readonly nome: string;
+  readonly icone: ReactNode;
+  readonly desligada: boolean;
+  readonly aoTocar: () => void;
+}
+
+/** Um disco com o nome embaixo. */
+function Acao({ nome, icone, desligada, aoTocar }: PropriedadesDaAcao) {
+  return (
+    <button type="button" className="acao" disabled={desligada} onClick={aoTocar}>
+      <span className="disco">{icone}</span>
+      {nome}
+    </button>
   );
 }
 

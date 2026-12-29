@@ -2,7 +2,7 @@ import { expect, GIRAR_CIMA, GIRAR_ESQUERDA, test } from './apoio';
 
 test('monta o 2×2, guarda o recorde e segue para o 3×3 @todos', async ({ page, jogo }) => {
   await page.goto('/');
-  const nivel2 = page.getByRole('link', { name: /^Nível 2/ });
+  const nivel2 = page.getByRole('link', { name: /Nível 2/ });
   await expect(nivel2).toContainText('Fechado');
   await page.getByRole('link', { name: 'Jogar o 2×2' }).click();
   await jogo.esperarPronta();
@@ -24,7 +24,7 @@ test('monta o 2×2, guarda o recorde e segue para o 3×3 @todos', async ({ page,
   await page.goBack();
   await page.reload();
   await expect(nivel2).toContainText('Próximo');
-  await expect(page.getByRole('link', { name: /^Nível 1/ })).toContainText(tempo ?? '');
+  await expect(page.getByRole('link', { name: /Nível 1/ })).toContainText(tempo ?? '');
 });
 
 test('desfaz o giro, mesmo com a camada ainda assentando', async ({ page, jogo }) => {
@@ -96,8 +96,8 @@ test('com dica também libera o próximo nível, mas sem recorde', async ({ page
   await jogo.montarO2x2();
   await expect(page.getByRole('status')).toHaveText('Montado com dica, sem valer recorde');
   await page.getByRole('link', { name: 'Níveis' }).click();
-  await expect(page.getByRole('link', { name: /^Nível 1/ })).toContainText('Com dica');
-  await expect(page.getByRole('link', { name: /^Nível 2/ })).toContainText('Próximo');
+  await expect(page.getByRole('link', { name: /Nível 1/ })).toContainText('Com dica');
+  await expect(page.getByRole('link', { name: /Nível 2/ })).toContainText('Próximo');
 });
 
 test('quem pede menos movimento também joga e recebe dica', async ({ page, jogo }) => {
@@ -137,7 +137,7 @@ test.describe('do 3×3 em diante', () => {
     await jogo.arrastar(GIRAR_CIMA);
     await expect(jogo.tela).toHaveAttribute('data-etapa', 'montada');
     await page.getByRole('link', { name: 'Ver os níveis' }).click();
-    await expect(page.getByRole('link', { name: /^Nível 4/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Nível 4/ })).toHaveAttribute(
       'aria-current',
       'page',
     );

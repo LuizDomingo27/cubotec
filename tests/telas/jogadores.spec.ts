@@ -26,6 +26,25 @@ test('cada jogador tem os próprios níveis, e a tabela compara os tempos', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nível 4 5×5');
 });
 
+test('a tela de níveis diz de quem é o progresso', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Jogador 1 montou 3 de 4')).toBeVisible();
+  await entrarComo(page, 'Bia');
+  await expect(page.getByText('Bia montou 0 de 4')).toBeVisible();
+});
+
+test('no computador, um quadro ao lado mostra quem está jogando', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'No celular, ele repetiria a lista de jogadores');
+  const quadro = page.locator('.quadro-do-jogador');
+  await page.goto('/#/tempos');
+  await expect(quadro).toContainText('Jogador 1');
+  await expect(quadro).toContainText('3/4');
+  await entrarComo(page, 'Bia');
+  await page.goto('/#/jogadores');
+  await expect(quadro).toContainText('Bia');
+  await expect(quadro).toContainText('0/4');
+});
+
 test('troca o apelido e recusa o que já existe', async ({ page }) => {
   await entrarComo(page, 'Bia');
   await page.goto('/#/jogadores');

@@ -8,38 +8,37 @@
     'aviso' auto
     'comandos' auto / minmax(0, 1fr);
   height: 100dvh;
-  padding: env(safe-area-inset-top) max(var(--margem), env(safe-area-inset-right))
-    calc(env(safe-area-inset-bottom) + 16px) max(var(--margem), env(safe-area-inset-left));
+  padding: calc(env(safe-area-inset-top) + 10px) max(var(--margem), env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 14px) max(var(--margem), env(safe-area-inset-left));
   overflow: hidden;
 }
 
-.tela-de-jogo .topo {
+/* ---------- topo: uma cápsula ---------- */
+
+.capsula {
   grid-area: topo;
   display: grid;
+  /* As pontas têm a mesma largura: o nome do nível fica no meio de verdade. */
   grid-template-columns: 1fr auto 1fr;
-  min-height: 56px;
+  align-items: center;
+  padding: 6px;
+  border-radius: var(--redondo);
+  background: var(--superficie);
+  box-shadow: var(--sombra-da-capsula);
 }
 
-/* ---------- topo ---------- */
-
-.voltar {
-  display: inline-flex;
-  align-items: center;
+.capsula > .botao-redondo {
   justify-self: start;
-  gap: 4px;
-  min-height: var(--alvo);
-  margin-left: -7px;
-  padding-right: 12px;
-  color: var(--apagado);
-  font-size: var(--letra-media);
-  font-weight: 550;
-  touch-action: manipulation;
+}
+
+.capsula .botao-redondo {
+  box-shadow: none;
 }
 
 .titulo-do-jogo {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .titulo-do-jogo h1 {
@@ -49,11 +48,10 @@
   white-space: nowrap;
 }
 
-.fim-do-topo {
+.fim-da-capsula {
   display: flex;
   justify-content: flex-end;
-  /* O ícone tem folga em volta: sem isto, ele parece fora da margem. */
-  margin-right: -13px;
+  gap: 6px;
 }
 
 .regua {
@@ -62,9 +60,9 @@
 }
 
 .regua i {
-  width: 10px;
-  height: 4px;
-  border-radius: 2px;
+  width: 18px;
+  height: 5px;
+  border-radius: var(--redondo);
   background: var(--trilho);
 }
 
@@ -129,6 +127,7 @@
 
 /* No celular, as partes dele se espalham pela tela. */
 .painel {
+  --canto-no-painel: calc(var(--canto-grande) - var(--moldura));
   display: contents;
 }
 
@@ -138,9 +137,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 10px 16px;
-  border: 1px solid var(--borda);
-  border-radius: var(--canto-do-cartao);
+  margin-top: 10px;
+  padding: 10px 20px;
   background: var(--superficie);
 }
 
@@ -207,25 +205,88 @@
   color: var(--texto);
 }
 
-/* ---------- comandos ---------- */
+/* ---------- comandos: discos com o nome embaixo ---------- */
 
 .comandos {
+  --disco: 54px;
   grid-area: comandos;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 104px));
+  align-items: center;
+  justify-content: center;
+  /* A mesma altura com os discos e com os botões da vitória: o cubo não muda de tamanho. */
+  min-height: calc(var(--disco) + 28px);
 }
 
-.comandos .botao {
-  flex-direction: column;
-  gap: 4px;
-  min-height: 64px;
-  padding: 0 4px;
+.acao {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 0;
+  background: none;
+  color: var(--apagado);
   font-size: var(--letra-pequena);
+  font-weight: 550;
+  line-height: 21px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.disco {
+  display: grid;
+  place-items: center;
+  width: var(--disco);
+  height: var(--disco);
+  border-radius: 50%;
+  background: var(--superficie-toque);
+  box-shadow: var(--sombra-do-disco);
+  color: var(--texto);
+  transition:
+    transform var(--toque),
+    background-color var(--realce);
+}
+
+.acao:active:not(:disabled) .disco {
+  transform: scale(0.94);
+}
+
+.acao:disabled {
+  color: var(--desligado);
+  cursor: default;
+}
+
+.acao:disabled .disco {
+  background: var(--superficie-alta);
+  box-shadow: none;
+  color: var(--desligado);
+}
+
+.acao:focus-visible {
+  outline: none;
+}
+
+.acao:focus-visible .disco {
+  outline: 2px solid var(--sinal);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acao:hover:not(:disabled) {
+    color: var(--texto);
+  }
+
+  .acao:hover:not(:disabled) .disco {
+    background: var(--trilho);
+  }
 }
 
 .comandos.vitoria {
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 8px;
   opacity: 1;
   transform: none;
   transition:
@@ -238,13 +299,11 @@
   }
 }
 
-.comandos .principal {
-  flex-direction: row;
-  gap: 8px;
-  font-size: 1rem;
+.vitoria .botao {
+  min-height: 56px;
 }
 
-.comandos .principal .icone {
+.vitoria .principal .icone {
   fill: none;
 }
 
@@ -279,45 +338,35 @@
   .marcador {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
+    margin: 0;
   }
 
   .aviso {
-    min-height: 4rem;
-    text-align: left;
-  }
-
-  .envio {
-    justify-items: start;
+    min-height: 3.5rem;
+    padding: 0;
   }
 }
 
-/* Com altura, o cubo ganha um palco, e o painel, um cartão. */
+/* Com altura, o cubo ganha um palco, e o painel, uma moldura. */
 @media (min-aspect-ratio: 1/1) and (min-width: 700px) and (min-height: 600px) {
   .tela-de-jogo {
-    padding-bottom: calc(env(safe-area-inset-bottom) + var(--margem));
-  }
-
-  .tela-de-jogo .topo {
-    min-height: 80px;
+    row-gap: 16px;
+    padding-block: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-bottom) + 24px);
   }
 
   .titulo-do-jogo h1 {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
   .regua i {
-    width: 20px;
+    width: 26px;
   }
 
   .palco,
   .painel {
-    border: 1px solid var(--borda);
     border-radius: var(--canto-grande);
     background: var(--superficie);
+    box-shadow: var(--sombra-do-cartao);
   }
 
   .palco {
@@ -326,28 +375,31 @@
 
   .painel {
     justify-content: flex-start;
-    padding: 28px;
+    gap: 14px;
+    padding: var(--moldura);
     overflow-y: auto;
   }
 
-  .visor {
-    --maior: 5.5rem;
+  .marcador {
+    gap: 18px;
+    padding: 26px 20px 20px;
+    border-radius: var(--canto-no-painel);
+    background: linear-gradient(160deg, var(--superficie-toque), var(--superficie-alta) 60%);
+    text-align: center;
   }
 
-  .marcador {
-    gap: 20px;
+  .visor {
+    --maior: 4.75rem;
   }
 
   .medidas {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 0;
   }
 
-  .medidas div {
-    padding: 12px 16px;
-    border-radius: var(--canto);
-    background: var(--superficie-alta);
+  .medidas div + div {
+    border-left: 1px solid var(--borda);
   }
 
   .medidas dd {
@@ -355,13 +407,14 @@
   }
 
   .aviso {
-    min-height: 5.5rem;
-    padding: 0;
+    min-height: 4.5rem;
+    padding: 0 18px;
     font-size: 1rem;
   }
 
-  .comandos .botao {
-    min-height: 72px;
+  .comandos {
+    --disco: 62px;
+    padding-inline: 14px;
   }
 }
 
@@ -370,14 +423,15 @@
     display: grid;
     gap: 12px;
     margin-top: auto;
-    padding-top: 24px;
+    padding: 16px 18px;
+    border-radius: var(--canto-no-painel);
     color: var(--apagado);
     font-size: var(--letra-pequena);
   }
 
   .teclado h2 {
-    font-size: var(--letra-pequena);
-    font-weight: 600;
+    color: var(--texto);
+    font-size: var(--letra-media);
     letter-spacing: 0;
   }
 
@@ -405,10 +459,9 @@
     place-items: center;
     min-width: 26px;
     height: 26px;
-    padding: 0 6px;
-    border: 1px solid var(--borda);
+    padding: 0 7px;
     border-radius: var(--canto-pequeno);
-    background: var(--superficie-alta);
+    background: var(--superficie-toque);
     color: var(--texto);
     font: inherit;
     font-weight: 600;
@@ -418,42 +471,36 @@
 
 /* Na janela baixa de um notebook, tudo se aperta para os atalhos continuarem à vista. */
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 799px) and (pointer: fine) {
-  .tela-de-jogo .topo {
-    min-height: 64px;
-  }
-
   .tela-de-jogo {
-    padding-bottom: 20px;
+    row-gap: 12px;
+    padding-block: 12px 16px;
   }
 
   .painel {
-    padding: 18px 24px;
+    gap: 8px;
   }
 
   .visor {
-    --maior: 4rem;
+    --maior: 3.75rem;
   }
 
   .marcador {
     gap: 10px;
-  }
-
-  .medidas div {
-    padding: 8px 14px;
+    padding: 16px 16px 14px;
   }
 
   .aviso {
-    min-height: 4rem;
+    min-height: 3.5rem;
     font-size: var(--letra-media);
   }
 
-  .comandos .botao {
-    min-height: 60px;
+  .comandos {
+    --disco: 54px;
   }
 
   .teclado {
     gap: 8px;
-    padding-top: 12px;
+    padding: 12px 16px;
   }
 
   .teclado dl {
@@ -462,6 +509,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .acao:active:not(:disabled) .disco {
+    transform: none;
+  }
+
   .comandos.vitoria {
     transform: none;
     transition: opacity 220ms ease;

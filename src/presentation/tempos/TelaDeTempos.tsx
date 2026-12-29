@@ -4,6 +4,7 @@ import { nivelSugerido } from '../../domain/progresso';
 import { classificar, type ProgressoDoJogador } from '../../domain/tabela';
 import type { Tema } from '../../domain/temas';
 import type { EstadoDosJogadores } from '../../services/servicoDeJogadores';
+import { QuadroDoJogador } from '../componentes/QuadroDoJogador';
 import { CuboDesenhado } from '../desenho/CuboDesenhado';
 import { enderecoDosNiveis } from '../rota';
 import { TEXTOS } from '../textos';
@@ -21,7 +22,7 @@ export function TelaDeTempos({ estado, todos, tema }: Propriedades): ReactNode {
   const { jogador: quemJoga, progresso } = estado;
   const tabelas = NIVEIS.map((nivel) => ({ nivel, tempos: classificar(todos, nivel) }));
   return (
-    <PaginaDeTempos aba="aparelho" jogador={quemJoga}>
+    <PaginaDeTempos aba="aparelho" jogador={quemJoga} quadro={<QuadroDoJogador estado={estado} />}>
       {tabelas.some(({ tempos }) => tempos.length > 0) ? (
         <div className="tabela-de-tempos">
           {tabelas.map(({ nivel, tempos }) => (
@@ -42,7 +43,7 @@ export function TelaDeTempos({ estado, todos, tema }: Propriedades): ReactNode {
           ))}
         </div>
       ) : (
-        <div className="sem-tempos">
+        <div className="cartao sem-tempos">
           <CuboDesenhado nivel={nivelSugerido(progresso)} tema={tema} montado={false} comSimbolos />
           <p>{TEXTOS.tempos.vazio}</p>
           <a className="botao" href={enderecoDosNiveis()}>

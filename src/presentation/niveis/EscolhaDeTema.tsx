@@ -16,11 +16,13 @@ const AMOSTRA = NIVEIS[0];
 /** Os símbolos do cubo. Valem para todos os níveis, sem mudar a dificuldade. */
 export function EscolhaDeTema({ tema, aoEscolher }: Propriedades): ReactNode {
   return (
-    <fieldset className="temas">
-      <legend>{TEXTOS.tema.titulo}</legend>
+    <fieldset className="grupo">
+      <legend className="titulo-do-grupo">
+        <h2>{TEXTOS.tema.titulo}</h2>
+      </legend>
       <div className="lista-de-temas">
         {TEMAS.map((cada) => (
-          <label key={cada.id} className="opcao tema">
+          <label key={cada.id} className="opcao miolo tema">
             <input
               type="radio"
               name="tema"

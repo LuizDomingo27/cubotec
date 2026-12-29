@@ -3,6 +3,7 @@ import { MAXIMO_DE_JOGADORES } from '../../domain/jogadores';
 import type { ParticipacaoNoRanking } from '../../services/participacaoNoRanking';
 import type { EstadoDosJogadores, ServicoDeJogadores } from '../../services/servicoDeJogadores';
 import { Pagina } from '../componentes/Pagina';
+import { QuadroDoJogador } from '../componentes/QuadroDoJogador';
 import { enderecoDosNiveis, trocarPara } from '../rota';
 import { TEXTOS } from '../textos';
 import { FormularioDeApelido } from './FormularioDeApelido';
@@ -38,41 +39,47 @@ export function TelaDeJogadores({ servico, estado, ranking }: Propriedades): Rea
   };
 
   return (
-    <Pagina tela="jogadores" jogador={jogador}>
-      <div className="cabeca-da-pagina">
-        <h1>{TEXTOS.jogadores.titulo}</h1>
-        <p className="apagado">{TEXTOS.jogadores.explicacao}</p>
-      </div>
-      <div className="quadro-de-jogadores">
-        <ul className="lista-de-jogadores" aria-label={TEXTOS.jogadores.lista}>
-          {todos.map(({ jogador: cada, progresso }) => (
-            <LinhaDoJogador
-              key={cada.id}
-              jogador={cada}
-              progresso={progresso}
-              jogando={cada.id === jogador.id}
-              editando={cada.id === editado}
-              participa={participantes.has(cada.id)}
-              aoAlternarEdicao={() => setEditado(cada.id === editado ? null : cada.id)}
-              aoEscolher={() => jogarComo(cada.id)}
-              aoRenomear={(apelido) => servico.renomear(cada.id, apelido)}
-              // O aparelho sempre tem pelo menos um jogador.
-              aoRemover={todos.length > 1 ? () => remover(cada.id) : null}
-            />
-          ))}
-        </ul>
-        <section className="novo-jogador">
-          {todos.length < MAXIMO_DE_JOGADORES ? (
-            <FormularioDeApelido
-              rotulo={TEXTOS.jogadores.novo}
-              acao={TEXTOS.jogadores.entrar}
-              aoEnviar={entrar}
-            />
-          ) : (
-            <p>{TEXTOS.jogadores.recusas.cheio}</p>
-          )}
-        </section>
-      </div>
+    <Pagina
+      tela="jogadores"
+      jogador={jogador}
+      lado={
+        <>
+          <div className="cabeca-da-pagina">
+            <h1>{TEXTOS.jogadores.titulo}</h1>
+            <p className="apagado">{TEXTOS.jogadores.explicacao}</p>
+          </div>
+          <QuadroDoJogador estado={estado} />
+        </>
+      }
+    >
+      <ul className="lista lista-de-jogadores" aria-label={TEXTOS.jogadores.lista}>
+        {todos.map(({ jogador: cada, progresso }) => (
+          <LinhaDoJogador
+            key={cada.id}
+            jogador={cada}
+            progresso={progresso}
+            jogando={cada.id === jogador.id}
+            editando={cada.id === editado}
+            participa={participantes.has(cada.id)}
+            aoAlternarEdicao={() => setEditado(cada.id === editado ? null : cada.id)}
+            aoEscolher={() => jogarComo(cada.id)}
+            aoRenomear={(apelido) => servico.renomear(cada.id, apelido)}
+            // O aparelho sempre tem pelo menos um jogador.
+            aoRemover={todos.length > 1 ? () => remover(cada.id) : null}
+          />
+        ))}
+      </ul>
+      <section className="cartao novo-jogador">
+        {todos.length < MAXIMO_DE_JOGADORES ? (
+          <FormularioDeApelido
+            rotulo={TEXTOS.jogadores.novo}
+            acao={TEXTOS.jogadores.entrar}
+            aoEnviar={entrar}
+          />
+        ) : (
+          <p>{TEXTOS.jogadores.recusas.cheio}</p>
+        )}
+      </section>
     </Pagina>
   );
 }

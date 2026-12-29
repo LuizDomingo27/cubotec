@@ -25,6 +25,9 @@ export const TEXTOS = {
 
   niveis: {
     titulo: 'Níveis',
+    /** Depois do apelido de quem está jogando. */
+    montou: (quantos: number) => `montou ${quantos} de ${NIVEIS.length}`,
+    pecas: ({ tamanho }: Nivel) => `${quantasPecas(tamanho)} peças`,
     embaralhado: ({ tamanho }: Nivel) => `${quantasPecas(tamanho)} peças, totalmente embaralhado`,
     comoAbrir: (chave: Nivel) =>
       `Monte o ${nomeDoTamanho(chave)} para abrir. Com dica também vale.`,
@@ -95,6 +98,7 @@ export const TEXTOS = {
     trocar: (apelido: string) => `Jogador: ${apelido}. Trocar`,
     lista: 'Jogadores deste aparelho',
     jogando: 'Jogando',
+    montados: 'Níveis montados',
     novo: 'Novo jogador',
     apelido: 'Apelido',
     entrar: 'Entrar',

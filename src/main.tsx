@@ -2,6 +2,7 @@ import '@fontsource-variable/onest';
 // Antes das telas, para os estilos delas valerem sobre os de base.
 import './presentation/estilos/tokens.css';
 import './presentation/estilos/base.css';
+import './presentation/estilos/cartoes.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { criarInscricoesNoAparelho } from './infrastructure/inscricoesNoAparelho';

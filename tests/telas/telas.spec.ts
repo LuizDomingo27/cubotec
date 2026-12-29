@@ -29,14 +29,28 @@ test.describe('com níveis montados', () => {
 
     async function conferir(tela: string) {
       await expect(page.locator(tela)).toBeVisible();
-      const largura = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-      expect(largura[0]).toBeLessThanOrEqual(largura[1] ?? 0);
+      // innerWidth não serve: no celular, ele cresce junto com o que passa da tela.
+      const janela = page.viewportSize()?.width ?? 0;
+      const largura = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(largura).toBeLessThanOrEqual(janela);
       for (const alvo of await page.locator(`${tela} :is(a, button, input):visible`).all()) {
         const caixa = await alvo.boundingBox();
         expect(caixa?.width).toBeGreaterThanOrEqual(MENOR_ALVO);
         expect(caixa?.height).toBeGreaterThanOrEqual(MENOR_ALVO);
-        expect((caixa?.x ?? 0) + (caixa?.width ?? 0)).toBeLessThanOrEqual(largura[1] ?? 0);
+        expect((caixa?.x ?? 0) + (caixa?.width ?? 0)).toBeLessThanOrEqual(janela);
       }
+    }
+  });
+
+  test('escolher um nível deixa o botão de jogar à vista @todos', async ({ page }) => {
+    await page.goto('/');
+    for (const [numero, tamanho] of [
+      [3, '4×4'],
+      [1, '2×2'],
+    ] as const) {
+      await page.getByRole('link', { name: `Nível ${numero}` }).click();
+      const jogar = page.getByRole('link', { name: `Jogar o ${tamanho}` });
+      await expect(jogar).toBeInViewport({ ratio: 1 });
     }
   });
 
@@ -87,6 +101,18 @@ test.describe('a letra do jogo', () => {
     await abrir(page);
     await expect(page.locator('.tela-niveis')).toBeVisible();
   });
+});
+
+test('a navegação não cobre o botão de jogar @todos', async ({ page }) => {
+  await page.goto('/');
+  const jogar = page.getByRole('link', { name: 'Jogar o 2×2' });
+  await expect(jogar).toBeInViewport({ ratio: 1 });
+  const botao = await jogar.boundingBox();
+  const navegacao = await page.getByRole('navigation', { name: 'Telas do jogo' }).boundingBox();
+  if (!botao || !navegacao) throw new Error('Falta o botão ou a navegação na tela');
+  const separados =
+    navegacao.x + navegacao.width <= botao.x || botao.y + botao.height <= navegacao.y;
+  expect(separados).toBe(true);
 });
 
 test('tocar na tela já aberta não atrapalha o voltar', async ({ page }) => {

@@ -25,14 +25,25 @@
   --letra-media: 0.9375rem;
   --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
 
+  /* Do menor para o maior: a parte de dentro é sempre menos redonda que a moldura dela. */
   --canto-pequeno: 7px;
   --canto: 14px;
-  --canto-do-cartao: 20px;
-  --canto-grande: 24px;
+  --canto-do-miolo: 21px;
+  --canto-do-cartao: 26px;
+  --canto-grande: 30px;
+  --redondo: 99px;
+  --moldura: 5px;
+
+  --brilho: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --sombra-do-miolo: 0 1px 2px rgb(0 0 0 / 0.12), 0 6px 18px -8px rgb(0 0 0 / 0.4);
+  --sombra-do-cartao: var(--brilho), 0 14px 34px -22px rgb(0 0 0 / 0.7);
+  --sombra-do-disco: var(--brilho), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+  --sombra-da-capsula: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 24px 48px -16px rgb(0 0 0 / 0.8);
 
   --margem: 16px;
   --alvo: 48px;
-  --navegacao: 64px;
+  /* O espaço que a cápsula de navegação ocupa no fim da tela do celular. */
+  --navegacao: 92px;
 
   --saida-forte: cubic-bezier(0.23, 1, 0.32, 1);
   --toque: 140ms var(--saida-forte);

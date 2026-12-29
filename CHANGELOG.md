@@ -11,7 +11,8 @@ Ranking online, visual novo e níveis mais difíceis.
 - O tema dos símbolos virou escolha do jogador, com 8 opções que valem para todos os níveis.
 - O cubo abre já embaralhado, sem mostrar os giros.
 - Telas redesenhadas para celular, tablet e computador, com tudo alinhado e sem o vazio no meio das telas largas.
-- Navegação entre níveis, tempos e jogadores sempre à mão: embaixo no celular, no topo nas telas maiores.
+- Botões, cartões e listas novos, arredondados e com relevo, no lugar das caixas com linha em volta.
+- Navegação entre níveis, tempos e jogadores sempre à mão, em uma cápsula: embaixo no celular e no tablet em pé, ao lado com eles deitados e no computador.
 - No computador, os atalhos de teclado aparecem ao lado do cubo.
 
 Os jogadores continuam os mesmos. Os níveis e os recordes recomeçam do zero, porque os antigos são de cubos com poucos giros.

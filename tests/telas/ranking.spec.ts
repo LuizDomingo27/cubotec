@@ -58,11 +58,9 @@ test('a tabela cheia cabe na tela, com a linha do jogador depois dos dez @todos'
   await page.goto('/#/ranking');
   await expect(page.locator('[data-distante=true]')).toHaveCount(NIVEIS.length);
   await expect(page.locator('[data-distante=true]').first()).toContainText('12345');
-  const [largura, janela] = await page.evaluate(() => [
-    document.documentElement.scrollWidth,
-    innerWidth,
-  ]);
-  expect(largura).toBeLessThanOrEqual(janela ?? 0);
+  // innerWidth não serve: no celular, ele cresce junto com o que passa da tela.
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(largura).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
   // O tempo nunca some, por maior que seja o apelido.
   for (const linha of await page.locator('.tempos-do-nivel li').all()) {
     const [fora, dentro] = [await linha.boundingBox(), await linha.locator('.tempo').boundingBox()];

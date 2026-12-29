@@ -8,6 +8,8 @@ import './tempos.css';
 interface Propriedades {
   readonly aba: 'aparelho' | 'ranking';
   readonly jogador: Jogador;
+  /** O que fica embaixo do título. */
+  readonly quadro: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -22,26 +24,34 @@ const EXPLICACOES = {
 };
 
 /** A moldura da tabela de tempos, que é do aparelho, e do ranking, que é de todos. */
-export function PaginaDeTempos({ aba, jogador, children }: Propriedades): ReactNode {
+export function PaginaDeTempos({ aba, jogador, quadro, children }: Propriedades): ReactNode {
   return (
-    <Pagina tela="tempos" jogador={jogador}>
-      <div className="cabeca-da-pagina cabeca-dos-tempos">
-        <h1>{TEXTOS.tempos.titulo}</h1>
-        <nav className="abas" aria-label={TEXTOS.tempos.abas}>
-          {ABAS.map((cada) => (
-            <a
-              key={cada.aba}
-              href={cada.endereco}
-              aria-current={cada.aba === aba ? 'page' : undefined}
-              // Trocar de tabela não enche o histórico: voltar sai da tela.
-              onClick={seguirSemEmpilhar}
-            >
-              {cada.nome}
-            </a>
-          ))}
-        </nav>
-        <p className="apagado">{EXPLICACOES[aba]}</p>
-      </div>
+    <Pagina
+      tela="tempos"
+      jogador={jogador}
+      lado={
+        <>
+          <div className="cabeca-da-pagina">
+            <h1>{TEXTOS.tempos.titulo}</h1>
+            <p className="apagado">{EXPLICACOES[aba]}</p>
+          </div>
+          <nav className="abas" aria-label={TEXTOS.tempos.abas}>
+            {ABAS.map((cada) => (
+              <a
+                key={cada.aba}
+                href={cada.endereco}
+                aria-current={cada.aba === aba ? 'page' : undefined}
+                // Trocar de tabela não enche o histórico: voltar sai da tela.
+                onClick={seguirSemEmpilhar}
+              >
+                {cada.nome}
+              </a>
+            ))}
+          </nav>
+          {quadro}
+        </>
+      }
+    >
       {children}
     </Pagina>
   );

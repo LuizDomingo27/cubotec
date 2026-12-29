@@ -30,17 +30,22 @@ interface Propriedades {
 export function TabelaDoNivel(propriedades: Propriedades): ReactNode {
   const { nivel, tema, montado, linhas, vazio } = propriedades;
   return (
-    <section className="tempos-do-nivel" data-vazio={linhas.length === 0}>
-      <header>
-        <CuboDesenhado nivel={nivel} tema={tema} montado={montado} />
-        <h2>{nomeDoTamanho(nivel)}</h2>
-        <p className="apagado">{linhas.length > 0 ? nomeDoNivel(nivel) : vazio}</p>
+    <section className="cartao tempos-do-nivel" data-vazio={linhas.length === 0}>
+      <header className="topo-do-cartao">
+        <span className="emblema">
+          <CuboDesenhado nivel={nivel} tema={tema} montado={montado} />
+        </span>
+        <div className="nome-do-cartao">
+          <h2>{nomeDoTamanho(nivel)}</h2>
+          <p>{linhas.length > 0 ? nomeDoNivel(nivel) : vazio}</p>
+        </div>
       </header>
       {linhas.length > 0 && (
         <ol>
           {linhas.map(({ chave, lugar, apelido, tempo, minha, etiqueta }, indice) => (
             <li
               key={chave}
+              className="miolo"
               data-jogando={minha}
               // Quem está longe dos primeiros aparece separado deles.
               data-distante={lugar > indice + 1}

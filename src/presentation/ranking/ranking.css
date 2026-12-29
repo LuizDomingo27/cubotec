@@ -1,33 +1,35 @@
-.participacao h2 {
-  font-size: 1.0625rem;
-}
-
-.participacao > div {
-  display: grid;
-  flex: 1 1 34ch;
-  gap: 6px;
-  min-width: 0;
+.participacao {
+  gap: 10px;
+  padding-top: 24px;
 }
 
 .participacao p {
-  max-width: 68ch;
-  text-wrap: pretty;
+  max-width: 52ch;
+  font-size: var(--letra-media);
 }
 
-.participacao > .confirmacao {
-  gap: 12px;
+.participacao > .botao {
+  margin-top: 10px;
 }
 
-/* Sem fundo, o botão se alinha pelo texto. */
-.participacao > .discreto {
-  margin-inline: -20px;
+.participacao .confirmacao {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: 100%;
 }
 
 .participacao .retorno {
-  flex-basis: 100%;
   color: var(--texto);
 }
 
 .participacao .retorno:empty {
   display: none;
+}
+
+@media (min-width: 700px) and (max-width: 999px) {
+  .participacao > .botao,
+  .participacao .respostas {
+    max-width: 360px;
+  }
 }

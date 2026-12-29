@@ -31,7 +31,7 @@ export function LinhaDoJogador(propriedades: Propriedades): ReactNode {
     lapis.current?.focus();
   };
   return (
-    <li data-jogando={jogando}>
+    <li className="miolo" data-jogando={jogando}>
       <div className="linha-do-jogador">
         <button type="button" className="escolher" aria-pressed={jogando} onClick={aoEscolher}>
           <Avatar jogador={jogador} />
@@ -42,7 +42,7 @@ export function LinhaDoJogador(propriedades: Propriedades): ReactNode {
         <button
           ref={lapis}
           type="button"
-          className="botao-de-icone"
+          className="botao-redondo"
           aria-label={TEXTOS.jogadores.editar(jogador.apelido)}
           aria-expanded={editando}
           onClick={aoAlternarEdicao}

@@ -29,15 +29,13 @@ export function Participacao({ ranking, jogador }: Propriedades): ReactNode {
   const sair = () => pedir(async () => TEXTOS.ranking.saidas[await ranking.sair(jogador.id)]);
 
   return (
-    <aside className="convite participacao">
+    <aside className="quadro participacao">
       {participa ? (
         <Inscrito ocupado={ocupado} aoSair={sair} />
       ) : (
         <>
-          <div>
-            <h2>{TEXTOS.ranking.convite}</h2>
-            <p>{TEXTOS.ranking.condicoes(jogador.apelido)}</p>
-          </div>
+          <h2>{TEXTOS.ranking.convite}</h2>
+          <p>{TEXTOS.ranking.condicoes(jogador.apelido)}</p>
           <button type="button" className="botao principal" disabled={ocupado} onClick={entrar}>
             {TEXTOS.ranking.entrar}
           </button>
@@ -74,11 +72,9 @@ function Inscrito({ ocupado, aoSair }: PropriedadesDoInscrito) {
   }
   return (
     <>
-      <div>
-        <h2>{TEXTOS.ranking.participando}</h2>
-        <p>{TEXTOS.ranking.oQueVale}</p>
-      </div>
-      <button type="button" className="botao discreto" onClick={() => setConfirmando(true)}>
+      <h2>{TEXTOS.ranking.participando}</h2>
+      <p>{TEXTOS.ranking.oQueVale}</p>
+      <button type="button" className="botao" onClick={() => setConfirmando(true)}>
         {TEXTOS.ranking.sair}
       </button>
     </>

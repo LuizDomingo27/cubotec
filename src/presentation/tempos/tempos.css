@@ -1,14 +1,9 @@
-.cabeca-dos-tempos {
-  gap: 12px;
-}
-
 .abas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--borda);
-  border-radius: var(--canto-do-cartao);
+  border-radius: var(--redondo);
   background: var(--superficie);
 }
 
@@ -16,8 +11,8 @@
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding: 0 20px;
-  border-radius: var(--canto);
+  padding: 0 16px;
+  border-radius: var(--redondo);
   color: var(--apagado);
   font-size: var(--letra-media);
   font-weight: 600;
@@ -26,16 +21,18 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   transition:
+    transform var(--toque),
     color var(--realce),
     background-color var(--realce);
 }
 
 .abas a:active {
-  color: var(--texto);
+  transform: scale(0.97);
 }
 
 .abas [aria-current] {
-  background: var(--superficie-alta);
+  background: var(--superficie-toque);
+  box-shadow: var(--sombra-do-miolo);
   color: var(--texto);
 }
 
@@ -47,43 +44,15 @@
 
 .tabela-de-tempos {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
-}
-
-.tempos-do-nivel {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--borda);
-  border-radius: var(--canto-do-cartao);
-  background: var(--superficie);
-}
-
-.tempos-do-nivel header {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 14px;
-  font-size: var(--letra-pequena);
-}
-
-.tempos-do-nivel .cubo-desenhado {
-  grid-row: 1 / 3;
-  width: 40px;
-}
-
-.tempos-do-nivel h2 {
-  align-self: end;
-  font-size: 1.0625rem;
-}
-
-.tempos-do-nivel header p {
-  align-self: start;
+  gap: 14px;
 }
 
 .tempos-do-nivel ol {
   display: grid;
+  /* Um apelido comprido encolhe, em vez de alargar a tabela. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -91,24 +60,22 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 0 12px 0 10px;
-  border-radius: var(--canto);
-  background: var(--superficie-alta);
+  min-height: 48px;
+  padding: 0 16px 0 12px;
 }
 
 /* Depois dos primeiros, a linha de quem está jogando. */
 .tempos-do-nivel [data-distante='true'] {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .tempos-do-nivel .lugar {
   display: grid;
   flex: none;
   place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: var(--canto-pequeno);
+  min-width: 26px;
+  height: 26px;
+  border-radius: var(--redondo);
   color: var(--apagado);
   font-size: var(--letra-pequena);
   font-weight: 650;
@@ -123,23 +90,10 @@
   font-weight: 650;
 }
 
-.tempos-do-nivel .etiqueta {
-  flex: none;
-}
-
 .tempos-do-nivel .tempo {
   margin-left: auto;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.tempos-do-nivel[data-vazio='true'] {
-  background: none;
-}
-
-.tempos-do-nivel[data-vazio='true'] .cubo-desenhado {
-  filter: saturate(0.6);
-  opacity: 0.4;
 }
 
 .sem-tempos {
@@ -147,9 +101,6 @@
   justify-items: center;
   gap: 24px;
   padding: 48px 24px;
-  border: 1px solid var(--borda);
-  border-radius: var(--canto-grande);
-  background: var(--superficie);
   text-align: center;
 }
 
@@ -163,18 +114,22 @@
   text-wrap: balance;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-width: 999px) {
   .abas {
     justify-self: start;
     grid-template-columns: auto auto;
   }
+}
 
+/* Logo depois de a página se dividir em duas, o conteúdo fica estreito para duas tabelas. */
+@media (min-width: 700px) and (max-width: 999px), (min-width: 1240px) {
   .tabela-de-tempos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
+}
 
-  .tempos-do-nivel {
-    padding: 20px;
+@media (prefers-reduced-motion: reduce) {
+  .abas a:active {
+    transform: none;
   }
 }

@@ -21,10 +21,13 @@ export function TelaDeRanking({ estado, ranking, tema }: Propriedades): ReactNod
   const { jogador, progresso } = estado;
   const { busca, buscarDeNovo } = useBuscaDoRanking(ranking, jogador);
   return (
-    <PaginaDeTempos aba="ranking" jogador={jogador}>
-      <Participacao key={jogador.id} ranking={ranking} jogador={jogador} />
+    <PaginaDeTempos
+      aba="ranking"
+      jogador={jogador}
+      quadro={<Participacao key={jogador.id} ranking={ranking} jogador={jogador} />}
+    >
       {busca.fase === 'semContato' ? (
-        <div className="sem-tempos" role="status">
+        <div className="cartao sem-tempos" role="status">
           <p>{TEXTOS.ranking.semContato}</p>
           <button type="button" className="botao" onClick={buscarDeNovo}>
             {TEXTOS.ranking.tentarDeNovo}
