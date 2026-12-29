@@ -17,12 +17,12 @@ O que foi decidido e por quê. Os termos estão no [CONTEXT.md](../CONTEXT.md) e
 
 São 8 por tamanho, 32 no total. Tamanho e embaralhamento crescem juntos porque até o 2×2 bem embaralhado trava um iniciante.
 
-| Tamanho | Peças | Giros, níveis 1 a 7 | Mestre |
-|---|---|---|---|
-| 2×2 | 8 | 1, 2, 3, 4, 5, 6, 8 | 11 |
-| 3×3 | 26 | 1, 2, 3, 4, 6, 8, 12 | 20 |
-| 4×4 | 56 | 1, 2, 3, 4, 6, 10, 16 | 40 |
-| 5×5 | 98 | 1, 2, 3, 4, 6, 12, 20 | 60 |
+| Tamanho | Peças | Giros, níveis 1 a 7   | Mestre |
+| ------- | ----- | --------------------- | ------ |
+| 2×2     | 8     | 1, 2, 3, 4, 5, 6, 8   | 11     |
+| 3×3     | 26    | 1, 2, 3, 4, 6, 8, 12  | 20     |
+| 4×4     | 56    | 1, 2, 3, 4, 6, 10, 16 | 40     |
+| 5×5     | 98    | 1, 2, 3, 4, 6, 12, 20 | 60     |
 
 O Mestre é opcional: o nível 7 já libera o próximo tamanho.
 
@@ -73,3 +73,9 @@ Roda só na PR da `dev` para a `main`, ou à mão.
 2. **Primeira versão jogável:** 2×2 com 8 níveis e 2 coleções (linguagens e bancos), cronômetro, desfazer, dica, recordes e a esteira de verificação.
 3. **Jogo completo:** 3×3 a 5×5, as 8 coleções, vários jogadores e tabela de tempos.
 4. **Versão 2:** ranking online.
+
+## A resolver na entrega 2
+
+- **Cores dos símbolos:** TypeScript branco sobre azul e JavaScript escuro sobre amarelo lembram os logos. Trocar as cores ou usar o logo oficial, se a regra do dono permitir.
+- **Versão do Node:** o projeto usa a 24, instalada na máquina. A versão de longo prazo ativa passou a ser a 26.
+- **Gitleaks antes do commit:** a varredura foi feita à mão no protótipo. Falta o gancho automático.
