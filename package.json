@@ -8,15 +8,19 @@
     "node": "24.x"
   },
   "scripts": {
-    "prototipo": "vite --host --open /prototipo-visual.html",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "wrangler dev",
     "test": "vitest run",
+    "test:telas": "playwright test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky",
+    "publicar": "wrangler deploy"
   },
   "dependencies": {
-    "@fontsource-variable/fredoka": "6.0.0",
     "@fontsource-variable/martian-mono": "6.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -24,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
@@ -31,10 +36,21 @@
     "@vitejs/plugin-react": "6.4.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vite": "8.4.6",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js}": [
+      "eslint --fix",
+      "prettier --write",
+      "vitest related --run --passWithNoTests"
+    ],
+    "*.{json,jsonc,css,html,md,yml}": "prettier --write"
   }
 }

@@ -1,0 +1,182 @@
+:root {
+  --texto: #e9edef;
+  --apagado: #8d979e;
+  --sinal: #f0bf2c;
+  --tinta: #0f1214;
+  --linha: #2f373c;
+  --traco: #4a545b;
+  --botao: #283036;
+  --margem: 20px;
+  --saida-forte: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overscroll-behavior: none;
+  background: #14181b;
+}
+
+body {
+  color: var(--texto);
+  font:
+    400 0.75rem/1.45 'Martian Mono Variable',
+    ui-monospace,
+    monospace;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+p,
+dl,
+dd,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+}
+
+.tela-de-jogo,
+.tela-niveis,
+.tela-de-erro,
+.carregando {
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: radial-gradient(120% 80% at 30% 20%, #23292e 0%, #14181b 55%, #0d1012 100%) fixed;
+}
+
+.apagado {
+  color: var(--apagado);
+}
+
+.marca {
+  font-weight: 600;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 var(--margem);
+}
+
+/* O número grande, que é a cara do jogo. */
+.visor {
+  --letras: 6;
+  font-size: min(4.5rem, calc((100vw - 2 * var(--margem) - 60px) / var(--letras) / 0.64));
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.07em;
+  margin-left: -0.05em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--botao);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 140ms var(--saida-forte);
+}
+
+.botao:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.botao:disabled {
+  color: #6b757c;
+  cursor: default;
+}
+
+.botao.principal {
+  background: var(--sinal);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao:hover:not(:disabled) {
+    background: #323b42;
+  }
+
+  .botao.principal:hover {
+    background: #ffd04a;
+  }
+}
+
+.icone {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sinal);
+  outline-offset: 3px;
+}
+
+.carregando,
+.tela-de-erro {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  padding: var(--margem);
+}
+
+.tela-de-erro h1 {
+  font-size: 1.25rem;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  :root {
+    --margem: 40px;
+  }
+
+  .topo {
+    min-height: 72px;
+  }
+}

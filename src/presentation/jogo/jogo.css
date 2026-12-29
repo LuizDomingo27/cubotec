@@ -1,0 +1,206 @@
+.tela-de-jogo {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.tela-de-jogo .topo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.tela-de-jogo .topo > :last-child {
+  text-align: right;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: 48px;
+  margin-left: -8px;
+  padding-right: 12px;
+}
+
+.regua {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 18px;
+}
+
+.regua i {
+  width: 2px;
+  height: 8px;
+  background: var(--traco);
+}
+
+.regua i[data-estado='antes'] {
+  background: var(--texto);
+}
+
+.regua i[data-estado='atual'] {
+  height: 18px;
+  background: var(--sinal);
+}
+
+.palco {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cubo {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition: opacity 160ms ease;
+}
+
+.cubo:active {
+  cursor: grabbing;
+}
+
+.cubo canvas {
+  display: block;
+}
+
+/* Na pausa o cubo some na hora: olhar para ele parado seria tempo de graça. */
+[data-etapa='pausada'] .cubo {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+.pausa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.painel {
+  padding: 0 var(--margem) var(--margem);
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.9em;
+  color: var(--apagado);
+}
+
+.linha-do-tempo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 5rem;
+  padding-bottom: 8px;
+}
+
+.linha-do-tempo .visor {
+  transition: color 200ms ease;
+}
+
+[data-etapa='montada'] .visor {
+  color: var(--sinal);
+}
+
+.medidas {
+  display: flex;
+  gap: 24px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.medidas div {
+  display: flex;
+  gap: 8px;
+}
+
+.medidas dt {
+  color: var(--apagado);
+}
+
+.medidas dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.comandos {
+  display: grid;
+  grid-template-columns: 1.15fr 0.8fr 1.15fr;
+  gap: 8px;
+}
+
+.comandos .botao {
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 0.6875rem;
+}
+
+.comandos.vitoria {
+  grid-template-columns: 1fr 2fr;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms var(--saida-forte),
+    transform 220ms var(--saida-forte);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.teclado {
+  display: none;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  .tela-de-jogo {
+    grid-template-columns: minmax(400px, 5fr) 7fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .tela-de-jogo .topo {
+    grid-column: 1 / -1;
+  }
+
+  .painel {
+    grid-row: 2;
+    align-self: end;
+    padding-right: 0;
+  }
+
+  .tela-de-jogo .visor {
+    font-size: min(8rem, calc((41vw - 100px) / var(--letras) / 0.64));
+  }
+
+  .linha-do-tempo {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) and (pointer: fine) {
+  .teclado {
+    display: block;
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comandos.vitoria {
+    transform: none;
+    transition: opacity 220ms ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}

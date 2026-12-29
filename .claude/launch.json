@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "prototipo",
+      "name": "cubotec",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--host", "--port", "5173", "--strictPort"],
       "port": 5173

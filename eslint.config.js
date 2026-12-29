@@ -18,7 +18,9 @@ function proibirImportar(...camadas) {
 }
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules'] },
+  {
+    ignores: ['dist', 'coverage', 'node_modules', '.wrangler', 'test-results', 'playwright-report'],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
@@ -41,7 +43,19 @@ export default tseslint.config(
   },
   {
     files: ['src/domain/**/*.ts'],
-    rules: proibirImportar('services', 'infrastructure', 'presentation', 'config'),
+    rules: proibirImportar('services', 'infrastructure', 'presentation'),
+  },
+  {
+    files: ['src/services/**/*.ts'],
+    rules: proibirImportar('infrastructure', 'presentation'),
+  },
+  {
+    files: ['src/infrastructure/**/*.ts'],
+    rules: proibirImportar('presentation'),
+  },
+  {
+    files: ['src/presentation/**/*.{ts,tsx}'],
+    rules: proibirImportar('infrastructure'),
   },
   {
     files: ['**/*.js'],
