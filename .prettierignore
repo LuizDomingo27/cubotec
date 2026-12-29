@@ -2,3 +2,6 @@ dist
 node_modules
 package-lock.json
 regras.md
+test-results
+playwright-report
+.wrangler

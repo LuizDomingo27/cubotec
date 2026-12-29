@@ -1,0 +1,121 @@
+import { expect, test as base, type Page } from '@playwright/test';
+
+type Ponto = readonly [x: number, y: number];
+export type Gesto = readonly [de: Ponto, para: Ponto];
+
+/**
+ * Com o sorteio sempre em zero, o embaralhamento alterna a camada esquerda e a de
+ * baixo. Estes dois gestos, medidos a partir do centro do cubo, voltam cada uma.
+ */
+export const VOLTAR_ESQUERDA: Gesto = [
+  [-98, 62],
+  [-98, -68],
+];
+export const VOLTAR_BAIXO: Gesto = [
+  [-24, 88],
+  [-138, 22],
+];
+const FORA_DO_CUBO: Gesto = [
+  [-120, -170],
+  [-60, -170],
+];
+
+export class Jogo {
+  constructor(private readonly page: Page) {}
+
+  async abrirNivel(numero: number): Promise<void> {
+    await this.page.goto(`/#/nivel/2x2-${numero}`);
+    await this.esperarPronta();
+  }
+
+  async esperarPronta(): Promise<void> {
+    await expect(this.tela).toHaveAttribute('data-etapa', 'pronta');
+  }
+
+  get tela() {
+    return this.page.locator('.tela-de-jogo');
+  }
+
+  get tempo() {
+    return this.page.getByRole('timer');
+  }
+
+  /** Arrasta com o dedo onde há toque, e com o mouse no computador. */
+  async arrastar([de, para]: Gesto, passos = 14): Promise<void> {
+    const caixa = await this.page.locator('.cubo').boundingBox();
+    if (!caixa) throw new Error('O cubo não está na tela');
+    const escala = Math.min(caixa.width, caixa.height) / 375;
+    const naTela = ([x, y]: Ponto) => ({
+      x: caixa.x + caixa.width / 2 + x * escala,
+      y: caixa.y + caixa.height / 2 + y * escala,
+    });
+    const [inicio, fim] = [naTela(de), naTela(para)];
+    const caminho = Array.from({ length: passos }, (_, i) => ({
+      x: inicio.x + ((fim.x - inicio.x) * (i + 1)) / passos,
+      y: inicio.y + ((fim.y - inicio.y) * (i + 1)) / passos,
+    }));
+    const temToque = await this.page.evaluate(() => navigator.maxTouchPoints > 0);
+    await (temToque ? this.comODedo(inicio, caminho) : this.comOMouse(inicio, caminho));
+  }
+
+  virarOCubo(): Promise<void> {
+    return this.arrastar(FORA_DO_CUBO);
+  }
+
+  /** Espera o giro terminar de assentar e entrar na contagem. */
+  async esperarGiros(quantidade: number): Promise<void> {
+    await expect(this.page.locator('.medidas dd').first()).toHaveText(String(quantidade));
+  }
+
+  private async comOMouse(inicio: Coordenada, caminho: Coordenada[]): Promise<void> {
+    const { mouse } = this.page;
+    await mouse.move(inicio.x, inicio.y);
+    await mouse.down();
+    for (const { x, y } of caminho) {
+      await mouse.move(x, y);
+      await this.page.waitForTimeout(14);
+    }
+    await mouse.up();
+  }
+
+  private async comODedo(inicio: Coordenada, caminho: Coordenada[]): Promise<void> {
+    const cdp = await this.page.context().newCDPSession(this.page);
+    const tocar = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: Coordenada[]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await tocar('touchStart', [inicio]);
+    for (const ponto of caminho) {
+      await tocar('touchMove', [ponto]);
+      await this.page.waitForTimeout(14);
+    }
+    await tocar('touchEnd', []);
+    await cdp.detach();
+  }
+}
+
+interface Coordenada {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Todo teste de tela começa com sorteio fixo e falha se a página registrar um erro. */
+export const test = base.extend<{ jogo: Jogo; liberados: number; errosEsperados: boolean }>({
+  liberados: [0, { option: true }],
+  errosEsperados: [false, { option: true }],
+  jogo: async ({ page, liberados, errosEsperados }, usar) => {
+    const erros: string[] = [];
+    page.on('pageerror', (erro) => erros.push(erro.message));
+    page.on('console', (mensagem) => {
+      if (mensagem.type() === 'error') erros.push(mensagem.text());
+    });
+    await page.addInitScript((quantidade) => {
+      Math.random = () => 0;
+      if (quantidade === 0 || localStorage.length > 0) return;
+      const montados = Array.from({ length: quantidade }, (_, i) => [`2x2-${i + 1}`, 60_000]);
+      localStorage.setItem('cubotec:progresso:1', JSON.stringify(Object.fromEntries(montados)));
+    }, liberados);
+    await usar(new Jogo(page));
+    if (!errosEsperados) expect(erros).toEqual([]);
+  },
+});
+
+export { expect };

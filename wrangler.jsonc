@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cubotec",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  // Só arquivos do site, sem código no servidor.
+  "assets": { "directory": "./dist", "not_found_handling": "none" },
+}
