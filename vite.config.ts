@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { gerarTrabalhador } from './scripts/gerarTrabalhador.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), gerarTrabalhador()],
   build: {
     // Fontes embutidas no CSS são bloqueadas por public/_headers e pesam para quem não as usa.
     assetsInlineLimit: 0,
