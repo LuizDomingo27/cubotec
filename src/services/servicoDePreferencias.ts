@@ -51,6 +51,12 @@ export class ServicoDePreferencias {
     this.trocar({ dispensouInstalacao: true });
   }
 
+  /** Mostra o que outra aba escolheu. */
+  atualizar(): void {
+    this.recarregar();
+    this.ouvintes.avisar();
+  }
+
   private trocar(mudanca: Partial<Preferencias>): void {
     this.recarregar();
     this.preferencias = { ...this.preferencias, ...mudanca };

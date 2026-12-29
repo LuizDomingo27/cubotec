@@ -55,6 +55,17 @@ it('não desfaz a escolha feita em outra aba', () => {
   expect(repositorio.carregar()).toMatchObject({ mudo: true, dispensouInstalacao: true });
 });
 
+it('mostra o tema escolhido em outra aba assim que ela avisa', () => {
+  const repositorio = emMemoria();
+  const abaA = new ServicoDePreferencias(repositorio, falharNoTeste);
+  const abaB = new ServicoDePreferencias(repositorio, falharNoTeste);
+  let avisos = 0;
+  abaB.assinar(() => avisos++);
+  abaA.escolherTema(TEMAS[1]);
+  abaB.atualizar();
+  expect([abaB.ver().tema, avisos]).toEqual([TEMAS[1], 1]);
+});
+
 it('não esquece as escolhas quando o aparelho lê mas não grava', () => {
   const cheio: RepositorioDePreferencias = {
     carregar: () => PREFERENCIAS_INICIAIS,

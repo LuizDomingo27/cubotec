@@ -56,7 +56,10 @@ carregarLetra(ESPERA_DA_LETRA_MS)
   );
 
 // O navegador só avisa as outras abas, e não a que gravou.
-addEventListener('storage', () => servicos.jogadores.atualizar());
+addEventListener('storage', () => {
+  servicos.jogadores.atualizar();
+  servicos.preferencias.atualizar();
+});
 protegerRecordes().catch(reportError);
 // No desenvolvimento, o site guardado esconderia as mudanças.
 if (import.meta.env.PROD) ligarUsoSemInternet().catch(reportError);
