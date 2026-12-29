@@ -1,4 +1,4 @@
-import { NIVEIS, type Nivel } from './niveis';
+import { ehMestre, NIVEIS, nivelQueLibera, type Nivel } from './niveis';
 
 /**
  * Os níveis já montados, pelo identificador. O valor é o recorde em milissegundos,
@@ -20,13 +20,14 @@ export interface Vitoria {
 export const PROGRESSO_VAZIO: Progresso = new Map();
 
 export function estaLiberado(progresso: Progresso, nivel: Nivel): boolean {
-  const anterior = NIVEIS[NIVEIS.indexOf(nivel) - 1];
+  const anterior = nivelQueLibera(nivel);
   return !anterior || progresso.has(anterior.id);
 }
 
-/** O primeiro nível ainda não montado, ou o último se todos já foram. */
+/** O primeiro nível ainda não montado. Os Mestres, opcionais, ficam para depois dos outros. */
 export function nivelSugerido(progresso: Progresso): Nivel {
-  const sugerido = NIVEIS.find(({ id }) => !progresso.has(id)) ?? NIVEIS.at(-1);
+  const faltam = NIVEIS.filter(({ id }) => !progresso.has(id));
+  const sugerido = faltam.find((nivel) => !ehMestre(nivel)) ?? faltam[0] ?? NIVEIS.at(-1);
   if (!sugerido) throw new Error('O jogo está sem níveis');
   return sugerido;
 }
