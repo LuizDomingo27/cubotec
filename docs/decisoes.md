@@ -40,7 +40,7 @@ São 8 coleções de 6 tecnologias, duas por tema, repetidas em cada tamanho. Os
 ## Produto
 
 - **Nome:** Cubotec. A busca na internet não achou outro uso; falta consultar o INPI. "Rubik" é marca registrada e não pode ser usado.
-- **Visual:** escuro, com o tempo gigante sobre fundo grafite. Escolhido em protótipo, entre escuro, claro e colorido.
+- **Visual:** escuro, escolhido em protótipo entre escuro, claro e colorido. As telas foram redesenhadas na versão 0.3.0, abaixo.
 - **Idioma:** só português, com os textos separados do código.
 - **Sons:** giro e vitória, vibração onde o aparelho permitir e botão para silenciar.
 
@@ -92,12 +92,21 @@ Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações d
 - **O jogo sugere os Mestres por último.** No fim do nível 7, o botão principal leva ao próximo tamanho.
 - **Teclado:** a letra gira a camada de fora, e um número antes dela, a de dentro (`2` e `E` gira a segunda da esquerda).
 - **Até 10 jogadores por aparelho**, com apelido de até 16 letras. O primeiro herda os recordes da versão 0.1.0.
-- **Sons feitos na hora pelo navegador**, sem arquivos de áudio. O embaralhamento é mudo. O iPhone não oferece vibração para sites.
+- **Sons feitos na hora pelo navegador**, sem arquivos de áudio. O iPhone não oferece vibração para sites.
 - **O convite para instalar espera o primeiro nível montado.** No iPhone, o jogo instalado tem gravação separada da do Safari e [começa do zero](https://bugs.webkit.org/show_bug.cgi?id=181849): o convite avisa isso. Ele aparece no Chrome e derivados, com um botão, e no iPhone, com o passo a passo. Quem recusa não o vê de novo.
 - **Sem internet, sem biblioteca:** o arquivo que guarda o site no aparelho (`trabalhador.js`) tem poucas linhas e é nosso. É o único em JavaScript, porque o navegador o lê direto, fora do pacote do jogo. Uma versão nova só assume quando todas as abas da antiga fecham, para uma partida aberta nunca ficar sem os arquivos dela.
 - **Peças iguais são desenhadas de uma vez.** No 5×5, isso derrubou de 249 para 8 os desenhos por quadro, e de 9,2 para 2,2 ms o trabalho do processador em cada quadro, medido com ele 4 vezes mais lento.
-- **Em aparelho lento, a animação segue o relógio.** Ela perde quadros, mas não fica em câmera lenta, que custaria tempo de partida ao jogador. No embaralhamento, os giros atrasados terminam na hora.
+- **Em aparelho lento, a animação segue o relógio.** Ela perde quadros, mas não fica em câmera lenta, que custaria tempo de partida ao jogador.
 - **Os testes de tela rodam em três partes no GitHub.** Sem placa de vídeo, o cubo é lento, e uma parte só passaria perto do limite de 20 minutos.
+
+## Decidido na versão 0.3.0
+
+- **O cubo abre já embaralhado**, sem animação. Antes ele aparecia montado e se embaralhava na frente do jogador, o que entregava a solução dos níveis fáceis.
+- **Tudo alinhado em uma coluna central:** 1200 px nas listas e 1440 px no jogo. No visual anterior, os componentes ficavam nos cantos e sobrava um vazio no meio das telas largas.
+- **O cubo é a ilustração.** Cada nível mostra o próprio cubo, embaralhado conforme a dificuldade e montado depois da vitória. É um desenho em SVG feito com as regras do jogo, sem arquivo de imagem, e nunca muda. Não é o embaralhamento da partida, que continua sorteado.
+- **Navegação de aplicativo:** barra embaixo no celular e no topo a partir de 700 px. No jogo ela some, para sobrar espaço para o cubo.
+- **Uma cor de destaque, o amarelo**, só no que é para fazer agora ou acabou de dar certo. As outras cores ficam para o cubo.
+- **Letra Onest**, livre e servida pelo próprio site. A Martian Mono, de largura fixa, deixava os textos com cara de terminal.
 
 ## Pendente
 

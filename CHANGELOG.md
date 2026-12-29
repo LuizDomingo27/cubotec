@@ -1,5 +1,17 @@
 # Mudanças
 
+## 0.3.0
+
+Visual novo.
+
+- O cubo abre já embaralhado, sem mostrar os giros.
+- Telas redesenhadas para celular, tablet e computador, com tudo alinhado e sem o vazio no meio das telas largas.
+- A lista de níveis começa pelo próximo nível, com um botão para jogar, e cada nível mostra o desenho do seu cubo.
+- Navegação entre níveis, tempos e jogadores sempre à mão: embaixo no celular, no topo nas telas maiores.
+- No computador, os atalhos de teclado aparecem ao lado do cubo.
+
+Os recordes e os jogadores continuam os mesmos.
+
 ## 0.2.0
 
 Jogo completo.
