@@ -2,6 +2,8 @@
 
 Cubo mágico com símbolos de tecnologia, contra o relógio, no navegador do computador, do celular e do tablet. Grátis, sem anúncios e sem cadastro.
 
+**Jogar:** <https://cubotec.luiz-elayny.workers.dev>
+
 São 32 níveis, do 2×2 ao 5×5, com 48 símbolos de linguagens, bancos de dados, empresas e IAs. Vários jogadores dividem o mesmo aparelho, cada um com os próprios recordes. O jogo pode ser instalado na tela inicial e funciona sem internet.
 
 O jogo não tem ligação com as tecnologias citadas. Os símbolos são desenhos próprios, e os nomes são dos seus donos.
@@ -47,7 +49,7 @@ O uso sem internet só funciona no site pronto: rode `npm run build` e depois `n
 A publicação é por botão: **Actions → Publicar → Run workflow**, na `main`. Antes da primeira vez, o dono da conta precisa:
 
 1. Na Cloudflare, abrir **Workers & Pages** e escolher o subdomínio `workers.dev` da conta, que faz parte do endereço do jogo.
-2. Criar lá uma chave com permissão só de editar Workers.
+2. Criar lá uma chave (**Account API tokens**) começando do zero, só com **Workers Scripts: Edit** e só nesta conta. O modelo pronto **Edit Cloudflare Workers** também grava em outros serviços da conta.
 3. Criar no GitHub, em **Settings → Environments**, o ambiente `producao`, liberado só para a `main`.
 4. Guardar nele os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 

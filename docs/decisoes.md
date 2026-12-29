@@ -54,8 +54,8 @@ São 8 coleções de 6 tecnologias, duas por tema, repetidas em cada tamanho. Os
 
 - **Código:** repositório público no GitHub.
 - **Site:** Cloudflare Workers, só com arquivos do site. A Cloudflare recomenda o Workers, e não o Pages, para projetos novos.
-- **Quando publica:** por botão no GitHub, nunca em push. Precisa de uma chave da Cloudflare com permissão mínima, criada e guardada pelo dono da conta.
-- **Endereço:** o gratuito, `workers.dev`. Os recordes ficam presos ao endereço: trocar para um domínio próprio depois zera o progresso de todos.
+- **Quando publica:** por botão no GitHub, nunca em push. Precisa de uma chave da Cloudflare com permissão mínima, criada e guardada pelo dono da conta. A atual vence em 28/12/2027: o site continua no ar, mas publicar exige outra.
+- **Endereço:** o gratuito, <https://cubotec.luiz-elayny.workers.dev>, no ar desde 28/12/2026. Os recordes ficam presos ao endereço: trocar para um domínio próprio depois zera o progresso de todos.
 
 ## Verificação
 
