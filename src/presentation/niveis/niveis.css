@@ -103,6 +103,7 @@
 
 .cartao .numero,
 .cartao .giros {
+  white-space: nowrap;
   color: var(--apagado);
 }
 
