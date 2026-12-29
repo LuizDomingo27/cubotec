@@ -26,12 +26,10 @@ export function facesAVista(cubo: Cubo): Record<FaceAVista, Face[]> {
   return { cima: ler(cubo, 'cima'), frente: ler(cubo, 'frente'), direita: ler(cubo, 'direita') };
 }
 
-/** Montado, ou embaralhado com os giros do nível. O desenho de um nível nunca muda. */
-export function cuboDoDesenho({ tamanho, numero, giros }: Nivel, montado: boolean): Cubo {
-  const cubo = criarCubo(tamanho);
-  return montado
-    ? cubo
-    : embaralhar(cubo, giros, sorteioFixo(tamanho * PESO_DA_LINHA + numero)).cubo;
+/** O cubo que ilustra um nível, com os giros dele. É sempre o mesmo: a semente é o próprio nível. */
+export function embaralhadoDoNivel({ tamanho, numero, giros }: Nivel): Cubo {
+  const semente = Number(`${tamanho}${numero}`);
+  return embaralhar(criarCubo(tamanho), giros, sorteioFixo(semente)).cubo;
 }
 
 function ler(cubo: Cubo, face: FaceAVista): Face[] {

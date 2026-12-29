@@ -58,7 +58,7 @@ A publicação é por botão: **Actions → Publicar → Run workflow**, na `mai
 - `src/domain/`: regras do cubo, dos níveis, da partida e dos recordes, sem depender de tela.
 - `src/services/`: jogadores, vitórias e preferências, mesmo quando o aparelho não deixa gravar.
 - `src/infrastructure/`: o que depende do navegador: gravação no aparelho, sons, instalação e uso sem internet (`trabalhador.js`).
-- `src/presentation/`: telas (`niveis/`, `jogo/`, `tempos/`, `jogadores/`) e cubo 3D (`cubo3d/`).
+- `src/presentation/`: telas (`niveis/`, `jogo/`, `tempos/`, `jogadores/`), cubo 3D (`cubo3d/`) e o desenho do cubo nas listas (`desenho/`).
 - `scripts/`: o que roda ao gerar o site e antes de cada commit.
 - `tests/unit/` e `tests/telas/`: testes automáticos.
 - `docs/decisoes.md`: o que foi decidido e por quê.

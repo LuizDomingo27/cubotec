@@ -1,4 +1,5 @@
-import { useCallback, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useSyncExternalStore, type ReactNode } from 'react';
+import { variaveisDeCss } from '../componentes/variaveisDeCss';
 import { formatarTempo } from '../formatarTempo';
 import { TEXTOS } from '../textos';
 import type { ControleDaPartida } from './controleDaPartida';
@@ -22,8 +23,7 @@ export function Cronometro({ controle, contando }: Propriedades): ReactNode {
   );
   const tempo = useSyncExternalStore(assinar, () => formatarTempo(controle.tempo()));
   // O CSS encolhe o tempo quando ele ganha mais um algarismo.
-  // O `as` é porque o tipo do React não conhece variáveis de CSS.
-  const estilo = { '--letras': tempo.length } as CSSProperties;
+  const estilo = variaveisDeCss({ '--letras': tempo.length });
   return (
     <div className="tempo-da-partida">
       <p className="visor" role="timer" aria-label={TEXTOS.partida.tempo} style={estilo}>

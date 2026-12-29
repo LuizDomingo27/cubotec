@@ -38,10 +38,6 @@ export const IconeMudo = (): ReactNode => (
   <Icone desenho="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" />
 );
 
-export const IconeJogador = (): ReactNode => (
-  <Icone desenho="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.5c.6-3.6 3.5-5.5 7.5-5.5s6.9 1.9 7.5 5.5" />
-);
-
 export const IconeEditar = (): ReactNode => (
   <Icone desenho="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5zM13.5 7l3.5 3.5" />
 );

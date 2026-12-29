@@ -1,8 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { niveisDoTamanho, TAMANHOS } from '../../domain/niveis';
 import type { Progresso } from '../../domain/progresso';
 import { seguirSemEmpilhar } from '../rota';
 import { nomeDoTamanho, TEXTOS } from '../textos';
+import { variaveisDeCss } from './variaveisDeCss';
 import './abas.css';
 
 interface Propriedades {
@@ -13,8 +14,7 @@ interface Propriedades {
 
 /** Os quatro tamanhos do cubo, com quantos níveis de cada um já foram montados. */
 export function AbasDeTamanho({ tamanho, progresso, enderecoDe }: Propriedades): ReactNode {
-  // O `as` é porque o tipo do React não conhece variáveis de CSS.
-  const estilo = { '--aberta': TAMANHOS.indexOf(tamanho) } as CSSProperties;
+  const estilo = variaveisDeCss({ '--aberta': TAMANHOS.indexOf(tamanho) });
   return (
     <nav className="abas" aria-label={TEXTOS.tamanhos} style={estilo}>
       {TAMANHOS.map((cada) => {

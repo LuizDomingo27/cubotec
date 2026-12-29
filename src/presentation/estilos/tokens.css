@@ -17,7 +17,7 @@
   --sinal: #f0bf2c;
   --sinal-claro: #ffd350;
   --sinal-de-leve: rgb(240 191 44 / 0.12);
-  --tinta: #12151c;
+  --tinta: #0f1214;
   --perigo: #ff8387;
   --certo: #56cf95;
 
@@ -25,8 +25,9 @@
   --letra-media: 0.9375rem;
   --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
 
-  --canto-pequeno: 10px;
+  --canto-pequeno: 7px;
   --canto: 14px;
+  --canto-do-cartao: 20px;
   --canto-grande: 24px;
 
   --margem: 16px;
@@ -35,6 +36,7 @@
 
   --saida-forte: cubic-bezier(0.23, 1, 0.32, 1);
   --toque: 140ms var(--saida-forte);
+  --realce: 140ms ease;
 }
 
 @media (min-width: 700px) {

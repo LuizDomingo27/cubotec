@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { criarCubo, estaMontado, girar } from '../../../src/domain/cubo';
 import { NIVEIS } from '../../../src/domain/niveis';
-import { cuboDoDesenho, facesAVista } from '../../../src/presentation/desenho/facesAVista';
+import { embaralhadoDoNivel, facesAVista } from '../../../src/presentation/desenho/facesAVista';
 
 describe('faces à vista no desenho do cubo', () => {
   it('no cubo montado, cada face tem uma cor só', () => {
@@ -32,12 +32,11 @@ describe('faces à vista no desenho do cubo', () => {
 });
 
 describe('cubo que ilustra um nível', () => {
-  it.each(NIVEIS)('$id aparece embaralhado até ser montado', (nivel) => {
-    expect(estaMontado(cuboDoDesenho(nivel, false))).toBe(false);
-    expect(estaMontado(cuboDoDesenho(nivel, true))).toBe(true);
+  it.each(NIVEIS)('$id aparece embaralhado', (nivel) => {
+    expect(estaMontado(embaralhadoDoNivel(nivel))).toBe(false);
   });
 
   it.each(NIVEIS)('$id tem sempre o mesmo desenho', (nivel) => {
-    expect(cuboDoDesenho(nivel, false)).toEqual(cuboDoDesenho(nivel, false));
+    expect(embaralhadoDoNivel(nivel)).toEqual(embaralhadoDoNivel(nivel));
   });
 });
