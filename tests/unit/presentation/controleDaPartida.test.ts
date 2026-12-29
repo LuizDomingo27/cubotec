@@ -26,7 +26,7 @@ describe('controle da partida', () => {
     abrir();
     expect(cubo.mostrados).toEqual([girar(criarCubo(2), EMBARALHADO)]);
     expect(cubo.feitos).toEqual([]);
-    expect(controle.verVista().etapa).toBe('pronta');
+    expect(controle.verVista()).toMatchObject({ etapa: 'pronta', reiniciada: false });
     expect(cubo.podeGirar).toBe(true);
   });
 
@@ -60,13 +60,14 @@ describe('controle da partida', () => {
     controle.aoComecarGiro();
     cubo.assentando = () => controle.aoGirar(ERRADO);
     relogio.agora = 9_000;
-    controle.embaralhar();
+    controle.recomecar();
     expect(cubo.mostrados).toHaveLength(2);
     expect(cubo.mostrados.some(estaMontado)).toBe(false);
     expect(cubo.podeGirar).toBe(true);
     expect(controle.tempo()).toBe(0);
     expect(controle.verVista()).toMatchObject({
       etapa: 'pronta',
+      reiniciada: true,
       giros: 0,
       usouDica: false,
       dica: null,

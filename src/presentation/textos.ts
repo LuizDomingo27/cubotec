@@ -36,7 +36,7 @@ export const TEXTOS = {
     semGuardar: 'Este navegador não está guardando seus tempos. Eles somem quando a página fechar.',
     jogar: 'Jogar',
     jogarQual: (nivel: Nivel) => `Jogar o ${nivelNoMeioDaFrase(nivel)}`,
-    embaralhado: ({ giros }: Nivel) => `${giros} ${giros === 1 ? 'giro' : 'giros'}`,
+    giros: ({ giros }: Nivel) => `${giros} ${giros === 1 ? 'giro' : 'giros'}`,
   },
 
   tamanhos: 'Tamanho do cubo',
@@ -145,7 +145,8 @@ function nivelNoMeioDaFrase(nivel: Nivel): string {
 }
 
 /** A frase perto do cubo, que diz o que está acontecendo ou o que fazer agora. */
-export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): string {
+export function avisoDaPartida(vista: Vista): string {
+  const { etapa, dica, usouDica, novoRecorde, reiniciada } = vista;
   if (dica && etapa !== 'pausada') {
     return dica.quartos === 2
       ? 'Gire a camada acesa duas vezes, no sentido em que ela balança'
@@ -155,7 +156,9 @@ export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): s
     case 'abrindo':
       return TEXTOS.carregando;
     case 'pronta':
-      return 'Arraste uma camada. O tempo começa no primeiro giro';
+      return reiniciada
+        ? 'Cubo embaralhado de novo. O tempo começa no primeiro giro'
+        : 'Arraste uma camada. O tempo começa no primeiro giro';
     case 'jogando':
       return usouDica
         ? 'Partida com dica não vale recorde'

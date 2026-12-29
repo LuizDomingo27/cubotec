@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import type { Jogador } from '../../domain/jogadores';
-import { ENDERECO_DOS_JOGADORES, enderecoDosNiveis, enderecoDosTempos, type Rota } from '../rota';
+import {
+  ENDERECO_DOS_JOGADORES,
+  enderecoDosNiveis,
+  enderecoDosTempos,
+  seguirSemEmpilhar,
+  type Rota,
+} from '../rota';
 import { TEXTOS } from '../textos';
 import { Avatar } from './Avatar';
 import { IconeNiveis, IconeTempos } from './Icones';
@@ -17,7 +23,9 @@ interface Propriedades {
 
 /** A moldura das telas fora do jogo. No celular, a navegação fica ao alcance do polegar. */
 export function Pagina({ tela, jogador, tamanho, rodape, children }: Propriedades): ReactNode {
-  const atual = (cada: Propriedades['tela']) => (cada === tela ? 'page' : undefined);
+  const atual = (cada: Propriedades['tela']) =>
+    // A tela já aberta não entra de novo no histórico: o voltar pareceria quebrado.
+    cada === tela ? ({ 'aria-current': 'page', onClick: seguirSemEmpilhar } as const) : {};
   return (
     <div className={`pagina tela-${tela}`}>
       <header className="topo">
@@ -26,11 +34,11 @@ export function Pagina({ tela, jogador, tamanho, rodape, children }: Propriedade
           {TEXTOS.jogo}
         </span>
         <nav className="navegacao" aria-label={TEXTOS.navegacao}>
-          <a href={enderecoDosNiveis(tamanho)} aria-current={atual('niveis')}>
+          <a href={enderecoDosNiveis(tamanho)} {...atual('niveis')}>
             <IconeNiveis />
             {TEXTOS.niveis.titulo}
           </a>
-          <a href={enderecoDosTempos(tamanho)} aria-current={atual('tempos')}>
+          <a href={enderecoDosTempos(tamanho)} {...atual('tempos')}>
             <IconeTempos />
             {TEXTOS.tempos.titulo}
           </a>
@@ -38,7 +46,7 @@ export function Pagina({ tela, jogador, tamanho, rodape, children }: Propriedade
             className="quem-joga"
             href={ENDERECO_DOS_JOGADORES}
             aria-label={TEXTOS.jogadores.trocar(jogador.apelido)}
-            aria-current={atual('jogadores')}
+            {...atual('jogadores')}
           >
             <Avatar jogador={jogador} />
             <span className="apelido">{jogador.apelido}</span>

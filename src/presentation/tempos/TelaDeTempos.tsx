@@ -33,7 +33,13 @@ export function TelaDeTempos({ estado, todos, tamanho }: Propriedades): ReactNod
         {alguemTemTempo ? (
           <div className="tabela-de-tempos">
             {niveis.map((nivel) => (
-              <TemposDoNivel key={nivel.id} nivel={nivel} todos={todos} quemJoga={jogador.id} />
+              <TemposDoNivel
+                key={nivel.id}
+                nivel={nivel}
+                todos={todos}
+                quemJoga={jogador.id}
+                montado={progresso.has(nivel.id)}
+              />
             ))}
           </div>
         ) : (
@@ -55,14 +61,16 @@ interface PropriedadesDoNivel {
   readonly todos: readonly ProgressoDoJogador[];
   /** O identificador de quem está jogando. */
   readonly quemJoga: string;
+  /** Se quem está jogando já montou este nível. */
+  readonly montado: boolean;
 }
 
-function TemposDoNivel({ nivel, todos, quemJoga }: PropriedadesDoNivel) {
+function TemposDoNivel({ nivel, todos, quemJoga, montado }: PropriedadesDoNivel) {
   const tempos = classificar(todos, nivel);
   return (
     <section className="tempos-do-nivel" data-vazio={tempos.length === 0}>
       <header>
-        <CuboDesenhado nivel={nivel} montado={tempos.length > 0} />
+        <CuboDesenhado nivel={nivel} montado={montado} />
         <h2>{nomeDoNivel(nivel)}</h2>
         <p className="apagado">{tempos.length > 0 ? nivel.colecao.nome : TEXTOS.tempos.semTempo}</p>
       </header>

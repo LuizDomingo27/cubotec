@@ -134,6 +134,17 @@ test('gira pelo teclado, com Shift ao contrário', async ({ page, jogo, hasTouch
 test.describe('do 3×3 em diante', () => {
   test.use({ montados: 24 });
 
+  test('em um notebook baixo, os atalhos cabem ao lado do cubo', async ({
+    page,
+    jogo,
+    hasTouch,
+  }) => {
+    test.skip(hasTouch, 'O teclado é do computador');
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await jogo.abrirNivel('5x5-1');
+    await expect(page.getByText('Viram o cubo inteiro')).toBeInViewport({ ratio: 1 });
+  });
+
   test('monta o 3×3 arrastando a camada da ponta @todos', async ({ page, jogo }) => {
     await jogo.abrirNivel('3x3-1');
     await jogo.arrastar(VOLTAR_ESQUERDA);

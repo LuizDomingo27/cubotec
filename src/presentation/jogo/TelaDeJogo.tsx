@@ -189,7 +189,7 @@ function ComandosDaPartida({ vista, controle }: PropriedadesDosComandos) {
         type="button"
         className="botao"
         disabled={!emJogo}
-        onClick={() => controle.embaralhar()}
+        onClick={() => controle.recomecar()}
       >
         <IconeEmbaralhar />
         {TEXTOS.partida.reiniciar}
@@ -207,7 +207,7 @@ function ComandosDaVitoria({ nivel, controle }: PropriedadesDaVitoria) {
   const proximos = proximosNiveis(nivel);
   return (
     <div className="comandos vitoria" data-destinos={proximos.length}>
-      <button type="button" className="botao" onClick={() => controle.embaralhar()}>
+      <button type="button" className="botao" onClick={() => controle.recomecar()}>
         <IconeEmbaralhar />
         {TEXTOS.partida.deNovo}
       </button>

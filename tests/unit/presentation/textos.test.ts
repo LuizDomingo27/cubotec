@@ -11,11 +11,18 @@ const JOGANDO: Vista = {
   usouDica: true,
   dica: { eixo: 'x', camada: 0, quartos: 1 },
   novoRecorde: false,
+  reiniciada: false,
 };
 
 it('explica a dica durante o jogo, mas na pausa avisa só da pausa', () => {
   expect(avisoDaPartida(JOGANDO)).toContain('camada acesa');
   expect(avisoDaPartida({ ...JOGANDO, etapa: 'pausada' })).toBe('Partida pausada');
+});
+
+it('reiniciar avisa que o cubo é outro: sem animação, a troca pode passar despercebida', () => {
+  const pronta: Vista = { ...JOGANDO, etapa: 'pronta', dica: null };
+  expect(avisoDaPartida(pronta)).toContain('Arraste uma camada');
+  expect(avisoDaPartida({ ...pronta, reiniciada: true })).toContain('Cubo embaralhado de novo');
 });
 
 it('o convite para jogar diz o nível e o tamanho', () => {

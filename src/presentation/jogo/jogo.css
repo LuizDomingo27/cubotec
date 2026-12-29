@@ -140,7 +140,7 @@
   gap: 16px;
   padding: 10px 16px;
   border: 1px solid var(--borda);
-  border-radius: 20px;
+  border-radius: var(--canto-do-cartao);
   background: var(--superficie);
 }
 
@@ -152,7 +152,9 @@
 .visor {
   --letras: 6;
   --maior: 2.75rem;
-  font-size: min(var(--maior), calc(100cqi / var(--letras) / 0.56));
+  /* A largura média de um algarismo da Onest, em relação à altura da letra. */
+  --largura-da-letra: 0.56;
+  font-size: min(var(--maior), calc(100cqi / var(--letras) / var(--largura-da-letra)));
   font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.04em;
@@ -356,7 +358,7 @@
   }
 }
 
-@media (min-width: 1000px) and (min-height: 760px) and (pointer: fine) {
+@media (min-width: 1000px) and (min-height: 600px) and (pointer: fine) {
   .teclado {
     display: grid;
     gap: 12px;
@@ -398,12 +400,57 @@
     height: 26px;
     padding: 0 6px;
     border: 1px solid var(--borda);
-    border-radius: 7px;
+    border-radius: var(--canto-pequeno);
     background: var(--superficie-alta);
     color: var(--texto);
     font: inherit;
     font-weight: 600;
     line-height: 1;
+  }
+}
+
+/* Na janela baixa de um notebook, tudo se aperta para os atalhos continuarem à vista. */
+@media (min-width: 1000px) and (min-height: 600px) and (max-height: 799px) and (pointer: fine) {
+  .tela-de-jogo .topo {
+    min-height: 64px;
+  }
+
+  .tela-de-jogo {
+    padding-bottom: 20px;
+  }
+
+  .painel {
+    padding: 18px 24px;
+  }
+
+  .visor {
+    --maior: 4rem;
+  }
+
+  .marcador {
+    gap: 10px;
+  }
+
+  .medidas div {
+    padding: 8px 14px;
+  }
+
+  .aviso {
+    min-height: 4rem;
+    font-size: var(--letra-media);
+  }
+
+  .comandos .botao {
+    min-height: 60px;
+  }
+
+  .teclado {
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .teclado dl {
+    gap: 6px;
   }
 }
 

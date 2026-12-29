@@ -126,7 +126,7 @@ button {
   -webkit-touch-callout: none;
   transition:
     transform var(--toque),
-    background-color 140ms ease;
+    background-color var(--realce);
 }
 
 .botao {
@@ -194,10 +194,17 @@ button {
   text-align: center;
 }
 
+/* A navegação do celular fica por cima do fim da página: o foco do teclado para acima dela. */
+@media (max-width: 699px) {
+  html {
+    scroll-padding-bottom: calc(var(--navegacao) + env(safe-area-inset-bottom) + 16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .botao,
   .botao-de-icone {
-    transition: background-color 140ms ease;
+    transition: background-color var(--realce);
   }
 
   .botao:active:not(:disabled),

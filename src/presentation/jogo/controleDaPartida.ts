@@ -35,6 +35,8 @@ export interface Vista {
   /** O giro que a dica está mostrando agora. */
   readonly dica: Giro | null;
   readonly novoRecorde: boolean;
+  /** O jogador pediu outro cubo, em vez de abrir o nível agora. */
+  readonly reiniciada: boolean;
 }
 
 interface OpcoesDoControle {
@@ -56,6 +58,7 @@ export class ControleDaPartida {
   private preparo: 'abrindo' | 'sem3d' | null = 'abrindo';
   private dica: Giro | null = null;
   private novoRecorde = false;
+  private reiniciada = false;
   private vista: Vista;
   private readonly ouvintes = new Ouvintes();
   readonly assinar = this.ouvintes.assinar;
@@ -73,7 +76,7 @@ export class ControleDaPartida {
 
   ligar(cubo: CuboNaTela): void {
     this.cubo = cubo;
-    this.embaralhar();
+    this.recomecar();
   }
 
   desligar(): void {
@@ -86,7 +89,7 @@ export class ControleDaPartida {
   }
 
   /** Começa outra partida. O cubo já aparece embaralhado: ver os giros entregaria a solução. */
-  embaralhar(): void {
+  recomecar(): void {
     const { cubo } = this;
     if (!cubo) return;
     const partida = regras.criarPartida(this.opcoes.nivel, this.opcoes.sortear);
@@ -96,6 +99,7 @@ export class ControleDaPartida {
     this.partida = partida;
     this.dica = null;
     this.novoRecorde = false;
+    this.reiniciada = this.preparo === null;
     this.publicar(null);
   }
 
@@ -192,6 +196,7 @@ export class ControleDaPartida {
       usouDica,
       dica: this.dica,
       novoRecorde: this.novoRecorde,
+      reiniciada: this.reiniciada,
     };
   }
 }

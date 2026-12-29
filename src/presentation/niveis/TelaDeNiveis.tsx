@@ -59,7 +59,7 @@ function Chamada({ nivel, progresso }: PropriedadesDaChamada) {
           <span className="apagado">{nomeDoTamanho(tamanho)}</span> {nomeDoNivel(nivel)}
         </h1>
         <p>
-          {colecao.nome}, {TEXTOS.niveis.embaralhado(nivel)}
+          {colecao.nome}, {TEXTOS.niveis.giros(nivel)}
         </p>
       </div>
       <CuboDesenhado nivel={nivel} montado={progresso.has(nivel.id)} comSimbolos />
@@ -125,7 +125,7 @@ function CartaoDoNivel({ nivel, progresso }: PropriedadesDoCartao) {
       </span>
       <CuboDesenhado nivel={nivel} montado={montado} />
       <strong>{nivel.colecao.nome}</strong>
-      <span className="giros">{TEXTOS.niveis.embaralhado(nivel)}</span>
+      <span className="giros">{TEXTOS.niveis.giros(nivel)}</span>
       <span className="tempo">{tempoDoCartao(nivel, progresso)}</span>
     </>
   );
@@ -145,7 +145,7 @@ function tempoDoCartao(nivel: Nivel, progresso: Progresso): string {
 }
 
 function estadoDoNivel(progresso: Progresso, nivel: Nivel, sugerido: Nivel) {
-  if (nivel === sugerido) return 'atual';
   if (progresso.has(nivel.id)) return 'feito';
+  if (nivel === sugerido) return 'atual';
   return estaLiberado(progresso, nivel) ? 'aberto' : 'fechado';
 }
