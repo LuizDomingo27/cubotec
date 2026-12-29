@@ -21,6 +21,27 @@ describe('controle da partida', () => {
     expect(cubo.podeGirar).toBe(true);
   });
 
+  it('não demora para embaralhar em aparelho lento', async () => {
+    const { controle, cubo, relogio, abrir } = novoJogo(60);
+    const quadroLento = 400;
+    cubo.aoAnimar = () => (relogio.agora += quadroLento);
+    await abrir();
+    expect(cubo.feitos).toHaveLength(60);
+    expect(relogio.agora).toBeLessThanOrEqual(2_000);
+    expect(controle.verVista().etapa).toBe('pronta');
+  });
+
+  it('mostra todos os giros do embaralhamento quando o aparelho acompanha', async () => {
+    const { cubo, relogio, abrir } = novoJogo(3);
+    let animados = 0;
+    cubo.aoAnimar = () => {
+      animados++;
+      relogio.agora += 350;
+    };
+    await abrir();
+    expect(animados).toBe(3);
+  });
+
   it('entrega o tempo da vitória, trava o cubo e comemora', async () => {
     const { controle, cubo, relogio, vitorias, abrir } = novoJogo(1);
     await abrir();
@@ -179,6 +200,7 @@ class CuboDeMentira implements CuboNaTela {
   remontagens = 0;
   indicado: Giro | null = null;
   assentando: (() => void) | null = null;
+  aoAnimar: () => void = () => undefined;
   readonly feitos: Giro[] = [];
   readonly pelasTeclas: [Face, 1 | -1, number][] = [];
 
@@ -196,8 +218,9 @@ class CuboDeMentira implements CuboNaTela {
     this.assentar();
     this.remontagens++;
   }
-  girar(giro: Giro): Promise<void> {
+  girar(giro: Giro, segundos?: number): Promise<void> {
     this.feitos.push(giro);
+    if (segundos !== 0) this.aoAnimar();
     return Promise.resolve();
   }
   indicar(giro: Giro): void {

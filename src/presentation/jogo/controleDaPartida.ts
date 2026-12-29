@@ -12,6 +12,7 @@ export interface CuboNaTela {
   assentar(): void;
   /** Volta ao cubo montado, depois de assentar. */
   remontar(): void;
+  /** Sem `segundos`, usa o ritmo do gesto. Com 0, termina na hora. */
   girar(giro: Giro, segundos?: number): Promise<void>;
   /** Mostra um giro sem fazê-lo. */
   indicar(giro: Giro): void;
@@ -49,6 +50,7 @@ interface OpcoesDoControle {
 /** O embaralhamento dura quase o mesmo com 1 ou com 60 giros, para não cansar. */
 const EMBARALHAR_EM_SEGUNDOS = 1.6;
 const GIRO_MAIS_LENTO_EM_SEGUNDOS = 0.35;
+const MILISSEGUNDOS = 1000;
 
 /**
  * Liga as regras da partida ao cubo na tela. Vive fora do React porque os gestos
@@ -105,7 +107,12 @@ export class ControleDaPartida {
       GIRO_MAIS_LENTO_EM_SEGUNDOS,
       EMBARALHAR_EM_SEGUNDOS / embaralhamento.length,
     );
-    for (const giro of embaralhamento) await cubo.girar(giro, segundos);
+    const inicio = this.opcoes.agora();
+    for (const [indice, giro] of embaralhamento.entries()) {
+      // Em aparelho lento, os giros atrasados não são animados: o jogador não espera por eles.
+      const fimPrevisto = inicio + (indice + 1) * segundos * MILISSEGUNDOS;
+      await cubo.girar(giro, this.opcoes.agora() > fimPrevisto ? 0 : segundos);
+    }
     if (this.cubo !== cubo) return;
     cubo.podeGirar = true;
     this.publicar(null);

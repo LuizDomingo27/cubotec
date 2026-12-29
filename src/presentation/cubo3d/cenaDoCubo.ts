@@ -27,11 +27,11 @@ import { avancarMola } from './mola';
 import { eixoDoLado, rotacao, rotacaoDaPeca } from './orientacao';
 import { Palco3d } from './palco3d';
 import { RastroDoDedo } from './rastroDoDedo';
+import { RitmoDosQuadros } from './ritmoDosQuadros';
 
 const PIXELS_PARA_DECIDIR = 7;
 const RADIANOS_POR_PIXEL = 0.009;
 const ATRITO_DA_VIRADA = 5;
-const MAIOR_QUADRO_EM_SEGUNDOS = 0.05;
 /** Uma mola sem balanço assenta em cerca de 1,4 vez a resposta dela. */
 const RESPOSTA_POR_SEGUNDO = 0.7;
 const ANGULO_DA_DICA = 0.45;
@@ -77,6 +77,7 @@ export class CenaDoCubo implements CuboNaTela {
   private readonly palco: Palco3d;
   private readonly mira: MiraDoCubo;
   private readonly rastro = new RastroDoDedo();
+  private readonly ritmo = new RitmoDosQuadros();
   private readonly escuta = new AbortController();
   private readonly menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -88,7 +89,6 @@ export class CenaDoCubo implements CuboNaTela {
   private dedo: number | null = null;
   private readonly inercia = new Vector2();
   private quadroPedido = 0;
-  private quadroAnterior = 0;
 
   /** Lança erro se o navegador não oferecer WebGL. */
   constructor(private readonly opcoes: OpcoesDaCena) {
@@ -118,14 +118,14 @@ export class CenaDoCubo implements CuboNaTela {
     this.pedirQuadro();
   }
 
-  /** Gira por comando do jogo, sem avisar `aoGirar`. Sem `segundos`, usa o ritmo do gesto. */
+  /** Gira por comando do jogo, sem avisar `aoGirar`. */
   girar(giro: Giro, segundos?: number): Promise<void> {
     this.concluirGiro();
     this.modelo.acender(() => false);
     const mola = segundos
       ? { ...MOLA_DO_GIRO, resposta: segundos * RESPOSTA_POR_SEGUNDO }
       : MOLA_DO_GIRO;
-    return new Promise((resolver) => {
+    const girando = new Promise<void>((resolver) => {
       this.mover({
         ...giro,
         mola,
@@ -135,6 +135,8 @@ export class CenaDoCubo implements CuboNaTela {
         aoParar: () => resolver(),
       });
     });
+    if (segundos === 0) this.concluirGiro();
+    return girando;
   }
 
   /** Acende a camada e a balança duas vezes no sentido do giro. */
@@ -209,14 +211,13 @@ export class CenaDoCubo implements CuboNaTela {
 
   private pedirQuadro(): void {
     if (this.quadroPedido) return;
-    this.quadroAnterior = performance.now();
+    this.ritmo.comecar(performance.now());
     this.quadroPedido = requestAnimationFrame((agora) => this.avancar(agora));
   }
 
   private avancar(agora: number): void {
     this.quadroPedido = 0;
-    const segundos = Math.min((agora - this.quadroAnterior) / 1000, MAIOR_QUADRO_EM_SEGUNDOS);
-    this.quadroAnterior = agora;
+    const segundos = this.ritmo.avancar(agora);
     const seguemMovendo = [
       this.avancarGiro(segundos),
       this.avancarInercia(segundos),
@@ -256,8 +257,10 @@ export class CenaDoCubo implements CuboNaTela {
 
   private avancarInercia(segundos: number): boolean {
     if (this.gesto?.tipo === 'virar' || this.inercia.lengthSq() < 1) return false;
-    this.virar(this.inercia.clone().multiplyScalar(segundos));
-    this.inercia.multiplyScalar(Math.exp(-ATRITO_DA_VIRADA * segundos));
+    const resta = Math.exp(-ATRITO_DA_VIRADA * segundos);
+    // O caminho andado enquanto o atrito freava: vale igual para quadros curtos e longos.
+    this.virar(this.inercia.clone().multiplyScalar((1 - resta) / ATRITO_DA_VIRADA));
+    this.inercia.multiplyScalar(resta);
     return true;
   }
 

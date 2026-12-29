@@ -96,6 +96,7 @@ Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações d
 - **O convite para instalar espera o primeiro nível montado.** No iPhone, o jogo instalado tem gravação separada da do Safari e [começa do zero](https://bugs.webkit.org/show_bug.cgi?id=181849): o convite avisa isso. Ele aparece no Chrome e derivados, com um botão, e no iPhone, com o passo a passo. Quem recusa não o vê de novo.
 - **Sem internet, sem biblioteca:** o arquivo que guarda o site no aparelho (`trabalhador.js`) tem poucas linhas e é nosso. É o único em JavaScript, porque o navegador o lê direto, fora do pacote do jogo. Uma versão nova só assume quando todas as abas da antiga fecham, para uma partida aberta nunca ficar sem os arquivos dela.
 - **Peças iguais são desenhadas de uma vez.** No 5×5, isso derrubou de 249 para 8 os desenhos por quadro, e de 9,2 para 2,2 ms o trabalho do processador em cada quadro, medido com ele 4 vezes mais lento.
+- **Em aparelho lento, a animação segue o relógio.** Ela perde quadros, mas não fica em câmera lenta, que custaria tempo de partida ao jogador. No embaralhamento, os giros atrasados terminam na hora.
 - **Os testes de tela rodam em três partes no GitHub.** Sem placa de vídeo, o cubo é lento, e uma parte só passaria perto do limite de 20 minutos.
 
 ## Pendente
