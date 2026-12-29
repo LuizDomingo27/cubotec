@@ -99,3 +99,20 @@ _Evitar_: Pontuação, score
 **Tabela de tempos**:
 Os recordes de todos os jogadores do aparelho em cada nível, do menor ao maior.
 _Evitar_: Ranking, placar
+
+### O ranking
+
+**Ranking**:
+Os dez menores tempos de cada nível entre os jogadores que entraram nele, de qualquer aparelho. Não é a tabela de tempos, que é só do aparelho.
+_Evitar_: Placar, classificação
+
+**Entrar no ranking**:
+Pedir para o apelido e os tempos aparecerem para todos. Ninguém aparece sem pedir. Vale para as partidas dali em diante, e não para os recordes que o jogador já tinha.
+_Evitar_: Cadastrar, criar conta
+
+**Sair do ranking**:
+Deixar de aparecer, apagando do servidor o apelido e os tempos. Os recordes do aparelho continuam.
+
+**Inscrição**:
+O que o aparelho guarda de um jogador que entrou no ranking, com a chave que prova que ele é ele.
+_Evitar_: Conta, login

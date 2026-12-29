@@ -48,12 +48,12 @@ São 8 temas de 6 tecnologias, dois de cada família abaixo. O tema é uma escol
 
 - **TypeScript, React, Vite e Three.js**, com as regras do cubo separadas do desenho 3D, para serem testadas sozinhas.
 - **Um site só**, instalável na tela inicial e funcionando sem internet. Lojas de aplicativos ficam para depois.
-- **Recordes no aparelho**, sem servidor nem cadastro. Limpar os dados do navegador apaga tudo, então o jogo convida a instalar. Ranking online fica para a versão 2.
+- **Recordes no aparelho**, sem cadastro. Limpar os dados do navegador apaga tudo, então o jogo convida a instalar. O servidor só existe para o ranking: sem ele, o jogo funciona inteiro.
 
 ## Publicação
 
 - **Código:** repositório público no GitHub.
-- **Site:** Cloudflare Workers, só com arquivos do site. A Cloudflare recomenda o Workers, e não o Pages, para projetos novos.
+- **Site:** Cloudflare Workers, com os arquivos do site e o ranking. A Cloudflare recomenda o Workers, e não o Pages, para projetos novos.
 - **Quando publica:** por botão no GitHub, nunca em push. Precisa de uma chave da Cloudflare com permissão mínima, criada e guardada pelo dono da conta. A atual vence em 28/12/2027: o site continua no ar, mas publicar exige outra.
 - **Endereço:** o gratuito, <https://cubotec.luiz-elayny.workers.dev>, no ar desde 28/12/2026. Os recordes ficam presos ao endereço: trocar para um domínio próprio depois zera o progresso de todos.
 
@@ -72,7 +72,7 @@ Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações d
 1. **Protótipo visual:** um 2×2 que gira, nas três opções de visual. Só no computador, descartado depois da escolha.
 2. **Primeira versão jogável:** 2×2 com linguagens e bancos, cronômetro, desfazer, dica, recordes e a esteira de verificação.
 3. **Jogo completo:** 3×3 a 5×5, os 8 temas, vários jogadores, tabela de tempos, sons com vibração, instalação na tela inicial e uso sem internet.
-4. **Versão 2:** ranking online.
+4. **Ranking online:** publicado junto com os níveis por tamanho, na versão 0.3.0.
 
 ## Decidido na entrega 2
 
@@ -109,8 +109,20 @@ Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações d
 - **Uma cor de destaque, o amarelo:** marca onde o jogador está, o que fazer agora e o que acabou de dar certo. Fora do cubo, as outras cores só aparecem no ✓ de nível montado, em verde, no que apaga ou deu errado, em vermelho, e na inicial de cada jogador.
 - **Letra Onest**, livre e servida pelo próprio site. A Martian Mono, de largura fixa, deixava os textos com cara de terminal. As telas esperam por ela até 1,5 segundo: quando chegava depois, os botões saíam do lugar e um toque podia se perder.
 
+## Decidido na entrega 4
+
+- **Só aparece no ranking quem pedir**, um jogador de cada vez. Sair apaga o apelido e os tempos do servidor. Sem internet na hora, a saída fica anotada e termina quando o jogo abrir conectado. Remover o jogador do aparelho também tira do ranking.
+- **O servidor sorteia o cubo e refaz os giros.** Um tempo só entra se os giros montam aquele cubo, se couberam no tempo decorrido e se não são o embaralhamento de trás para a frente. Isso barra quem só inventa um tempo, e não quem entende de programação: ele ainda pode achar ou disfarçar a solução com um programa e descontar pausas que não fez. Impedir isso exigiria contas e gravação das partidas, demais para um jogo casual.
+- **A partida do ranking começa com internet.** Se o servidor não responder em 3 segundos, o jogo abre com um cubo do aparelho e avisa que o tempo fica só ali. A vitória é enviada na hora: se a internet cair no fim, dá para reenviar só enquanto a tela da vitória está aberta. Os recordes antigos não entram, porque ninguém os conferiu.
+- **Sem conta nem senha:** ao entrar, o aparelho recebe uma chave sorteada, e o servidor guarda só o resumo dela. Quem limpa os dados do navegador perde a chave, e aí só o dono do jogo tira o apelido de lá.
+- **Apelidos podem se repetir**, porque não há conta para reservar um. A linha de quem está jogando vem marcada.
+- **Uma lista de palavras barra apelidos ofensivos** e endereços de site, e o dono apaga o que escapar. A lista é curta para não barrar nomes de verdade. Se alguém no ranking muda para um apelido recusado, o ranking continua mostrando o anterior.
+- **Durable Object com SQLite, e não o banco D1.** Está no plano gratuito, refaz a partida sem o limite de 10 ms do Worker e não pede outra permissão na chave de publicar.
+- **Limite de 120 pedidos por minuto por rede**, para ninguém encher o ranking sozinho. Quem insistir por horas ainda consegue gastar a cota gratuita do dia: aí o ranking para até o dia seguinte, e o jogo continua. No plano gratuito, isso não gera cobrança.
+
 ## Pendente
 
+- **Primeira publicação com ranking:** falta confirmar que a chave atual basta para criar o Durable Object.
 - **Versão do Node:** o projeto usa a 24, instalada na máquina. A versão de longo prazo ativa passou a ser a 26.
 - **INPI:** consultar se "Cubotec" está livre.
 - **Celular de verdade:** os testes simulam o toque. Falta jogar em um Android e em um iPhone, com som, vibração, instalação e modo avião.

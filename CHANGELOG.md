@@ -2,8 +2,10 @@
 
 ## 0.3.0
 
-Visual novo e níveis mais difíceis.
+Ranking online, visual novo e níveis mais difíceis.
 
+- Ranking com os dez melhores tempos de cada nível, de qualquer aparelho. Só aparece quem pedir para entrar, e sair apaga o apelido e os tempos.
+- No ranking, o servidor sorteia o cubo e confere os giros antes de aceitar um tempo.
 - O nível agora é o tamanho do cubo: 2×2, 3×3, 4×4 e 5×5. Montar um abre o próximo.
 - Todo cubo vem totalmente embaralhado, desde o primeiro nível.
 - O tema dos símbolos virou escolha do jogador, com 8 opções que valem para todos os níveis.
