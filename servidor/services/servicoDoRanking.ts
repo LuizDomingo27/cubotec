@@ -4,14 +4,14 @@ import { buscarNivel, NIVEIS } from '../../src/domain/niveis';
 import { escreverGiros, lerGiros } from '../../src/domain/notacao';
 import type {
   Credencial,
-  JogadaDoRanking,
+  VitoriaDoRanking,
   LugarNoRanking,
   PartidaDoRanking,
   RankingDoNivel,
   ResultadoNoRanking,
   TempoNoRanking,
 } from '../../src/domain/ranking';
-import { apelidoOfensivo } from '../domain/apelidos';
+import { apelidoInvisivel, apelidoOfensivo } from '../domain/apelidos';
 import { conferirPartida } from '../domain/conferencia';
 import { RecusaError } from '../domain/recusa';
 
@@ -127,16 +127,16 @@ export class ServicoDoRanking {
   }
 
   /** Repetir o envio de uma partida já aceita devolve o lugar, sem contar de novo. */
-  concluir(jogador: string, jogada: JogadaDoRanking): ResultadoNoRanking {
+  concluir(jogador: string, vitoria: VitoriaDoRanking): ResultadoNoRanking {
     const { repositorio, agora } = this.dependencias;
-    const partida = repositorio.buscarPartida(jogada.partida);
+    const partida = repositorio.buscarPartida(vitoria.partida);
     if (partida?.jogador !== jogador) {
       throw new RecusaError('partida', 'A partida não existe ou é de outro jogador');
     }
     if (!partida.concluida) {
       const feitoEm = agora();
-      this.conferir(partida, jogada, feitoEm);
-      repositorio.concluirPartida({ partida, tempo: jogada.tempo, feitoEm });
+      this.conferir(partida, vitoria, feitoEm);
+      repositorio.concluirPartida({ partida, tempo: vitoria.tempo, feitoEm });
     }
     const meu = repositorio.lugarDe(jogador, partida.nivel);
     if (!meu) throw new Error('O tempo aceito não está no ranking');
@@ -153,14 +153,14 @@ export class ServicoDoRanking {
   }
 
   /** A partida recusada é apagada: cada tentativa de enganar o servidor exige outro cubo. */
-  private conferir(partida: PartidaGuardada, jogada: JogadaDoRanking, feitoEm: number): void {
+  private conferir(partida: PartidaGuardada, vitoria: VitoriaDoRanking, feitoEm: number): void {
     const tamanho = buscarNivel(partida.nivel)?.tamanho ?? 0;
     const embaralhamento = lerGiros(partida.embaralhamento, tamanho);
     if (!embaralhamento) throw new Error('O embaralhamento guardado está corrompido');
-    const giros = lerGiros(jogada.giros, tamanho);
+    const giros = lerGiros(vitoria.giros, tamanho);
     const decorrido = feitoEm - partida.abertaEm;
     const fraude = giros
-      ? conferirPartida({ tamanho, embaralhamento, giros, tempo: jogada.tempo, decorrido })
+      ? conferirPartida({ tamanho, embaralhamento, giros, tempo: vitoria.tempo, decorrido })
       : 'giros';
     if (!fraude) return;
     this.dependencias.repositorio.apagarPartida(partida.id);
@@ -170,7 +170,7 @@ export class ServicoDoRanking {
 
 function conferirApelido(digitado: string): string {
   const apelido = limparApelido(digitado);
-  if (apelido === '' || apelidoOfensivo(apelido)) {
+  if (apelidoInvisivel(apelido) || apelidoOfensivo(apelido)) {
     throw new RecusaError('apelido', 'O apelido não pode aparecer no ranking');
   }
   return apelido;

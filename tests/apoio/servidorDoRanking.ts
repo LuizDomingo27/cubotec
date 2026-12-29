@@ -21,7 +21,8 @@ interface Pedido {
 /** O servidor de verdade, sobre um SQLite em memória e com um relógio parado. */
 export class ServidorDeTeste {
   readonly relogio = { agora: 1_000_000 };
-  readonly erros: unknown[] = [];
+  /** O que o servidor registrou, com a operação em que aconteceu. */
+  readonly registros: [operacao: string, erro: unknown][] = [];
   readonly banco = new DatabaseSync(':memory:');
   readonly atender = criarServidorDoRanking({
     banco: {
@@ -40,7 +41,7 @@ export class ServidorDeTeste {
     },
     agora: () => this.relogio.agora,
     sortear: sorteioComSemente(11),
-    registrar: (erro) => this.erros.push(erro),
+    registrar: (operacao, erro) => this.registros.push([operacao, erro]),
   });
 
   async pedir(rota: string, { credencial, corpo }: Pedido = {}): Promise<RespostaDoServidor> {
@@ -83,13 +84,14 @@ export class ServidorDeTeste {
 
   /** Joga uma partida inteira, que dura `tempo`. */
   async vencer(credencial: string, tempo: number, tamanho = 2): Promise<RespostaDoServidor> {
-    const jogada = await this.abrirPartida(credencial, tamanho);
+    const vitoria = await this.abrirPartida(credencial, tamanho);
     this.relogio.agora += tempo;
-    return this.pedir('POST /vitorias', { credencial, corpo: { ...jogada, tempo } });
+    return this.pedir('POST /vitorias', { credencial, corpo: { ...vitoria, tempo } });
   }
 
   async rankingDo2x2(credencial?: string) {
     const { corpo } = await this.pedir('GET /ranking', credencial ? { credencial } : {});
+    // O `as` é pelo mesmo motivo do de `pedir`.
     const [primeiro] = corpo['niveis'] as { melhores: unknown[]; meu: unknown }[];
     if (!primeiro) throw new Error('O ranking veio sem níveis');
     return primeiro;

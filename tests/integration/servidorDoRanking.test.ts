@@ -114,6 +114,8 @@ describe('segurança do servidor do ranking', () => {
     servidor.relogio.agora += 5_000;
     const recusada = await servidor.pedir('POST /vitorias', { credencial, corpo });
     expect([recusada.status, recusada.corpo]).toEqual([422, { recusa: 'fraude' }]);
+    // O motivo fica no servidor: sem ele, não daria para descobrir uma recusa errada.
+    expect(String(servidor.registros[0])).toMatch(/POST \/api\/v1\/vitorias.*tempo/);
     servidor.relogio.agora += 60_000;
     expect((await servidor.pedir('POST /vitorias', { credencial, corpo })).status).toBe(404);
     expect((await servidor.rankingDo2x2()).melhores).toEqual([]);
@@ -211,7 +213,7 @@ describe('segurança do servidor do ranking', () => {
     servidor.banco.close();
     const { status, corpo } = await servidor.pedir('GET /ranking');
     expect([status, corpo]).toEqual([500, { recusa: 'falha' }]);
-    expect(servidor.erros).toHaveLength(1);
+    expect(servidor.registros).toEqual([['GET /api/v1/ranking', expect.any(Error)]]);
   });
 
   it('responde sem deixar guardar e sem liberar outros sites', async () => {

@@ -1,7 +1,7 @@
 import { criarCubo, estaMontado, girar, type Giro } from '../../src/domain/cubo';
 import { encurtar } from '../../src/domain/dica';
 
-export interface JogadaParaConferir {
+export interface VitoriaParaConferir {
   readonly tamanho: number;
   readonly embaralhamento: readonly Giro[];
   /** Os giros do jogador, sem os desfeitos. */
@@ -25,8 +25,8 @@ const FOLGA_DO_RELOGIO_MS = 1_000;
  * Refaz a partida e devolve o que ela tem de errado, ou nulo se ela vale. Não descobre
  * quem usa um programa para achar a solução nem quem desconta pausas que não fez.
  */
-export function conferirPartida(jogada: JogadaParaConferir): Fraude | null {
-  const { tamanho, embaralhamento, giros, tempo, decorrido } = jogada;
+export function conferirPartida(vitoria: VitoriaParaConferir): Fraude | null {
+  const { tamanho, embaralhamento, giros, tempo, decorrido } = vitoria;
   if (giros.length > MAXIMO_DE_GIROS) return 'giros';
   const menorTempo = (giros.length - 1) * MENOR_INTERVALO_ENTRE_GIROS_MS;
   if (tempo < menorTempo || tempo > decorrido + FOLGA_DO_RELOGIO_MS) return 'tempo';

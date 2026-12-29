@@ -32,7 +32,7 @@ export interface PartidaDoRanking {
   readonly embaralhamento: string;
 }
 
-export interface JogadaDoRanking {
+export interface VitoriaDoRanking {
   readonly partida: string;
   readonly giros: string;
   /** Em milissegundos. */

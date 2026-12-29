@@ -1,14 +1,14 @@
 import type { Banco } from './infrastructure/banco';
 import { cofre } from './infrastructure/cofre';
 import { criarRankingNoBanco } from './infrastructure/rankingNoBanco';
-import { criarAtendimento } from './presentation/atender';
+import { criarAtendimento, type Registrar } from './presentation/atender';
 import { ServicoDoRanking } from './services/servicoDoRanking';
 
 interface Ambiente {
   readonly banco: Banco;
   readonly agora: () => number;
   readonly sortear: () => number;
-  readonly registrar: (erro: unknown) => void;
+  readonly registrar: Registrar;
 }
 
 /** Liga as camadas do servidor. O que muda entre o site e os testes vem de fora. */

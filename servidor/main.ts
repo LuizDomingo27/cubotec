@@ -1,5 +1,6 @@
 import type { DurableObjectId, DurableObjectState } from '@cloudflare/workers-types';
 import { criarServidorDoRanking } from './criarServidor';
+import { redeDe } from './presentation/rede';
 import { recusar } from './presentation/resposta';
 
 interface Ambiente {
@@ -36,11 +37,11 @@ export default {
   async fetch(pedido: Request, { RANKING, LIMITE }: Ambiente): Promise<Response> {
     if (!new URL(pedido.url).pathname.startsWith('/api/')) return recusar('rota');
     try {
-      const { success } = await LIMITE.limit({ key: quemChama(pedido) });
+      const { success } = await LIMITE.limit({ key: redeDe(quemChama(pedido)) });
       if (!success) return recusar('limite');
       return await RANKING.get(RANKING.idFromName(NOME_DO_RANKING)).fetch(pedido);
     } catch (erro) {
-      registrar(erro);
+      registrar(`${pedido.method} ${new URL(pedido.url).pathname}`, erro);
       return recusar('falha');
     }
   },
@@ -51,7 +52,8 @@ function quemChama(pedido: Request): string {
   return pedido.headers.get('CF-Connecting-IP') ?? 'desconhecido';
 }
 
-function registrar(erro: unknown): void {
+function registrar(operacao: string, erro: unknown): void {
+  const detalhe = erro instanceof Error ? (erro.stack ?? erro.message) : String(erro);
   // eslint-disable-next-line no-console -- é assim que um Worker escreve no registro da Cloudflare.
-  console.error(erro);
+  console.error({ operacao, detalhe });
 }

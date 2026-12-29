@@ -4,40 +4,39 @@ import { lerCorpo, lerCredencial, lerInteiroDe, lerTextoDe } from './pedido';
 import { recusar, responder, responderVazio } from './resposta';
 
 type Rota = (pedido: Request) => Response | Promise<Response>;
+type Rotas = readonly (readonly [operacao: string, rota: Rota])[];
+type QuemPede = (pedido: Request) => Promise<string>;
+/** Guarda o erro onde só o dono do servidor vê. */
+export type Registrar = (operacao: string, erro: unknown) => void;
 
 const CRIADO = 201;
 
-/** Atende os pedidos do jogo. O que não for RecusaError vai para `registrar` e vira erro 500. */
+/** Atende os pedidos do jogo. O que não for RecusaError vira erro 500. */
 export function criarAtendimento(
   servico: ServicoDoRanking,
-  registrar: (erro: unknown) => void,
+  registrar: Registrar,
 ): (pedido: Request) => Promise<Response> {
-  const rotas = criarRotas(servico);
+  const quemPede = (pedido: Request) => servico.identificar(lerCredencial(pedido));
+  const rotas: ReadonlyMap<string, Rota> = new Map([
+    ...rotasDosJogadores(servico, quemPede),
+    ...rotasDasPartidas(servico, quemPede),
+  ]);
   return async (pedido) => {
+    const operacao = `${pedido.method} ${new URL(pedido.url).pathname}`;
     try {
-      const rota = rotas.get(`${pedido.method} ${new URL(pedido.url).pathname}`);
+      const rota = rotas.get(operacao);
       return rota ? await rota(pedido) : recusar('rota');
     } catch (erro) {
-      if (erro instanceof RecusaError) return recusar(erro.motivo);
-      registrar(erro);
-      return recusar('falha');
+      const recusado = erro instanceof RecusaError;
+      // Sem o registro, uma vitória de verdade recusada por engano não deixaria pista.
+      if (!recusado || erro.motivo === 'fraude') registrar(operacao, erro);
+      return recusar(recusado ? erro.motivo : 'falha');
     }
   };
 }
 
-function criarRotas(servico: ServicoDoRanking): ReadonlyMap<string, Rota> {
-  const quemPede = (pedido: Request) => servico.identificar(lerCredencial(pedido));
-  return new Map<string, Rota>([
-    ['GET /api/v1/saude', () => responderVazio()],
-    [
-      'GET /api/v1/ranking',
-      async (pedido) => {
-        // Quem não participa também pode ver, e quem participa vê o próprio lugar.
-        const participa = pedido.headers.has('Authorization');
-        const jogador = participa ? await quemPede(pedido) : null;
-        return responder({ niveis: servico.ranking(jogador) });
-      },
-    ],
+function rotasDosJogadores(servico: ServicoDoRanking, quemPede: QuemPede): Rotas {
+  return [
     [
       'POST /api/v1/jogadores',
       async (pedido) => {
@@ -60,6 +59,20 @@ function criarRotas(servico: ServicoDoRanking): ReadonlyMap<string, Rota> {
         return responderVazio();
       },
     ],
+  ];
+}
+
+function rotasDasPartidas(servico: ServicoDoRanking, quemPede: QuemPede): Rotas {
+  return [
+    ['GET /api/v1/saude', () => responderVazio()],
+    [
+      'GET /api/v1/ranking',
+      async (pedido) => {
+        // Quem não participa também pode ver, e quem participa vê o próprio lugar.
+        const participa = pedido.headers.has('Authorization');
+        return responder({ niveis: servico.ranking(participa ? await quemPede(pedido) : null) });
+      },
+    ],
     [
       'POST /api/v1/partidas',
       async (pedido) => {
@@ -73,13 +86,13 @@ function criarRotas(servico: ServicoDoRanking): ReadonlyMap<string, Rota> {
       async (pedido) => {
         const jogador = await quemPede(pedido);
         const corpo = await lerCorpo(pedido);
-        const jogada = {
+        const vitoria = {
           partida: lerTextoDe(corpo, 'partida'),
           giros: lerTextoDe(corpo, 'giros'),
           tempo: lerInteiroDe(corpo, 'tempo'),
         };
-        return responder(servico.concluir(jogador, jogada));
+        return responder(servico.concluir(jogador, vitoria));
       },
     ],
-  ]);
+  ];
 }
