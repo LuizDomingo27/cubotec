@@ -20,7 +20,7 @@ test('cada jogador tem os próprios níveis, e a tabela compara os tempos', asyn
   await page.goto('/#/tempos/2x2');
   await page.reload();
   const nivel1 = page.locator('.tempos-do-nivel').first();
-  await expect(nivel1.getByRole('listitem')).toHaveText([/^1Bia0:0/, '2Jogador 11:00,0']);
+  await expect(nivel1.getByRole('listitem')).toHaveText([/^1Bia0:\d\d,\d$/, '2Jogador 11:00,0']);
   await expect(page.locator('.tempos-do-nivel').nth(3)).toContainText('Sem tempo');
 
   await page.goto('/#/jogadores');

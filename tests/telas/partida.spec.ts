@@ -161,10 +161,11 @@ test.describe('no nível 7', () => {
 
   test('quem monta escolhe entre o Mestre e o próximo tamanho', async ({ page, jogo }) => {
     await jogo.abrirNivel('2x2-7');
+    // Petelecos: são 8 giros, e cada passo do gesto espera um quadro do cubo.
     for (let feitos = 0; feitos < 8; feitos += 2) {
-      await jogo.arrastar(VOLTAR_BAIXO);
+      await jogo.arrastar(VOLTAR_BAIXO, 3);
       await jogo.esperarGiros(feitos + 1);
-      await jogo.arrastar(VOLTAR_ESQUERDA);
+      await jogo.arrastar(VOLTAR_ESQUERDA, 3);
       await jogo.esperarGiros(feitos + 2);
     }
     await expect(page.getByRole('link', { name: 'Mestre' })).toBeVisible();
