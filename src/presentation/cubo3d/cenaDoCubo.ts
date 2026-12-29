@@ -10,8 +10,10 @@ import {
   type Giro,
 } from '../../domain/cubo';
 import type { CuboNaTela } from '../jogo/controleDaPartida';
+import { acharPecasTortas, Alinhamento } from './alinhamento';
 import { MOLA_DA_DICA, MOLA_DO_GIRO } from './aparencia';
 import {
+  acabouDeEncaixar,
   aindaDaParaSegurar,
   giroFeito,
   quartoMaisProximo,
@@ -45,6 +47,15 @@ type Gesto =
       readonly anguloInicial: number;
     };
 
+/** Um movimento pedido pelo jogo ou pelo teclado, sem o dedo na camada. */
+interface MovimentoDaCamada extends Pick<
+  CamadaEmGiro,
+  'eixo' | 'camada' | 'mola' | 'avisaEncaixe' | 'aoParar'
+> {
+  /** Os ângulos por onde a camada passa, em ordem. */
+  readonly alvos: readonly number[];
+}
+
 interface OpcoesDaCena {
   readonly elemento: HTMLElement;
   readonly tamanho: number;
@@ -53,6 +64,8 @@ interface OpcoesDaCena {
   readonly aoComecarGiro: () => void;
   /** A camada movida pelo jogador parou. O giro é nulo quando ela voltou ao lugar. */
   readonly aoGirar: (giro: Giro | null) => void;
+  /** Uma camada chegou ao novo lugar. Não vale para o embaralhamento nem para a dica. */
+  readonly aoEncaixar: () => void;
 }
 
 /** O cubo desenhado: move as camadas, entende os gestos e avisa os giros do jogador. */
@@ -69,6 +82,7 @@ export class CenaDoCubo implements CuboNaTela {
 
   private emGiro: CamadaEmGiro | null = null;
   private vitoria: Endireitamento | null = null;
+  private alinhamento: Alinhamento | null = null;
   private endireitarAoSoltar = false;
   private gesto: Gesto | null = null;
   private dedo: number | null = null;
@@ -82,6 +96,7 @@ export class CenaDoCubo implements CuboNaTela {
     this.modelo = criarModeloDoCubo(this.cubo, opcoes.colecao);
     this.modelo.grupo.quaternion.copy(VISTA_INICIAL);
     this.posicionarPecas();
+    this.modelo.atualizar();
     this.palco = new Palco3d(opcoes.elemento, this.modelo.grupo);
     this.mira = new MiraDoCubo(this.modelo, this.palco);
     this.ouvirGestos();
@@ -95,6 +110,7 @@ export class CenaDoCubo implements CuboNaTela {
   remontar(): void {
     this.assentar();
     this.vitoria = null;
+    this.alinhamento = null;
     this.endireitarAoSoltar = false;
     this.modelo.acender(() => false);
     this.cubo = criarCubo(this.opcoes.tamanho);
@@ -110,7 +126,14 @@ export class CenaDoCubo implements CuboNaTela {
       ? { ...MOLA_DO_GIRO, resposta: segundos * RESPOSTA_POR_SEGUNDO }
       : MOLA_DO_GIRO;
     return new Promise((resolver) => {
-      this.mover(giro, mola, [giro.quartos * QUARTO_DE_VOLTA], () => resolver());
+      this.mover({
+        ...giro,
+        mola,
+        alvos: [giro.quartos * QUARTO_DE_VOLTA],
+        // Só o embaralhamento tem ritmo próprio, e com som viraria uma metralhadora.
+        avisaEncaixe: segundos === undefined,
+        aoParar: () => resolver(),
+      });
     });
   }
 
@@ -122,7 +145,13 @@ export class CenaDoCubo implements CuboNaTela {
       return peca !== undefined && camadaDaPeca(this.cubo, peca, giro.eixo) === giro.camada;
     });
     const inclinada = Math.sign(giro.quartos) * ANGULO_DA_DICA;
-    this.mover(giro, MOLA_DA_DICA, [inclinada, 0, inclinada, 0], () => undefined);
+    this.mover({
+      ...giro,
+      mola: MOLA_DA_DICA,
+      alvos: [inclinada, 0, inclinada, 0],
+      avisaEncaixe: false,
+      aoParar: () => undefined,
+    });
     if (!this.menosMovimento.matches || !this.emGiro) return;
     // Sem balanço, a camada fica inclinada até o próximo toque.
     this.emGiro.angulo = inclinada;
@@ -134,27 +163,31 @@ export class CenaDoCubo implements CuboNaTela {
   comemorar(): void {
     const primeira = this.cubo.pecas[0];
     if (!primeira) return;
+    const tortas = acharPecasTortas(this.cubo);
     // Montado, o cubo pode estar virado por inteiro: passa a virada para o grupo.
     this.modelo.grupo.quaternion.multiply(rotacaoDaPeca(primeira));
     this.cubo = criarCubo(this.opcoes.tamanho);
     this.posicionarPecas();
+    this.alinhamento = new Alinhamento(tortas, this.modelo.pecas);
     this.endireitar(1);
   }
 
-  /** Gira pelo teclado a face que está do lado pedido. O sentido 1 é o horário. */
-  girarFace(lado: Face, sentido: 1 | -1): void {
+  /** Gira pelo teclado a camada do lado pedido, contando de fora para dentro a partir de 0. */
+  girarFace(lado: Face, sentido: 1 | -1, profundidade: number): void {
     this.assentar();
     if (!this.podeGirar) return;
     const { eixo, sinal } = eixoDoLado(lado, this.modelo.grupo.quaternion);
-    const camada = sinal > 0 ? this.cubo.tamanho - 1 : 0;
+    const camada = sinal > 0 ? this.cubo.tamanho - 1 - profundidade : profundidade;
     this.opcoes.aoComecarGiro();
     this.modelo.acender(() => false);
-    this.mover(
-      { eixo, camada },
-      MOLA_DO_GIRO,
-      [-sinal * sentido * QUARTO_DE_VOLTA],
-      this.opcoes.aoGirar,
-    );
+    this.mover({
+      eixo,
+      camada,
+      mola: MOLA_DO_GIRO,
+      alvos: [-sinal * sentido * QUARTO_DE_VOLTA],
+      avisaEncaixe: true,
+      aoParar: this.opcoes.aoGirar,
+    });
   }
 
   /** Vira o cubo inteiro com um empurrão, em pixels por segundo. */
@@ -188,7 +221,9 @@ export class CenaDoCubo implements CuboNaTela {
       this.avancarGiro(segundos),
       this.avancarInercia(segundos),
       this.avancarVitoria(segundos),
+      this.avancarAlinhamento(segundos),
     ];
+    this.modelo.atualizar();
     this.palco.desenhar();
     if (!seguemMovendo.includes(true) || this.quadroPedido) return;
     this.quadroPedido = requestAnimationFrame((proximo) => this.avancar(proximo));
@@ -205,6 +240,7 @@ export class CenaDoCubo implements CuboNaTela {
     );
     camada.angulo = passo.valor;
     camada.velocidade = passo.velocidade;
+    this.avisarEncaixe(camada);
     if (!passo.parou && !this.menosMovimento.matches) {
       this.posicionarPecas();
       return true;
@@ -234,6 +270,15 @@ export class CenaDoCubo implements CuboNaTela {
     return seguiu;
   }
 
+  private avancarAlinhamento(segundos: number): boolean {
+    if (!this.alinhamento) return false;
+    const seguiu = this.menosMovimento.matches
+      ? this.alinhamento.terminar()
+      : this.alinhamento.avancar(segundos);
+    if (!seguiu) this.alinhamento = null;
+    return seguiu;
+  }
+
   private endireitar(voltas: 0 | 1): void {
     this.inercia.set(0, 0);
     this.vitoria = new Endireitamento(this.modelo.grupo, VISTA_INICIAL, voltas);
@@ -242,14 +287,9 @@ export class CenaDoCubo implements CuboNaTela {
 
   /* ---------- camadas ---------- */
 
-  private mover(
-    { eixo, camada }: Pick<Giro, 'eixo' | 'camada'>,
-    mola: CamadaEmGiro['mola'],
-    [alvo = 0, ...proximosAlvos]: number[],
-    aoParar: CamadaEmGiro['aoParar'],
-  ): void {
+  private mover({ alvos: [alvo = 0, ...proximosAlvos], ...movimento }: MovimentoDaCamada): void {
     const parada = { angulo: 0, velocidade: 0, podeSegurar: false };
-    this.emGiro = { ...parada, eixo, camada, mola, alvo, proximosAlvos, aoParar };
+    this.emGiro = { ...parada, ...movimento, alvo, proximosAlvos };
     this.pedirQuadro();
   }
 
@@ -259,24 +299,33 @@ export class CenaDoCubo implements CuboNaTela {
     if (!camada) return;
     this.emGiro = null;
     const giro = giroFeito(camada);
+    camada.angulo = camada.alvo ?? camada.angulo;
+    this.avisarEncaixe(camada);
     if (giro) this.cubo = girar(this.cubo, giro);
     this.posicionarPecas();
     this.pedirQuadro();
     camada.aoParar(giro);
   }
 
+  /** O som sai quando a camada chega, e não quando a mola termina de acalmar. */
+  private avisarEncaixe(camada: CamadaEmGiro): void {
+    if (!acabouDeEncaixar(camada)) return;
+    camada.avisaEncaixe = false;
+    this.opcoes.aoEncaixar();
+  }
+
   private posicionarPecas(): void {
     const { emGiro } = this;
     const parcial = emGiro && rotacao(emGiro.eixo, emGiro.angulo);
     this.cubo.pecas.forEach((peca, indice) => {
-      const grupo = this.modelo.pecas[indice];
-      if (!grupo) return;
+      const caixa = this.modelo.pecas[indice];
+      if (!caixa) return;
       const { x, y, z } = posicaoDaPeca(peca);
-      grupo.position.set(x, y, z);
-      grupo.quaternion.copy(rotacaoDaPeca(peca));
+      caixa.position.set(x, y, z);
+      caixa.quaternion.copy(rotacaoDaPeca(peca));
       if (emGiro && parcial && camadaDaPeca(this.cubo, peca, emGiro.eixo) === emGiro.camada) {
-        grupo.position.applyQuaternion(parcial);
-        grupo.quaternion.premultiply(parcial);
+        caixa.position.applyQuaternion(parcial);
+        caixa.quaternion.premultiply(parcial);
       }
     });
   }
@@ -384,6 +433,7 @@ export class CenaDoCubo implements CuboNaTela {
       alvo: null,
       proximosAlvos: [],
       podeSegurar: true,
+      avisaEncaixe: true,
       aoParar: this.opcoes.aoGirar,
     };
     this.opcoes.aoComecarGiro();

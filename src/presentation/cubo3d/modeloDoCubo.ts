@@ -1,14 +1,16 @@
 import {
   BoxGeometry,
+  DynamicDrawUsage,
   ExtrudeGeometry,
   Group,
+  InstancedMesh,
   Matrix4,
   Mesh,
   MeshPhysicalMaterial,
   Shape,
   Vector3,
   type BufferGeometry,
-  type Material,
+  type Object3D,
   type Texture,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -22,16 +24,26 @@ const CANTO_DA_PECA = 0.09;
 
 export interface ModeloDoCubo {
   readonly grupo: Group;
-  /** Um grupo por peça, na mesma ordem de cubo.pecas. */
-  readonly pecas: readonly Group[];
-  /** Blocos invisíveis e exatos, usados para saber qual peça foi tocada. */
-  readonly alvos: readonly Mesh[];
+  /**
+   * Uma caixa invisível por peça, na mesma ordem de cubo.pecas. Diz onde a peça está
+   * e, por ser exata, qual foi tocada. O desenho o acompanha em `atualizar`.
+   */
+  readonly pecas: readonly Mesh[];
   /** Acende o corpo das peças escolhidas pelo índice e apaga o das outras. */
   acender(escolhida: (indice: number) => boolean): void;
+  /** Leva o desenho para onde as peças estão. Chame antes de cada quadro. */
+  atualizar(): void;
   liberar(): void;
 }
 
 export function criarModeloDoCubo(cubo: Cubo, colecao: Colecao): ModeloDoCubo {
+  const caixa = new BoxGeometry(1, 1, 1);
+  const pecas = cubo.pecas.map(() => {
+    const peca = new Mesh(caixa);
+    peca.visible = false;
+    return peca;
+  });
+
   const corpo = new RoundedBoxGeometry(
     1 - FOLGA_ENTRE_PECAS,
     1 - FOLGA_ENTRE_PECAS,
@@ -39,63 +51,72 @@ export function criarModeloDoCubo(cubo: Cubo, colecao: Colecao): ModeloDoCubo {
     4,
     CANTO_DA_PECA,
   );
-  const alvo = new BoxGeometry(1, 1, 1);
-  const adesivo = criarFormaDoAdesivo();
-  const apagado = criarMaterialDoCorpo(APARENCIA.corpo);
-  const aceso = criarMaterialDoCorpo(APARENCIA.corpoAceso);
-  const texturas = criarPorFace((face) => criarTexturaDoAdesivo(colecao.tecnologias[face]));
-  const materiais = criarPorFace((face) => criarMaterialDoAdesivo(texturas[face]));
+  const apagados = new Copias(corpo, criarMaterialDoCorpo(APARENCIA.corpo), pecas);
+  const acesos = new Copias(corpo, criarMaterialDoCorpo(APARENCIA.corpoAceso), pecas);
+  const adesivos = FACES.map((face) => {
+    const comAdesivo = pecas.filter((_, indice) => {
+      const peca = cubo.pecas[indice];
+      return peca !== undefined && adesivosDaPeca(cubo, peca).includes(face);
+    });
+    const textura = criarTexturaDoAdesivo(colecao.tecnologias[face]);
+    return new Copias(criarFormaDoAdesivo(face), criarMaterialDoAdesivo(textura), comAdesivo);
+  });
+  const copias = [apagados, acesos, ...adesivos];
 
   const grupo = new Group();
-  const alvos: Mesh[] = [];
-  const corpos: Mesh[] = [];
-  const pecas = cubo.pecas.map((peca) => {
-    const grupoDaPeca = new Group();
-    const alvoDaPeca = new Mesh(alvo);
-    alvoDaPeca.visible = false;
-    const corpoDaPeca = new Mesh(corpo, apagado);
-    grupoDaPeca.add(corpoDaPeca, alvoDaPeca);
-    corpos.push(corpoDaPeca);
-    for (const face of adesivosDaPeca(cubo, peca)) {
-      grupoDaPeca.add(posicionarAdesivo(new Mesh(adesivo, materiais[face]), face));
-    }
-    grupo.add(grupoDaPeca);
-    alvos.push(alvoDaPeca);
-    return grupoDaPeca;
-  });
+  grupo.add(...pecas, ...copias.map(({ malha }) => malha));
   grupo.scale.setScalar(2 / cubo.tamanho);
 
-  const descartaveis: (BufferGeometry | Material | Texture)[] = [
-    corpo,
-    alvo,
-    adesivo,
-    apagado,
-    aceso,
-    ...Object.values(texturas),
-    ...Object.values(materiais),
-  ];
+  const acender = (escolhida: (indice: number) => boolean) => {
+    acesos.pecas = pecas.filter((_, indice) => escolhida(indice));
+    apagados.pecas = pecas.filter((_, indice) => !escolhida(indice));
+  };
+  acender(() => false);
   return {
     grupo,
     pecas,
-    alvos,
-    acender: (escolhida) =>
-      corpos.forEach((malha, indice) => {
-        malha.material = escolhida(indice) ? aceso : apagado;
-      }),
-    liberar: () => descartaveis.forEach((item) => item.dispose()),
+    acender,
+    atualizar: () => {
+      for (const peca of pecas) peca.updateMatrix();
+      for (const cada of copias) cada.atualizar();
+    },
+    liberar: () => {
+      caixa.dispose();
+      for (const cada of copias) cada.liberar();
+    },
   };
 }
 
-function criarPorFace<Valor>(criar: (face: Face) => Valor): Record<Face, Valor> {
-  const [direita, esquerda, cima, baixo, frente, tras] = FACES;
-  return {
-    direita: criar(direita),
-    esquerda: criar(esquerda),
-    cima: criar(cima),
-    baixo: criar(baixo),
-    frente: criar(frente),
-    tras: criar(tras),
-  };
+/**
+ * A mesma forma em várias peças, desenhada de uma vez só. Uma a uma, as 98 peças e os
+ * 150 adesivos do 5×5 seriam pesados demais para um celular simples.
+ */
+class Copias {
+  readonly malha: InstancedMesh<BufferGeometry, MeshPhysicalMaterial>;
+
+  constructor(
+    forma: BufferGeometry,
+    material: MeshPhysicalMaterial,
+    public pecas: readonly Object3D[],
+  ) {
+    this.malha = new InstancedMesh(forma, material, pecas.length);
+    this.malha.instanceMatrix.setUsage(DynamicDrawUsage);
+    // O cubo está sempre inteiro na tela: não há cópia para deixar de desenhar.
+    this.malha.frustumCulled = false;
+  }
+
+  atualizar(): void {
+    this.malha.count = this.pecas.length;
+    this.pecas.forEach((peca, indice) => this.malha.setMatrixAt(indice, peca.matrix));
+    this.malha.instanceMatrix.needsUpdate = true;
+  }
+
+  liberar(): void {
+    this.malha.dispose();
+    this.malha.geometry.dispose();
+    this.malha.material.map?.dispose();
+    this.malha.material.dispose();
+  }
 }
 
 function criarMaterialDoCorpo(corpo: {
@@ -120,7 +141,8 @@ function criarMaterialDoAdesivo(textura: Texture): MeshPhysicalMaterial {
   });
 }
 
-function criarFormaDoAdesivo(): ExtrudeGeometry {
+/** O adesivo já no lugar dele em uma peça em pé, no lado pedido. */
+function criarFormaDoAdesivo(face: Face): ExtrudeGeometry {
   const { adesivo } = APARENCIA;
   const metade = adesivo.largura / 2;
   const canto = adesivo.canto;
@@ -150,10 +172,10 @@ function criarFormaDoAdesivo(): ExtrudeGeometry {
   for (let i = 0; i < posicoes.count; i++) {
     uv.setXY(i, posicoes.getX(i) / adesivo.largura + 0.5, posicoes.getY(i) / adesivo.largura + 0.5);
   }
-  return forma;
+  return forma.applyMatrix4(lugarDoAdesivo(face));
 }
 
-function posicionarAdesivo(adesivo: Mesh, face: Face): Mesh {
+function lugarDoAdesivo(face: Face): Matrix4 {
   const normal = vetor(NORMAL_DA_FACE[face]);
   const acima =
     face === 'cima'
@@ -162,9 +184,9 @@ function posicionarAdesivo(adesivo: Mesh, face: Face): Mesh {
         ? new Vector3(0, 0, 1)
         : new Vector3(0, 1, 0);
   const aoLado = new Vector3().crossVectors(acima, normal);
-  adesivo.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(aoLado, acima, normal));
-  adesivo.position.copy(normal).multiplyScalar((1 - FOLGA_ENTRE_PECAS) / 2);
-  return adesivo;
+  return new Matrix4()
+    .makeBasis(aoLado, acima, normal)
+    .setPosition(normal.clone().multiplyScalar((1 - FOLGA_ENTRE_PECAS) / 2));
 }
 
 function vetor({ x, y, z }: { readonly x: number; readonly y: number; readonly z: number }) {

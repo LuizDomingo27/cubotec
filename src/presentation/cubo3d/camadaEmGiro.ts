@@ -6,6 +6,8 @@ export const QUARTO_DE_VOLTA = Math.PI / 2;
 const IMPULSO = 0.1;
 /** Faltando menos que isto para parar, um toque já vale como gesto novo. */
 const QUASE_PARADA = Math.PI / 6;
+/** Faltando menos que isto, a camada já parece no lugar: é a hora do som. */
+const ENCAIXE = Math.PI / 22;
 
 /** Uma camada fora do lugar, presa ao dedo ou indo até o alvo. */
 export interface CamadaEmGiro {
@@ -20,6 +22,8 @@ export interface CamadaEmGiro {
   readonly proximosAlvos: number[];
   /** Só a camada movida pelo dedo pode ser segurada de novo no caminho. */
   readonly podeSegurar: boolean;
+  /** Falso nos movimentos sem som e depois que o som já saiu. */
+  avisaEncaixe: boolean;
   readonly aoParar: (giro: Giro | null) => void;
 }
 
@@ -33,6 +37,13 @@ export function quartoMaisProximo({ angulo, velocidade }: CamadaEmGiro): number 
 
 export function aindaDaParaSegurar({ podeSegurar, alvo, angulo }: CamadaEmGiro): boolean {
   return podeSegurar && alvo !== null && Math.abs(alvo - angulo) >= QUASE_PARADA;
+}
+
+/** Verdadeiro uma vez por giro, quando a camada chega ao novo lugar. */
+export function acabouDeEncaixar(camada: CamadaEmGiro): boolean {
+  const { alvo, angulo, avisaEncaixe } = camada;
+  const chegou = alvo !== null && Math.abs(alvo - angulo) < ENCAIXE;
+  return avisaEncaixe && chegou && giroFeito(camada) !== null;
 }
 
 /** O giro que a camada fez, ou nulo se ela volta para onde estava. */

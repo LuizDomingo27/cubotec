@@ -22,4 +22,5 @@ export const APARENCIA = {
 
 export const MOLA_DO_GIRO: Mola = { resposta: 0.26, amortecimento: 1 };
 export const MOLA_DA_DICA: Mola = { resposta: 0.5, amortecimento: 1 };
+export const MOLA_DO_ALINHAMENTO: Mola = { resposta: 0.7, amortecimento: 1 };
 export const MOLA_DA_VITORIA: Mola = { resposta: 1.1, amortecimento: 1 };

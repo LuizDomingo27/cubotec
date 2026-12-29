@@ -30,11 +30,11 @@ export class MiraDoCubo {
   ) {}
 
   achar(onde: Vector2, cubo: Cubo): Toque | null {
-    const { grupo, alvos } = this.modelo;
+    const { grupo, pecas } = this.modelo;
     grupo.updateMatrixWorld();
-    const acerto = this.palco.acharEm(onde, alvos);
+    const acerto = this.palco.acharEm(onde, pecas);
     if (!acerto?.face) return null;
-    const peca = cubo.pecas[alvos.findIndex((alvo) => alvo === acerto.object)];
+    const peca = cubo.pecas[pecas.findIndex((caixa) => caixa === acerto.object)];
     if (!peca) return null;
     const normal = acerto.face.normal
       .clone()
