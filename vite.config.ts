@@ -10,5 +10,5 @@ export default defineConfig({
     // O Three.js sozinho passa do aviso padrão. Ele só é baixado para a tela de jogo.
     chunkSizeWarningLimit: 700,
   },
-  test: { include: ['tests/unit/**/*.test.ts'] },
+  test: { include: ['tests/{unit,integration}/**/*.test.ts'] },
 });

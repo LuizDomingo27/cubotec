@@ -6,7 +6,8 @@ import {
 } from '../domain/jogadores';
 import { ArmazenamentoIndisponivelError } from '../services/armazenamento';
 import type { RepositorioDeJogadores } from '../services/servicoDeJogadores';
-import { criarGaveta, lerCampos, type Armazenamento } from './gavetaDoAparelho';
+import { lerCampos } from '../shared/lerCampos';
+import { criarGaveta, type Armazenamento } from './gavetaDoAparelho';
 
 /** O número no fim é a versão do formato: mudar o formato exige outra chave. */
 const CHAVE = 'cubotec:jogadores:1';

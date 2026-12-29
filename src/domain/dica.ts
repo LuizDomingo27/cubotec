@@ -32,8 +32,11 @@ function girosPossiveis(tamanho: number): Giro[] {
   );
 }
 
-/** Junta os giros da mesma camada que só têm giros do mesmo eixo entre eles. */
-function encurtar(giros: readonly Giro[]): Giro[] {
+/**
+ * Junta os giros da mesma camada que só têm giros do mesmo eixo entre eles. Não sobra
+ * nenhum quando os últimos só desfazem os primeiros.
+ */
+export function encurtar(giros: readonly Giro[]): Giro[] {
   const curtos: Giro[] = [];
   for (const giro of giros) {
     const indice = curtos.findLastIndex(

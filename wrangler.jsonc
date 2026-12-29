@@ -1,10 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cubotec",
+  "main": "servidor/main.ts",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
   "workers_dev": true,
   "preview_urls": false,
-  // Só arquivos do site, sem código no servidor.
+  // Os arquivos do site saem sem passar pelo código do servidor.
   "assets": { "directory": "./dist", "not_found_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "RANKING", "class_name": "Ranking" }] },
+  "exports": { "Ranking": { "type": "durable-object", "storage": "sqlite" } },
+  // Pedidos por minuto de um mesmo endereço de rede, que pode ser o de uma casa inteira.
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "2701", "simple": { "limit": 120, "period": 60 } },
+  ],
+  // Só os erros que o servidor registra, sem os dados de cada visita.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
 }
