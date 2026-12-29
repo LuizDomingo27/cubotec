@@ -1,17 +1,10 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import type { Tecnologia } from '../../domain/colecoes';
+import type { Tecnologia } from '../../domain/temas';
 import { APARENCIA } from './aparencia';
 import { SIMBOLOS } from './simbolos';
 
 const LADO_DA_TEXTURA = 512;
 const LARGURA_DO_NOME = 84;
-const ESPERA_DA_LETRA_MS = 3_000;
-
-/** Espera a letra por um tempo curto: sem ela, os nomes saem com a letra do sistema. */
-export async function carregarLetraDosAdesivos(): Promise<void> {
-  const limite = new Promise((resolver) => setTimeout(resolver, ESPERA_DA_LETRA_MS));
-  await Promise.race([document.fonts.load(APARENCIA.letra), limite]);
-}
 
 /** Desenha o adesivo de uma tecnologia. A letra precisa ter sido carregada antes. */
 export function criarTexturaDoAdesivo(tecnologia: Tecnologia): CanvasTexture {

@@ -102,6 +102,11 @@ export function criarCubo(tamanho: number): Cubo {
   return { tamanho, pecas };
 }
 
+/** Só as peças de fora contam: por dentro, o cubo é oco. */
+export function quantasPecas(tamanho: number): number {
+  return tamanho ** 3 - (tamanho - 2) ** 3;
+}
+
 /** Gira uma camada e devolve o novo cubo. Lança CamadaInvalidaError se ela não existir. */
 export function girar(cubo: Cubo, giro: Giro): Cubo {
   if (!Number.isInteger(giro.camada) || giro.camada < 0 || giro.camada >= cubo.tamanho) {
@@ -157,7 +162,8 @@ export function posicaoDaPeca(peca: Peca): Vetor {
 
 /** Índice da camada em que a peça está agora, no eixo pedido. */
 export function camadaDaPeca(cubo: Cubo, peca: Peca, eixo: Eixo): number {
-  return posicaoDaPeca(peca)[eixo] + limiteDoCubo(cubo.tamanho);
+  // Só o eixo pedido: isto roda para todas as peças a cada giro.
+  return noEixo(peca.orientacao, peca.origem, eixo) + limiteDoCubo(cubo.tamanho);
 }
 
 /** Faces do cubo montado em que a peça tem adesivo. */
@@ -166,15 +172,18 @@ export function adesivosDaPeca(cubo: Cubo, peca: Peca): Face[] {
   return FACES.filter((face) => produtoEscalar(peca.origem, NORMAL_DA_FACE[face]) === limite);
 }
 
+/** De qual face original é o adesivo que a peça mostra agora na face pedida, ou nulo sem adesivo. */
+export function adesivoNaFace(cubo: Cubo, peca: Peca, face: Face): Face | null {
+  const normal = NORMAL_DA_FACE[face];
+  const original = adesivosDaPeca(cubo, peca).find(
+    (cada) => produtoEscalar(orientar(peca.orientacao, NORMAL_DA_FACE[cada]), normal) === 1,
+  );
+  return original ?? null;
+}
+
 /** De qual face original veio cada adesivo que aparece agora na face pedida. */
 export function adesivosDaFace(cubo: Cubo, face: Face): Face[] {
-  const normal = NORMAL_DA_FACE[face];
-  return cubo.pecas.flatMap((peca) =>
-    adesivosDaPeca(cubo, peca).filter(
-      (original) =>
-        produtoEscalar(orientar(peca.orientacao, NORMAL_DA_FACE[original]), normal) === 1,
-    ),
-  );
+  return cubo.pecas.flatMap((peca) => adesivoNaFace(cubo, peca, face) ?? []);
 }
 
 /** Diz se cada face do cubo mostra uma só tecnologia, em qualquer posição. */
@@ -195,8 +204,10 @@ function girarPeca(peca: Peca, giro: Giro): Peca {
 }
 
 function girarVetor(vetor: Vetor, { eixo, quartos }: Giro): Vetor {
-  const voltas = quartos === -1 ? 3 : quartos;
-  return Array.from({ length: voltas }).reduce<Vetor>((atual) => umQuarto(atual, eixo), vetor);
+  const umaVez = umQuarto(vetor, eixo);
+  if (quartos === 1) return umaVez;
+  const meiaVolta = umQuarto(umaVez, eixo);
+  return quartos === 2 ? meiaVolta : umQuarto(meiaVolta, eixo);
 }
 
 function umQuarto({ x, y, z }: Vetor, eixo: Eixo): Vetor {
@@ -210,9 +221,16 @@ function umQuarto({ x, y, z }: Vetor, eixo: Eixo): Vetor {
   }
 }
 
-function orientar({ x, y, z }: Orientacao, vetor: Vetor): Vetor {
-  const somar = (eixo: Eixo) => x[eixo] * vetor.x + y[eixo] * vetor.y + z[eixo] * vetor.z;
-  return { x: somar('x'), y: somar('y'), z: somar('z') };
+function orientar(orientacao: Orientacao, vetor: Vetor): Vetor {
+  return {
+    x: noEixo(orientacao, vetor, 'x'),
+    y: noEixo(orientacao, vetor, 'y'),
+    z: noEixo(orientacao, vetor, 'z'),
+  };
+}
+
+function noEixo({ x, y, z }: Orientacao, vetor: Vetor, eixo: Eixo): number {
+  return x[eixo] * vetor.x + y[eixo] * vetor.y + z[eixo] * vetor.z;
 }
 
 function produtoEscalar(a: Vetor, b: Vetor): number {

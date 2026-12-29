@@ -1,14 +1,17 @@
 import type { Face } from './cubo';
 
-interface FormatoDaColecao {
+interface FormatoDoTema {
+  /** Guarda a escolha do jogador no aparelho: não pode mudar depois de publicado. */
+  readonly id: string;
   readonly nome: string;
   /** A tecnologia que cada face mostra no cubo montado. */
   readonly tecnologias: Readonly<Record<Face, string>>;
 }
 
-/** Uma por nível, na ordem em que aparecem em cada tamanho: primeiro uma de cada tema. */
-export const COLECOES = [
+/** O jogador escolhe um para qualquer nível. Muda os símbolos, e não a dificuldade. */
+export const TEMAS = [
   {
+    id: 'linguagens',
     nome: 'Linguagens',
     tecnologias: {
       frente: 'JavaScript',
@@ -20,6 +23,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'bancos',
     nome: 'Bancos',
     tecnologias: {
       frente: 'PostgreSQL',
@@ -31,6 +35,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'empresas',
     nome: 'Empresas',
     tecnologias: {
       frente: 'Google',
@@ -42,6 +47,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'ias',
     nome: 'IAs',
     tecnologias: {
       frente: 'Claude',
@@ -53,6 +59,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'mais-linguagens',
     nome: 'Mais linguagens',
     tecnologias: {
       frente: 'PHP',
@@ -64,6 +71,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'mais-bancos',
     nome: 'Mais bancos',
     tecnologias: {
       frente: 'SQLite',
@@ -75,6 +83,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'mais-empresas',
     nome: 'Mais empresas',
     tecnologias: {
       frente: 'IBM',
@@ -86,6 +95,7 @@ export const COLECOES = [
     },
   },
   {
+    id: 'mais-ias',
     nome: 'Mais IAs',
     tecnologias: {
       frente: 'DeepSeek',
@@ -96,8 +106,13 @@ export const COLECOES = [
       tras: 'Llama',
     },
   },
-] as const satisfies readonly FormatoDaColecao[];
+] as const satisfies readonly FormatoDoTema[];
 
-export type Colecao = (typeof COLECOES)[number];
+export type Tema = (typeof TEMAS)[number];
 
-export type Tecnologia = Colecao['tecnologias'][Face];
+export type Tecnologia = Tema['tecnologias'][Face];
+
+/** Nulo quando o que estava guardado não é um tema do jogo. */
+export function buscarTema(id: unknown): Tema | null {
+  return TEMAS.find((tema) => tema.id === id) ?? null;
+}

@@ -1,5 +1,7 @@
-import { tentarNoAparelho, type ArmazenamentoIndisponivelError } from './armazenamento';
+import { TEMAS, type Tema } from '../domain/temas';
+import type { ArmazenamentoIndisponivelError } from './armazenamento';
 import { Ouvintes } from './ouvintes';
+import { ValorNoAparelho } from './valorNoAparelho';
 
 /** Escolhas que valem para o aparelho, e não para um jogador. */
 export interface Preferencias {
@@ -7,9 +9,15 @@ export interface Preferencias {
   readonly mudo: boolean;
   /** Já fechou o convite para instalar o jogo. */
   readonly dispensouInstalacao: boolean;
+  /** Os símbolos dos cubos, em qualquer nível. */
+  readonly tema: Tema;
 }
 
-export const PREFERENCIAS_INICIAIS: Preferencias = { mudo: false, dispensouInstalacao: false };
+export const PREFERENCIAS_INICIAIS: Preferencias = {
+  mudo: false,
+  dispensouInstalacao: false,
+  tema: TEMAS[0],
+};
 
 /** Os dois métodos lançam ArmazenamentoIndisponivelError quando o aparelho não colabora. */
 export interface RepositorioDePreferencias {
@@ -18,45 +26,40 @@ export interface RepositorioDePreferencias {
 }
 
 export class ServicoDePreferencias {
-  private preferencias = PREFERENCIAS_INICIAIS;
-  private salvou = true;
+  private readonly preferencias: ValorNoAparelho<Preferencias>;
   private readonly ouvintes = new Ouvintes();
   readonly assinar = this.ouvintes.assinar;
 
   constructor(
-    private readonly repositorio: RepositorioDePreferencias,
-    private readonly aoFalhar: (erro: ArmazenamentoIndisponivelError) => void,
+    repositorio: RepositorioDePreferencias,
+    aoFalhar: (erro: ArmazenamentoIndisponivelError) => void,
   ) {
-    this.recarregar();
+    this.preferencias = new ValorNoAparelho(PREFERENCIAS_INICIAIS, repositorio, aoFalhar);
   }
 
-  readonly ver = (): Preferencias => this.preferencias;
+  readonly ver = (): Preferencias => this.preferencias.atual;
 
   alternarSom(): void {
-    this.trocar({ mudo: !this.preferencias.mudo });
+    this.trocar({ mudo: !this.ver().mudo });
+  }
+
+  escolherTema(tema: Tema): void {
+    this.trocar({ tema });
   }
 
   dispensarInstalacao(): void {
     this.trocar({ dispensouInstalacao: true });
   }
 
-  private trocar(mudanca: Partial<Preferencias>): void {
-    this.recarregar();
-    this.preferencias = { ...this.preferencias, ...mudanca };
-    this.salvou = this.tentar(() => this.repositorio.salvar(this.preferencias));
+  /** Mostra o que outra aba escolheu. */
+  atualizar(): void {
+    this.preferencias.recarregar();
     this.ouvintes.avisar();
   }
 
-  /** Outra aba pode ter mudado uma escolha depois que esta abriu. */
-  private recarregar(): void {
-    // Se a última gravação falhou, a memória sabe mais do que o aparelho.
-    if (!this.salvou) return;
-    this.salvou = this.tentar(() => {
-      this.preferencias = this.repositorio.carregar();
-    });
-  }
-
-  private tentar(acao: () => void): boolean {
-    return tentarNoAparelho(acao, this.aoFalhar);
+  private trocar(mudanca: Partial<Preferencias>): void {
+    this.preferencias.recarregar();
+    this.preferencias.trocar({ ...this.ver(), ...mudanca });
+    this.ouvintes.avisar();
   }
 }

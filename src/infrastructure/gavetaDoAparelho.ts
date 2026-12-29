@@ -1,4 +1,5 @@
 import { ArmazenamentoIndisponivelError } from '../services/armazenamento';
+import { lerCampos } from '../shared/lerCampos';
 
 export type Armazenamento = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -17,11 +18,6 @@ export function criarGaveta(abrir: () => Armazenamento, chave: string): Gaveta {
     guardar: (conteudo) => traduzirFalha(() => abrir().setItem(chave, JSON.stringify(conteudo))),
     esvaziar: () => traduzirFalha(() => abrir().removeItem(chave)),
   };
-}
-
-export function lerCampos(valor: unknown): ReadonlyMap<string, unknown> | null {
-  const temCampos = typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-  return temCampos ? new Map<string, unknown>(Object.entries(valor)) : null;
 }
 
 function interpretar(guardado: string | null): ReadonlyMap<string, unknown> | null {

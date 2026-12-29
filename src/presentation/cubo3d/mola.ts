@@ -11,8 +11,6 @@ export interface Movimento {
 }
 
 const MAIOR_PASSO = 1 / 240;
-/** Radianos por passo. Passando de 0,8, a conta desanda e a mola dispara. */
-const AVANCO_SEGURO = 0.25;
 const PERTO = 0.002;
 
 /** Avança a mola pelo tempo dado, partindo da posição e da velocidade atuais. */
@@ -23,10 +21,9 @@ export function avancarMola(
   segundos: number,
 ): Movimento & { readonly parou: boolean } {
   const frequencia = (2 * Math.PI) / mola.resposta;
-  const maiorPasso = Math.min(MAIOR_PASSO, AVANCO_SEGURO / frequencia);
   let { valor, velocidade } = inicio;
-  for (let restante = segundos; restante > 0; restante -= maiorPasso) {
-    const passo = Math.min(maiorPasso, restante);
+  for (let restante = segundos; restante > 0; restante -= MAIOR_PASSO) {
+    const passo = Math.min(MAIOR_PASSO, restante);
     const aceleracao =
       frequencia ** 2 * (alvo - valor) - 2 * mola.amortecimento * frequencia * velocidade;
     velocidade += aceleracao * passo;

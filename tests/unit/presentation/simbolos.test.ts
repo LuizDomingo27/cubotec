@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { COLECOES } from '../../../src/domain/colecoes';
+import { TEMAS } from '../../../src/domain/temas';
 import { SIMBOLOS } from '../../../src/presentation/cubo3d/simbolos';
 
-it.each(COLECOES)('as 6 tecnologias de $nome têm cores diferentes', (colecao) => {
-  const cores = Object.values(colecao.tecnologias).map((nome) => SIMBOLOS[nome].cor);
+it.each(TEMAS)('as 6 tecnologias de $nome têm cores diferentes', (tema) => {
+  const cores = Object.values(tema.tecnologias).map((nome) => SIMBOLOS[nome].cor);
   expect(new Set(cores).size).toBe(6);
 });
 

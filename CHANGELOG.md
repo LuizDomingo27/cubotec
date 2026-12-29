@@ -1,5 +1,22 @@
 # Mudanças
 
+## 0.3.0
+
+Ranking online, visual novo e níveis mais difíceis.
+
+- Ranking com os dez melhores tempos de cada nível, de qualquer aparelho. Só aparece quem pedir para entrar, e sair apaga o apelido e os tempos.
+- No ranking, o servidor sorteia o cubo e confere os giros antes de aceitar um tempo.
+- O nível agora é o tamanho do cubo: 2×2, 3×3, 4×4 e 5×5. Montar um abre o próximo.
+- Todo cubo vem totalmente embaralhado, desde o primeiro nível.
+- O tema dos símbolos virou escolha do jogador, com 8 opções que valem para todos os níveis.
+- O cubo abre já embaralhado, sem mostrar os giros.
+- Telas redesenhadas para celular, tablet e computador, com tudo alinhado e sem o vazio no meio das telas largas.
+- Botões, cartões e listas novos, arredondados e com relevo, no lugar das caixas com linha em volta.
+- Navegação entre níveis, tempos e jogadores sempre à mão, em uma cápsula: embaixo no celular e no tablet em pé, ao lado com eles deitados e no computador.
+- No computador, os atalhos de teclado aparecem ao lado do cubo.
+
+Os jogadores continuam os mesmos. Os níveis e os recordes recomeçam do zero, porque os antigos são de cubos com poucos giros.
+
 ## 0.2.0
 
 Jogo completo.

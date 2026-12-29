@@ -15,9 +15,10 @@ import {
 import type { Nivel } from '../domain/niveis';
 import type { Progresso, Resultado, Vitoria } from '../domain/progresso';
 import type { ProgressoDoJogador } from '../domain/tabela';
-import { tentarNoAparelho, type ArmazenamentoIndisponivelError } from './armazenamento';
+import type { ArmazenamentoIndisponivelError } from './armazenamento';
 import { Ouvintes } from './ouvintes';
 import { ServicoDeProgresso, type RepositorioDeProgresso } from './servicoDeProgresso';
+import { ValorNoAparelho } from './valorNoAparelho';
 
 /** Os dois métodos lançam ArmazenamentoIndisponivelError quando o aparelho não colabora. */
 export interface RepositorioDeJogadores {
@@ -47,21 +48,23 @@ interface Dependencias {
 
 /** Cuida dos jogadores do aparelho e do progresso de cada um. As telas acompanham por `assinar`. */
 export class ServicoDeJogadores {
-  private jogadores = JOGADORES_INICIAIS;
-  private salvou = true;
+  private readonly guardados: ValorNoAparelho<Jogadores>;
   private readonly progressos = new Map<string, ServicoDeProgresso>();
   private readonly ouvintes = new Ouvintes();
   readonly assinar = this.ouvintes.assinar;
   private estado: EstadoDosJogadores;
 
   constructor(private readonly dependencias: Dependencias) {
-    this.salvou = this.tentar(() => {
-      this.jogadores = dependencias.jogadores.carregar() ?? JOGADORES_INICIAIS;
-    });
+    const { jogadores, aoFalhar } = dependencias;
+    this.guardados = new ValorNoAparelho(JOGADORES_INICIAIS, jogadores, aoFalhar);
     this.estado = this.montarEstado();
   }
 
   readonly ver = (): EstadoDosJogadores => this.estado;
+
+  private get jogadores(): Jogadores {
+    return this.guardados.atual;
+  }
 
   concluir(nivel: Nivel, resultado: Resultado): Vitoria {
     const vitoria = this.progressoDe(jogadorAtual(this.jogadores)).concluir(nivel, resultado);
@@ -122,17 +125,11 @@ export class ServicoDeJogadores {
 
   /** Outra aba pode ter mudado a lista. Quem joga nesta aba continua sendo o mesmo. */
   private recarregar(): void {
-    // Se a última gravação falhou, a memória sabe mais do que o aparelho.
-    if (!this.salvou) return;
-    this.salvou = this.tentar(() => {
-      const guardados = this.dependencias.jogadores.carregar();
-      if (guardados) this.jogadores = escolherJogador(guardados, this.jogadores.atual);
-    });
+    this.guardados.recarregar((doAparelho, daAba) => escolherJogador(doAparelho, daAba.atual));
   }
 
   private trocar(jogadores: Jogadores): void {
-    this.jogadores = jogadores;
-    this.salvou = this.tentar(() => this.dependencias.jogadores.salvar(jogadores));
+    this.guardados.trocar(jogadores);
     this.publicar();
   }
 
@@ -157,11 +154,7 @@ export class ServicoDeJogadores {
       jogador,
       jogadores: this.jogadores.lista,
       progresso: progresso.atual(),
-      guardando: this.salvou && progresso.guardando,
+      guardando: this.guardados.guardado && progresso.guardando,
     };
-  }
-
-  private tentar(acao: () => void): boolean {
-    return tentarNoAparelho(acao, this.dependencias.aoFalhar);
   }
 }

@@ -1,0 +1,35 @@
+.participacao {
+  gap: 10px;
+  padding-top: 24px;
+}
+
+.participacao p {
+  max-width: 52ch;
+  font-size: var(--letra-media);
+}
+
+.participacao > .botao {
+  margin-top: 10px;
+}
+
+.participacao .confirmacao {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.participacao .retorno {
+  color: var(--texto);
+}
+
+.participacao .retorno:empty {
+  display: none;
+}
+
+@media (min-width: 700px) and (max-width: 999px) {
+  .participacao > .botao,
+  .participacao .respostas {
+    max-width: 360px;
+  }
+}

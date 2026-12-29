@@ -1,15 +1,20 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { Jogador } from '../../domain/jogadores';
+import type { Progresso } from '../../domain/progresso';
 import type { RecusaDeJogador } from '../../services/servicoDeJogadores';
+import { Avatar } from '../componentes/Avatar';
 import { IconeEditar } from '../componentes/Icones';
+import { Montados } from '../componentes/Montados';
 import { TEXTOS } from '../textos';
 import { FormularioDeApelido } from './FormularioDeApelido';
 
 interface Propriedades {
   readonly jogador: Jogador;
-  readonly montados: string;
+  readonly progresso: Progresso;
   readonly jogando: boolean;
   readonly editando: boolean;
+  /** Se aparece no ranking. */
+  readonly participa: boolean;
   readonly aoAlternarEdicao: () => void;
   readonly aoEscolher: () => void;
   readonly aoRenomear: (apelido: string) => RecusaDeJogador | null;
@@ -18,7 +23,7 @@ interface Propriedades {
 }
 
 export function LinhaDoJogador(propriedades: Propriedades): ReactNode {
-  const { jogador, montados, jogando, editando, aoAlternarEdicao, aoEscolher } = propriedades;
+  const { jogador, progresso, jogando, editando, aoAlternarEdicao, aoEscolher } = propriedades;
   const lapis = useRef<HTMLButtonElement>(null);
   const fechar = () => {
     aoAlternarEdicao();
@@ -26,17 +31,18 @@ export function LinhaDoJogador(propriedades: Propriedades): ReactNode {
     lapis.current?.focus();
   };
   return (
-    <li data-jogando={jogando}>
+    <li className="miolo" data-jogando={jogando}>
       <div className="linha-do-jogador">
         <button type="button" className="escolher" aria-pressed={jogando} onClick={aoEscolher}>
+          <Avatar jogador={jogador} />
           <span className="apelido">{jogador.apelido}</span>
-          <span className="apagado">{jogando ? TEXTOS.jogadores.jogando : ''}</span>
-          <span className="montados">{montados}</span>
+          {jogando && <span className="etiqueta">{TEXTOS.jogadores.jogando}</span>}
+          <Montados progresso={progresso} />
         </button>
         <button
           ref={lapis}
           type="button"
-          className="botao-de-icone"
+          className="botao-redondo"
           aria-label={TEXTOS.jogadores.editar(jogador.apelido)}
           aria-expanded={editando}
           onClick={aoAlternarEdicao}
@@ -51,15 +57,17 @@ export function LinhaDoJogador(propriedades: Propriedades): ReactNode {
 
 function EdicaoDoJogador({
   jogador,
+  participa,
   aoRenomear,
   aoRemover,
   aoFechar,
 }: Propriedades & { readonly aoFechar: () => void }) {
   const [confirmando, setConfirmando] = useState(false);
   if (confirmando && aoRemover) {
+    const { confirmar, confirmarNoRanking } = TEXTOS.jogadores;
     return (
       <div className="edicao" role="alertdialog" aria-label={TEXTOS.jogadores.remover}>
-        <p>{TEXTOS.jogadores.confirmar(jogador.apelido)}</p>
+        <p>{(participa ? confirmarNoRanking : confirmar)(jogador.apelido)}</p>
         <div className="respostas">
           <button type="button" className="botao" autoFocus onClick={() => setConfirmando(false)}>
             {TEXTOS.jogadores.cancelar}

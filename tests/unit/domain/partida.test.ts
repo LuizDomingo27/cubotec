@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { estaMontado, giroContrario, type Giro } from '../../../src/domain/cubo';
-import { buscarNivel, type Nivel } from '../../../src/domain/niveis';
 import {
   comecarGiro,
   continuar,
   criarPartida,
+  criarPartidaCom,
   desfazer,
   pausar,
   pedirDica,
@@ -13,6 +13,7 @@ import {
   tempoDaPartida,
   type Partida,
 } from '../../../src/domain/partida';
+import { nivelDoTamanho } from '../../apoio/niveis';
 
 const ERRADO: Giro = { eixo: 'z', camada: 1, quartos: 1 };
 
@@ -23,6 +24,12 @@ describe('partida', () => {
     expect(partida.embaralhamento).toHaveLength(3);
     expect(estaMontado(partida.cubo)).toBe(false);
     expect(tempoDaPartida(partida, 9_000)).toBe(0);
+  });
+
+  it('começa também de um embaralhamento que já veio pronto', () => {
+    const partida = criarPartidaCom(nivelDoTamanho(2), [ERRADO]);
+    expect(partida).toMatchObject({ fase: 'pronta', embaralhamento: [ERRADO], giros: [] });
+    expect(registrarGiro(partida, giroContrario(ERRADO), 0).fase).toBe('montada');
   });
 
   it('conta o tempo a partir do começo do primeiro giro', () => {
@@ -105,9 +112,7 @@ describe('partida', () => {
 
 /** O sorteio sempre em zero alterna um quarto de volta em x e em y, na camada 0. */
 function novaPartida(giros: number): Partida {
-  const nivel = buscarNivel('2x2-1');
-  if (!nivel) throw new Error('O nível 1 sumiu');
-  return criarPartida({ ...nivel, giros } satisfies Nivel, () => 0);
+  return criarPartida({ ...nivelDoTamanho(2), giros }, () => 0);
 }
 
 /** Volta os giros do embaralhamento, um por segundo. */

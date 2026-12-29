@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Nivel } from '../../domain/niveis';
 import type { Resultado } from '../../domain/progresso';
+import type { Tema } from '../../domain/temas';
+import type { PartidaOficial } from '../../services/participacaoNoRanking';
 import type { Sons } from '../../services/sons';
-import { carregarLetraDosAdesivos } from '../cubo3d/adesivos';
+import { carregarLetra } from '../carregarLetra';
 import { CenaDoCubo } from '../cubo3d/cenaDoCubo';
 import { ControleDaPartida, type Vista } from './controleDaPartida';
+
+const ESPERA_DA_LETRA_MS = 3_000;
+
+interface OpcoesDaPartida {
+  readonly nivel: Nivel;
+  readonly tema: Tema;
+  readonly aoVencer: (resultado: Resultado) => boolean;
+  /** Nulo para quem não participa do ranking. */
+  readonly pedirOficial: (() => Promise<PartidaOficial | null>) | null;
+  readonly sons: Sons;
+}
 
 interface PartidaNaTela {
   /** Vai no elemento em que o cubo aparece. */
@@ -13,12 +26,14 @@ interface PartidaNaTela {
   readonly vista: Vista;
 }
 
-/** Abre o cubo 3D de um nível e acompanha a partida. O nível não muda depois de aberto. */
-export function usePartida(
-  nivel: Nivel,
-  aoVencer: (resultado: Resultado) => boolean,
-  sons: Sons,
-): PartidaNaTela {
+/** Abre o cubo 3D de um nível e acompanha a partida. O nível e o tema não mudam depois de abertos. */
+export function usePartida({
+  nivel,
+  tema,
+  aoVencer,
+  pedirOficial,
+  sons,
+}: OpcoesDaPartida): PartidaNaTela {
   const lugarDoCubo = useRef<HTMLDivElement>(null);
   const [controle] = useState(
     () =>
@@ -30,6 +45,7 @@ export function usePartida(
         },
         sortear: Math.random,
         agora: () => performance.now(),
+        pedirOficial,
       }),
   );
   const vista = useSyncExternalStore(controle.assinar, controle.verVista);
@@ -45,7 +61,7 @@ export function usePartida(
         cena = new CenaDoCubo({
           elemento,
           tamanho: nivel.tamanho,
-          colecao: nivel.colecao,
+          tema,
           aoComecarGiro: controle.aoComecarGiro,
           aoGirar: controle.aoGirar,
           aoEncaixar: () => sons.encaixe(),
@@ -55,10 +71,10 @@ export function usePartida(
         controle.avisarSem3d();
         return;
       }
-      void controle.ligar(cena);
+      controle.ligar(cena);
     };
     // Sem a letra do jogo, os símbolos usam a do sistema: o cubo abre do mesmo jeito.
-    carregarLetraDosAdesivos().then(abrir, (erro: unknown) => {
+    carregarLetra(ESPERA_DA_LETRA_MS).then(abrir, (erro: unknown) => {
       reportError(erro);
       abrir();
     });
@@ -67,7 +83,7 @@ export function usePartida(
       controle.desligar();
       cena?.destruir();
     };
-  }, [controle, nivel, sons]);
+  }, [controle, nivel, tema, sons]);
 
   useEffect(() => {
     const aoEsconder = () => {

@@ -36,7 +36,7 @@ describe('dica', () => {
     [3, 20],
     [4, 40],
     [5, 60],
-  ])('monta o Mestre do tamanho %i só seguindo as dicas', (tamanho, quantidade) => {
+  ])('monta o cubo de tamanho %i só seguindo as dicas', (tamanho, quantidade) => {
     for (const semente of [1, 2, 3]) {
       const { cubo, giros } = embaralhar(
         criarCubo(tamanho),

@@ -1,17 +1,3 @@
-:root {
-  --texto: #e9edef;
-  --apagado: #8d979e;
-  --sinal: #f0bf2c;
-  --perigo: #ff7a7e;
-  --tinta: #0f1214;
-  --linha: #2f373c;
-  --traco: #4a545b;
-  --botao: #283036;
-  --margem: 20px;
-  --saida-forte: cubic-bezier(0.23, 1, 0.32, 1);
-  color-scheme: dark;
-}
-
 *,
 *::before,
 *::after {
@@ -23,7 +9,7 @@ body {
   margin: 0;
   height: 100%;
   overscroll-behavior: none;
-  background: #14181b;
+  background: var(--fundo);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -31,9 +17,9 @@ body {
 body {
   color: var(--texto);
   font:
-    400 0.75rem/1.45 'Martian Mono Variable',
-    ui-monospace,
-    monospace;
+    400 1rem/1.5 'Onest Variable',
+    system-ui,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -54,8 +40,21 @@ ul {
   list-style: none;
 }
 
+h1,
+h2 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
 h1 {
-  font-size: inherit;
+  font-size: var(--titulo);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
 }
 
 a {
@@ -69,15 +68,9 @@ button {
   border: 0;
 }
 
-.tela-de-jogo,
-.tela-niveis,
-.tela-corrida,
-.tela-de-erro,
-.carregando {
-  min-height: 100dvh;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  background: radial-gradient(120% 80% at 30% 20%, #23292e 0%, #14181b 55%, #0d1012 100%) fixed;
+:focus-visible {
+  outline: 2px solid var(--sinal);
+  outline-offset: 3px;
 }
 
 .apagado {
@@ -90,142 +83,15 @@ button {
   white-space: nowrap;
 }
 
-.marca {
+.etiqueta {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--redondo);
+  background: var(--sinal-de-leve);
+  color: var(--sinal);
+  font-size: 0.75rem;
   font-weight: 600;
-}
-
-.topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  padding: 0 var(--margem);
-}
-
-.voltar {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 4px;
-  min-height: 48px;
-  margin-left: -8px;
-  padding-right: 12px;
-  touch-action: manipulation;
-}
-
-/* Páginas que rolam, com a leitura em uma coluna. */
-.tela-corrida > * {
-  max-width: 640px;
-  margin-inline: auto;
-}
-
-/* O conteúdo troca junto com a aba: a entrada curta evita o estalo da lista inteira mudando. */
-.conteudo-da-aba {
-  opacity: 1;
-  transition: opacity 160ms ease;
-
-  @starting-style {
-    opacity: 0;
-  }
-}
-
-/* O número grande, que é a cara do jogo. */
-.visor {
-  --letras: 6;
-  font-size: min(4.5rem, calc((100vw - 2 * var(--margem) - 60px) / var(--letras) / 0.64));
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.07em;
-  margin-left: -0.05em;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.botao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 12px;
-  border-radius: 6px;
-  background: var(--botao);
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: transform 140ms var(--saida-forte);
-}
-
-.botao:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.botao:disabled {
-  color: #6b757c;
-  cursor: default;
-}
-
-.botao.discreto {
-  background: none;
-  color: var(--apagado);
-}
-
-.botao.perigo {
-  color: var(--perigo);
-}
-
-.botao-de-icone {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--apagado);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 140ms var(--saida-forte);
-}
-
-.botao-de-icone:active {
-  transform: scale(0.92);
-}
-
-.respostas {
-  display: flex;
-  gap: 8px;
-}
-
-/* Sem fundo, a folga do botão faria o texto parecer fora da margem. */
-.respostas > .discreto:first-child {
-  margin-left: -12px;
-}
-
-.botao.principal {
-  background: var(--sinal);
-  color: var(--tinta);
-  font-weight: 600;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .botao:hover:not(:disabled) {
-    background: #323b42;
-  }
-
-  .botao.discreto:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .botao-de-icone:hover {
-    color: var(--texto);
-  }
-
-  .botao.principal:hover {
-    background: #ffd04a;
-  }
 }
 
 .icone {
@@ -238,30 +104,119 @@ button {
   stroke-linejoin: round;
 }
 
-:focus-visible {
-  outline: 2px solid var(--sinal);
-  outline-offset: 3px;
+.cubo-desenhado {
+  display: block;
+  overflow: visible;
+}
+
+.botao,
+.botao-redondo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+  border-radius: var(--redondo);
+  background: var(--superficie-alta);
+  box-shadow: var(--sombra-do-miolo);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--toque),
+    background-color var(--realce);
+}
+
+.botao {
+  padding: 0 22px;
+  white-space: nowrap;
+}
+
+.botao-redondo {
+  flex: none;
+  padding: 0;
+}
+
+/* Dentro de um miolo, o botão da mesma cor sumiria. */
+:is(.quadro, .miolo) :is(.botao, .botao-redondo) {
+  background: var(--superficie-toque);
+}
+
+.botao:active:not(:disabled),
+.botao-redondo:active {
+  transform: scale(0.96);
+}
+
+.botao:disabled {
+  color: var(--desligado);
+  cursor: default;
+}
+
+.botao.principal {
+  background: var(--sinal);
+  color: var(--tinta);
+}
+
+.botao.principal .icone {
+  fill: currentColor;
+}
+
+.botao.discreto {
+  background: none;
+  box-shadow: none;
+  color: var(--apagado);
+}
+
+.botao.perigo {
+  color: var(--perigo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao:hover:not(:disabled),
+  .botao-redondo:hover {
+    background: var(--trilho);
+  }
+
+  .botao.principal:hover:not(:disabled) {
+    background: var(--sinal-claro);
+  }
+}
+
+.respostas {
+  display: flex;
+  gap: 8px;
 }
 
 .carregando,
 .tela-de-erro {
   display: grid;
   align-content: center;
-  justify-items: start;
+  justify-items: center;
   gap: 16px;
+  min-height: 100dvh;
   padding: var(--margem);
+  text-align: center;
 }
 
-.tela-de-erro h1 {
-  font-size: 1.25rem;
+/* A cápsula de navegação embaixo cobre o fim da página: o foco do teclado para acima dela. */
+@media (max-width: 559px), (max-width: 999px) and (min-height: 501px) {
+  html {
+    scroll-padding-bottom: calc(var(--navegacao) + env(safe-area-inset-bottom) + 16px);
+  }
 }
 
-@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
-  :root {
-    --margem: 40px;
+@media (prefers-reduced-motion: reduce) {
+  .botao,
+  .botao-redondo {
+    transition: background-color var(--realce);
   }
 
-  .topo {
-    min-height: 72px;
+  .botao:active:not(:disabled),
+  .botao-redondo:active {
+    transform: none;
   }
 }

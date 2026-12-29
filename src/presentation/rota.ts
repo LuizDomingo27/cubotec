@@ -1,35 +1,33 @@
 import { useSyncExternalStore, type MouseEvent } from 'react';
-import { buscarNivel, TAMANHOS, type Nivel } from '../domain/niveis';
+import { buscarNivel, type Nivel } from '../domain/niveis';
 
 export type Rota =
-  /** O tamanho é nulo quando o endereço não escolhe um. */
-  | { readonly tela: 'niveis'; readonly tamanho: number | null }
-  | { readonly tela: 'tempos'; readonly tamanho: number | null }
+  /** O nível é nulo quando o endereço não escolhe um. */
+  | { readonly tela: 'niveis'; readonly nivel: Nivel | null }
+  | { readonly tela: 'tempos' }
+  | { readonly tela: 'ranking' }
   | { readonly tela: 'jogadores' }
   | { readonly tela: 'jogo'; readonly nivel: Nivel };
 
 export const ENDERECO_DOS_JOGADORES = '#/jogadores';
+export const ENDERECO_DOS_TEMPOS = '#/tempos';
+export const ENDERECO_DO_RANKING = '#/ranking';
 
-export function enderecoDosNiveis(tamanho?: number): string {
-  return tamanho === undefined ? '#/' : `#/cubo/${porTamanho(tamanho)}`;
+/** A tela de níveis, com este aberto. Sem nível, ela abre no que o jogador está. */
+export function enderecoDosNiveis(nivel?: Nivel): string {
+  return nivel ? `#/cubo/${nivel.id}` : '#/';
 }
 
-export function enderecoDosTempos(tamanho: number): string {
-  return `#/tempos/${porTamanho(tamanho)}`;
-}
-
-export function enderecoDoNivel({ id }: Nivel): string {
+export function enderecoDaPartida({ id }: Nivel): string {
   return `#/nivel/${id}`;
 }
 
-/** Endereço desconhecido leva à lista de níveis. */
+/** Endereço desconhecido leva à tela de níveis. */
 export function lerRota(endereco: string): Rota {
   const [, tela, qual = ''] = endereco.split('/');
-  const tamanho = TAMANHOS.find((cada) => porTamanho(cada) === qual) ?? null;
-  if (tela === 'jogadores') return { tela };
-  if (tela === 'tempos') return { tela, tamanho };
-  const nivel = tela === 'nivel' ? buscarNivel(qual) : null;
-  return nivel ? { tela: 'jogo', nivel } : { tela: 'niveis', tamanho };
+  if (tela === 'jogadores' || tela === 'tempos' || tela === 'ranking') return { tela };
+  const nivel = buscarNivel(qual);
+  return tela === 'nivel' && nivel ? { tela: 'jogo', nivel } : { tela: 'niveis', nivel };
 }
 
 export function useRota(): Rota {
@@ -47,10 +45,6 @@ export function seguirSemEmpilhar(evento: MouseEvent<HTMLAnchorElement>): void {
   if (evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
   evento.preventDefault();
   trocarPara(evento.currentTarget.hash);
-}
-
-function porTamanho(tamanho: number): string {
-  return `${tamanho}x${tamanho}`;
 }
 
 function assinar(avisar: () => void): () => void {

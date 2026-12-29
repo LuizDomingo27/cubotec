@@ -1,5 +1,5 @@
 import { Vector2 } from 'three';
-import type { Colecao } from '../../domain/colecoes';
+import type { Tema } from '../../domain/temas';
 import {
   camadaDaPeca,
   criarCubo,
@@ -32,8 +32,6 @@ import { RitmoDosQuadros } from './ritmoDosQuadros';
 const PIXELS_PARA_DECIDIR = 7;
 const RADIANOS_POR_PIXEL = 0.009;
 const ATRITO_DA_VIRADA = 5;
-/** Uma mola sem balanço assenta em cerca de 1,4 vez a resposta dela. */
-const RESPOSTA_POR_SEGUNDO = 0.7;
 const ANGULO_DA_DICA = 0.45;
 const VISTA_INICIAL = rotacao('x', 0.52).multiply(rotacao('y', -0.68));
 
@@ -59,12 +57,12 @@ interface MovimentoDaCamada extends Pick<
 interface OpcoesDaCena {
   readonly elemento: HTMLElement;
   readonly tamanho: number;
-  readonly colecao: Colecao;
+  readonly tema: Tema;
   /** O jogador começou a mover uma camada. */
   readonly aoComecarGiro: () => void;
   /** A camada movida pelo jogador parou. O giro é nulo quando ela voltou ao lugar. */
   readonly aoGirar: (giro: Giro | null) => void;
-  /** Uma camada chegou ao novo lugar. Não vale para o embaralhamento nem para a dica. */
+  /** Uma camada chegou ao novo lugar. Não vale para a dica. */
   readonly aoEncaixar: () => void;
 }
 
@@ -93,7 +91,7 @@ export class CenaDoCubo implements CuboNaTela {
   /** Lança erro se o navegador não oferecer WebGL. */
   constructor(private readonly opcoes: OpcoesDaCena) {
     this.cubo = criarCubo(opcoes.tamanho);
-    this.modelo = criarModeloDoCubo(this.cubo, opcoes.colecao);
+    this.modelo = criarModeloDoCubo(this.cubo, opcoes.tema);
     this.modelo.grupo.quaternion.copy(VISTA_INICIAL);
     this.posicionarPecas();
     this.modelo.atualizar();
@@ -107,36 +105,28 @@ export class CenaDoCubo implements CuboNaTela {
     this.concluirGiro();
   }
 
-  remontar(): void {
+  mostrar(cubo: Cubo): void {
     this.assentar();
     this.vitoria = null;
     this.alinhamento = null;
     this.endireitarAoSoltar = false;
     this.modelo.acender(() => false);
-    this.cubo = criarCubo(this.opcoes.tamanho);
+    this.cubo = cubo;
     this.posicionarPecas();
     this.pedirQuadro();
   }
 
   /** Gira por comando do jogo, sem avisar `aoGirar`. */
-  girar(giro: Giro, segundos?: number): Promise<void> {
+  girar(giro: Giro): void {
     this.concluirGiro();
     this.modelo.acender(() => false);
-    const mola = segundos
-      ? { ...MOLA_DO_GIRO, resposta: segundos * RESPOSTA_POR_SEGUNDO }
-      : MOLA_DO_GIRO;
-    const girando = new Promise<void>((resolver) => {
-      this.mover({
-        ...giro,
-        mola,
-        alvos: [giro.quartos * QUARTO_DE_VOLTA],
-        // Só o embaralhamento tem ritmo próprio, e com som viraria uma metralhadora.
-        avisaEncaixe: segundos === undefined,
-        aoParar: () => resolver(),
-      });
+    this.mover({
+      ...giro,
+      mola: MOLA_DO_GIRO,
+      alvos: [giro.quartos * QUARTO_DE_VOLTA],
+      avisaEncaixe: true,
+      aoParar: () => undefined,
     });
-    if (segundos === 0) this.concluirGiro();
-    return girando;
   }
 
   /** Acende a camada e a balança duas vezes no sentido do giro. */

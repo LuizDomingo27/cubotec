@@ -14,7 +14,7 @@ import {
   type Texture,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { Colecao } from '../../domain/colecoes';
+import type { Tema } from '../../domain/temas';
 import { adesivosDaPeca, FACES, NORMAL_DA_FACE, type Cubo, type Face } from '../../domain/cubo';
 import { criarTexturaDoAdesivo } from './adesivos';
 import { APARENCIA } from './aparencia';
@@ -36,7 +36,7 @@ export interface ModeloDoCubo {
   liberar(): void;
 }
 
-export function criarModeloDoCubo(cubo: Cubo, colecao: Colecao): ModeloDoCubo {
+export function criarModeloDoCubo(cubo: Cubo, tema: Tema): ModeloDoCubo {
   const caixa = new BoxGeometry(1, 1, 1);
   const pecas = cubo.pecas.map(() => {
     const peca = new Mesh(caixa);
@@ -58,7 +58,7 @@ export function criarModeloDoCubo(cubo: Cubo, colecao: Colecao): ModeloDoCubo {
       const peca = cubo.pecas[indice];
       return peca !== undefined && adesivosDaPeca(cubo, peca).includes(face);
     });
-    const textura = criarTexturaDoAdesivo(colecao.tecnologias[face]);
+    const textura = criarTexturaDoAdesivo(tema.tecnologias[face]);
     return new Copias(criarFormaDoAdesivo(face), criarMaterialDoAdesivo(textura), comAdesivo);
   });
   const copias = [apagados, acesos, ...adesivos];

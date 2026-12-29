@@ -42,19 +42,19 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['src/domain/**/*.ts'],
+    files: ['{src,servidor}/domain/**/*.ts'],
     rules: proibirImportar('services', 'infrastructure', 'presentation'),
   },
   {
-    files: ['src/services/**/*.ts'],
+    files: ['{src,servidor}/services/**/*.ts'],
     rules: proibirImportar('infrastructure', 'presentation'),
   },
   {
-    files: ['src/infrastructure/**/*.ts'],
+    files: ['{src,servidor}/infrastructure/**/*.ts'],
     rules: proibirImportar('presentation'),
   },
   {
-    files: ['src/presentation/**/*.{ts,tsx}'],
+    files: ['{src,servidor}/presentation/**/*.{ts,tsx}'],
     rules: proibirImportar('infrastructure'),
   },
   {

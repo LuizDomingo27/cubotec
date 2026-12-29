@@ -1,8 +1,11 @@
-import type { Face, Giro } from '../../domain/cubo';
+import type { Cubo, Face, Giro } from '../../domain/cubo';
 import type { Nivel } from '../../domain/niveis';
 import * as regras from '../../domain/partida';
+import { escreverGiros } from '../../domain/notacao';
 import type { Resultado } from '../../domain/progresso';
+import type { VitoriaDoRanking } from '../../domain/ranking';
 import { Ouvintes } from '../../services/ouvintes';
+import type { PartidaOficial } from '../../services/participacaoNoRanking';
 
 /** O que o controle precisa do cubo desenhado. */
 export interface CuboNaTela {
@@ -10,10 +13,9 @@ export interface CuboNaTela {
   podeGirar: boolean;
   /** Termina na hora o giro em andamento e avisa `aoGirar`, se ele for do jogador. */
   assentar(): void;
-  /** Volta ao cubo montado, depois de assentar. */
-  remontar(): void;
-  /** Sem `segundos`, usa o ritmo do gesto. Com 0, termina na hora. */
-  girar(giro: Giro, segundos?: number): Promise<void>;
+  /** Troca o cubo por este, sem animação, depois de assentar. */
+  mostrar(cubo: Cubo): void;
+  girar(giro: Giro): void;
   /** Mostra um giro sem fazê-lo. */
   indicar(giro: Giro): void;
   comemorar(): void;
@@ -26,7 +28,7 @@ export interface CuboNaTela {
   empurrar(x: number, y: number): void;
 }
 
-export type Etapa = 'abrindo' | 'embaralhando' | 'sem3d' | regras.FaseDaPartida;
+export type Etapa = 'abrindo' | 'sem3d' | regras.FaseDaPartida;
 
 export interface Vista {
   readonly etapa: Etapa;
@@ -36,6 +38,12 @@ export interface Vista {
   /** O giro que a dica está mostrando agora. */
   readonly dica: Giro | null;
   readonly novoRecorde: boolean;
+  /** O jogador pediu outro cubo, em vez de abrir o nível agora. */
+  readonly reiniciada: boolean;
+  /** Fora, para quem não participa. Não vale, se o cubo não veio do servidor. */
+  readonly ranking: 'fora' | 'valendo' | 'naoVale';
+  /** O que enviar ao ranking depois da vitória, ou nulo se ela não vale para ele. */
+  readonly vitoria: VitoriaDoRanking | null;
 }
 
 interface OpcoesDoControle {
@@ -45,12 +53,9 @@ interface OpcoesDoControle {
   readonly agora: () => number;
   /** Guarda a vitória e diz se ela é um novo recorde. */
   readonly aoVencer: (resultado: Resultado) => boolean;
+  /** Pede um cubo ao ranking. Nulo para quem não participa. */
+  readonly pedirOficial: (() => Promise<PartidaOficial | null>) | null;
 }
-
-/** O embaralhamento dura quase o mesmo com 1 ou com 60 giros, para não cansar. */
-const EMBARALHAR_EM_SEGUNDOS = 1.6;
-const GIRO_MAIS_LENTO_EM_SEGUNDOS = 0.35;
-const MILISSEGUNDOS = 1000;
 
 /**
  * Liga as regras da partida ao cubo na tela. Vive fora do React porque os gestos
@@ -59,9 +64,14 @@ const MILISSEGUNDOS = 1000;
 export class ControleDaPartida {
   private partida: regras.Partida;
   private cubo: CuboNaTela | null = null;
-  private preparo: 'abrindo' | 'embaralhando' | 'sem3d' | null = 'abrindo';
+  private preparo: 'abrindo' | 'sem3d' | null = 'abrindo';
   private dica: Giro | null = null;
   private novoRecorde = false;
+  private reiniciada = false;
+  private oficial: PartidaOficial | null = null;
+  private vitoria: VitoriaDoRanking | null = null;
+  /** Conta as partidas pedidas, para ignorar o cubo que chegar tarde. */
+  private pedidos = 0;
   private vista: Vista;
   private readonly ouvintes = new Ouvintes();
   readonly assinar = this.ouvintes.assinar;
@@ -77,9 +87,9 @@ export class ControleDaPartida {
   readonly tempo = (): number =>
     Math.round(regras.tempoDaPartida(this.partida, this.opcoes.agora()));
 
-  ligar(cubo: CuboNaTela): Promise<void> {
+  ligar(cubo: CuboNaTela): void {
     this.cubo = cubo;
-    return this.embaralhar();
+    this.recomecar();
   }
 
   desligar(): void {
@@ -91,31 +101,24 @@ export class ControleDaPartida {
     this.publicar('sem3d');
   }
 
-  async embaralhar(): Promise<void> {
+  /** Começa outra partida. O cubo já aparece embaralhado: ver os giros entregaria a solução. */
+  recomecar(): void {
     const { cubo } = this;
-    if (!cubo || this.preparo === 'embaralhando') return;
-    // Antes de trocar a partida: o giro que ainda assenta pertence à anterior.
-    cubo.remontar();
+    if (!cubo) return;
+    this.reiniciada = this.preparo === null;
+    const { pedirOficial } = this.opcoes;
+    if (!pedirOficial) return this.comecar(cubo, null);
+    cubo.assentar();
     cubo.podeGirar = false;
-    this.partida = regras.criarPartida(this.opcoes.nivel, this.opcoes.sortear);
-    this.dica = null;
-    this.novoRecorde = false;
-    this.publicar('embaralhando');
-
-    const { embaralhamento } = this.partida;
-    const segundos = Math.min(
-      GIRO_MAIS_LENTO_EM_SEGUNDOS,
-      EMBARALHAR_EM_SEGUNDOS / embaralhamento.length,
-    );
-    const inicio = this.opcoes.agora();
-    for (const [indice, giro] of embaralhamento.entries()) {
-      // Em aparelho lento, os giros atrasados não são animados: o jogador não espera por eles.
-      const fimPrevisto = inicio + (indice + 1) * segundos * MILISSEGUNDOS;
-      await cubo.girar(giro, this.opcoes.agora() > fimPrevisto ? 0 : segundos);
-    }
-    if (this.cubo !== cubo) return;
-    cubo.podeGirar = true;
-    this.publicar(null);
+    this.publicar('abrindo');
+    const pedido = ++this.pedidos;
+    const abrir = (oficial: PartidaOficial | null) => {
+      if (pedido === this.pedidos && cubo === this.cubo) this.comecar(cubo, oficial);
+    };
+    pedirOficial().then(abrir, (erro: unknown) => {
+      reportError(erro);
+      abrir(null);
+    });
   }
 
   desfazer(): void {
@@ -125,7 +128,7 @@ export class ControleDaPartida {
     if (!cubo || !volta) return;
     this.partida = volta.partida;
     this.dica = null;
-    void cubo.girar(volta.giro);
+    cubo.girar(volta.giro);
     this.publicar();
   }
 
@@ -179,11 +182,29 @@ export class ControleDaPartida {
     this.publicar();
   };
 
+  private comecar(cubo: CuboNaTela, oficial: PartidaOficial | null): void {
+    const { nivel, sortear } = this.opcoes;
+    const partida = oficial
+      ? regras.criarPartidaCom(nivel, oficial.embaralhamento)
+      : regras.criarPartida(nivel, sortear);
+    // Antes de trocar a partida: o giro que ainda assenta pertence à anterior.
+    cubo.mostrar(partida.cubo);
+    cubo.podeGirar = true;
+    this.partida = partida;
+    this.oficial = oficial;
+    this.vitoria = null;
+    this.dica = null;
+    this.novoRecorde = false;
+    this.publicar(null);
+  }
+
   private vencer(): void {
-    this.novoRecorde = this.opcoes.aoVencer({
-      tempo: this.tempo(),
-      usouDica: this.partida.usouDica,
-    });
+    const { giros, usouDica } = this.partida;
+    const tempo = this.tempo();
+    this.novoRecorde = this.opcoes.aoVencer({ tempo, usouDica });
+    if (this.oficial && !usouDica) {
+      this.vitoria = { partida: this.oficial.partida, giros: escreverGiros(giros), tempo };
+    }
     if (!this.cubo) return;
     this.cubo.podeGirar = false;
     this.cubo.comemorar();
@@ -211,6 +232,14 @@ export class ControleDaPartida {
       usouDica,
       dica: this.dica,
       novoRecorde: this.novoRecorde,
+      reiniciada: this.reiniciada,
+      ranking: this.situacaoNoRanking(),
+      vitoria: this.vitoria,
     };
+  }
+
+  private situacaoNoRanking(): Vista['ranking'] {
+    if (this.oficial) return 'valendo';
+    return this.opcoes.pedirOficial && this.preparo === null ? 'naoVale' : 'fora';
   }
 }

@@ -1,4 +1,4 @@
-import { ehMestre, NIVEIS, nivelQueLibera, type Nivel } from './niveis';
+import { NIVEIS, nivelQueLibera, type Nivel } from './niveis';
 
 /**
  * Os níveis já montados, pelo identificador. O valor é o recorde em milissegundos,
@@ -19,15 +19,28 @@ export interface Vitoria {
 
 export const PROGRESSO_VAZIO: Progresso = new Map();
 
-export function estaLiberado(progresso: Progresso, nivel: Nivel): boolean {
-  const anterior = nivelQueLibera(nivel);
-  return !anterior || progresso.has(anterior.id);
+/** Em que pé está um nível para o jogador. */
+export type Situacao =
+  /** O recorde é nulo quando o nível só foi montado com dica. */
+  | { readonly estado: 'montado'; readonly recorde: number | null }
+  | { readonly estado: 'aberto' }
+  /** A chave é o nível que falta montar para este abrir. */
+  | { readonly estado: 'fechado'; readonly chave: Nivel };
+
+export function situacaoDoNivel(progresso: Progresso, nivel: Nivel): Situacao {
+  const recorde = progresso.get(nivel.id);
+  if (recorde !== undefined) return { estado: 'montado', recorde };
+  const chave = nivelQueLibera(nivel);
+  return chave && !progresso.has(chave.id) ? { estado: 'fechado', chave } : { estado: 'aberto' };
 }
 
-/** O primeiro nível ainda não montado. Os Mestres, opcionais, ficam para depois dos outros. */
+export function estaLiberado(progresso: Progresso, nivel: Nivel): boolean {
+  return situacaoDoNivel(progresso, nivel).estado !== 'fechado';
+}
+
+/** O primeiro nível ainda não montado ou, com tudo montado, o último. */
 export function nivelSugerido(progresso: Progresso): Nivel {
-  const faltam = NIVEIS.filter(({ id }) => !progresso.has(id));
-  const sugerido = faltam.find((nivel) => !ehMestre(nivel)) ?? faltam[0] ?? NIVEIS.at(-1);
+  const sugerido = NIVEIS.find(({ id }) => !progresso.has(id)) ?? NIVEIS.at(-1);
   if (!sugerido) throw new Error('O jogo está sem níveis');
   return sugerido;
 }

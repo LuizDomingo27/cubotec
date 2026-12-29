@@ -1,0 +1,216 @@
+/* Os componentes que as telas dividem: o quadro, o cartão com o miolo dentro e a lista. */
+
+/* ---------- quadro: o que importa agora e o que dá para fazer ---------- */
+
+.quadro {
+  display: grid;
+  justify-items: center;
+  padding: 20px;
+  border-radius: var(--canto-grande);
+  background: linear-gradient(160deg, var(--superficie-alta), var(--superficie) 60%);
+  box-shadow: var(--sombra-da-capsula);
+  text-align: center;
+}
+
+.quadro p {
+  color: var(--apagado);
+  text-wrap: balance;
+}
+
+.quadro > .botao {
+  /* Quando a página rola até ele, sobra um respiro até a borda da tela. */
+  scroll-margin-block: 16px;
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.0625rem;
+}
+
+.quadro .respostas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.quadro .respostas .botao {
+  padding: 0 8px;
+}
+
+/* Uma cápsula com a situação, no alto do quadro. */
+.situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--redondo);
+  background: var(--superficie-toque);
+  font-size: var(--letra-pequena);
+  font-weight: 550;
+}
+
+.situacao .icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- cartão: moldura com um miolo dentro ---------- */
+
+.cartao,
+.lista {
+  padding: var(--moldura);
+  border-radius: var(--canto-do-cartao);
+  background: var(--superficie);
+  box-shadow: var(--sombra-do-cartao);
+}
+
+.miolo {
+  border-radius: var(--canto-do-miolo);
+  background: var(--superficie-alta);
+  box-shadow: var(--sombra-do-miolo);
+}
+
+.lista {
+  display: grid;
+  gap: 4px;
+}
+
+.emblema {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--canto);
+  background: var(--superficie-alta);
+  box-shadow: var(--sombra-do-miolo);
+}
+
+.emblema .cubo-desenhado {
+  width: 30px;
+}
+
+.topo-do-cartao {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 62px;
+  padding: 8px 10px;
+}
+
+.nome-do-cartao {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--apagado);
+  font-size: var(--letra-pequena);
+  line-height: 1.35;
+}
+
+.nome-do-cartao :is(strong, h2) {
+  color: var(--texto);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.016em;
+}
+
+/* O que ainda não abriu ou não tem tempo. */
+:is([data-estado='fechado'], [data-vazio='true']) .cubo-desenhado {
+  filter: saturate(0.6);
+  opacity: 0.4;
+}
+
+/* ---------- grupo: um título e o que é dele ---------- */
+
+.grupo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.titulo-do-grupo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 6px;
+}
+
+/* A legenda fica fora da grade do grupo, e o vão da grade não vale para ela. */
+legend.titulo-do-grupo {
+  margin-bottom: 10px;
+}
+
+.titulo-do-grupo h2 {
+  font-size: 1.125rem;
+}
+
+.titulo-do-grupo p {
+  color: var(--apagado);
+  font-size: var(--letra-media);
+}
+
+/* ---------- um convite: o que é e os botões ---------- */
+
+.convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 16px 16px 20px;
+  border-radius: var(--canto-do-cartao);
+  background: var(--superficie);
+  box-shadow: var(--sombra-do-cartao);
+}
+
+.convite p {
+  flex: 1 1 30ch;
+  color: var(--apagado);
+  font-size: var(--letra-media);
+}
+
+/* ---------- uma opção entre outras ---------- */
+
+.opcao {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--toque),
+    background-color var(--realce);
+}
+
+.opcao:active {
+  transform: scale(0.98);
+}
+
+/* A escolhida, com o contorno do lado de dentro: ele não encosta na vizinha. */
+.opcao:is([aria-current], :has(:checked)) {
+  box-shadow:
+    inset 0 0 0 2px var(--sinal),
+    var(--sombra-do-miolo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:hover {
+    background: var(--superficie-alta);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcao {
+    transition: background-color var(--realce);
+  }
+
+  .opcao:active {
+    transform: none;
+  }
+}

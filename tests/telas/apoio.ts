@@ -1,21 +1,25 @@
 import { expect, test as base, type Page } from '@playwright/test';
+import type { Giro } from '../../src/domain/cubo';
 import { NIVEIS } from '../../src/domain/niveis';
 
 type Ponto = readonly [x: number, y: number];
 export type Gesto = readonly [de: Ponto, para: Ponto];
 
 /**
- * Com o sorteio sempre em zero, o embaralhamento alterna a camada esquerda e a de
- * baixo. Estes dois gestos, medidos a partir do centro do cubo, voltam cada uma.
+ * Quartos de volta, medidos a partir do centro do cubo. Com o sorteio fixo, o 2×2 monta
+ * com dois da camada de cima, e o 5×5, com um.
  */
-export const VOLTAR_ESQUERDA: Gesto = [
+export const GIRAR_CIMA: Gesto = [
+  [-138, -58],
+  [-24, -14],
+];
+export const GIRAR_ESQUERDA: Gesto = [
   [-98, 62],
   [-98, -68],
 ];
-export const VOLTAR_BAIXO: Gesto = [
-  [-24, 88],
-  [-138, 22],
-];
+/** As faces de cada eixo com o cubo como ele abre: a da camada zero e a da última. */
+const TECLAS_DO_EIXO = { x: ['E', 'D'], y: ['B', 'C'], z: ['T', 'F'] } as const;
+const RITMO_DAS_TECLAS_MS = 80;
 const FORA_DO_CUBO: Gesto = [
   [-120, -170],
   [-60, -170],
@@ -59,6 +63,29 @@ export class Jogo {
     await (temToque ? this.comODedo(inicio, caminho) : this.comOMouse(inicio, caminho));
   }
 
+  /** Com o sorteio fixo, meia-volta da camada de cima basta. */
+  async montarO2x2(): Promise<void> {
+    await this.arrastar(GIRAR_CIMA);
+    await this.esperarGiros(1);
+    await this.arrastar(GIRAR_CIMA);
+    await expect(this.tela).toHaveAttribute('data-etapa', 'montada');
+  }
+
+  /** Faz os giros pelas teclas, em um ritmo que o servidor aceita. */
+  async girarPeloTeclado(giros: readonly Giro[], tamanho: number): Promise<void> {
+    for (const { eixo, camada, quartos } of giros) {
+      const deCima = camada >= tamanho / 2;
+      const profundidade = deCima ? tamanho - 1 - camada : camada;
+      const letra = TECLAS_DO_EIXO[eixo][deCima ? 1 : 0];
+      const aoContrario = deCima === quartos > 0;
+      for (let vez = 0; vez < Math.abs(quartos); vez++) {
+        if (profundidade > 0) await this.page.keyboard.press(String(profundidade + 1));
+        await this.page.keyboard.press(aoContrario ? `Shift+${letra}` : letra);
+        await this.page.waitForTimeout(RITMO_DAS_TECLAS_MS);
+      }
+    }
+  }
+
   virarOCubo(): Promise<void> {
     return this.arrastar(FORA_DO_CUBO);
   }
@@ -98,6 +125,9 @@ interface Coordenada {
   readonly y: number;
 }
 
+/** Constante porque o Three.js também sorteia: uma sequência sairia diferente a cada vez. */
+const SORTEIO = 0.9;
+
 /**
  * Todo teste de tela começa com sorteio fixo e falha se a página registrar um erro.
  * `montados` é quantos níveis o jogador já montou, na ordem da lista.
@@ -114,13 +144,16 @@ export const test = base.extend<{ jogo: Jogo; montados: number; errosEsperados: 
       });
       const recordes = NIVEIS.slice(0, montados).map(({ id }) => [id, 60_000]);
       await page.addInitScript(
-        (progresso) => {
-          Math.random = () => 0;
+        ({ sorteio, progresso }) => {
+          Math.random = () => sorteio;
           if (progresso && localStorage.length === 0) {
-            localStorage.setItem('cubotec:progresso:1', progresso);
+            localStorage.setItem('cubotec:progresso:2:1', progresso);
           }
         },
-        montados > 0 && JSON.stringify(Object.fromEntries(recordes)),
+        {
+          sorteio: SORTEIO,
+          progresso: montados > 0 && JSON.stringify(Object.fromEntries(recordes)),
+        },
       );
       await usar(new Jogo(page));
       if (!errosEsperados) expect(erros).toEqual([]);

@@ -6,6 +6,7 @@ import {
   estaMontado,
   girar,
   giroContrario,
+  quantasPecas,
   SorteioInvalidoError,
   type Cubo,
   type Giro,
@@ -22,6 +23,7 @@ describe('criarCubo', () => {
     const cubo = criarCubo(tamanho);
 
     expect(cubo.pecas).toHaveLength(quantidadeDePecas);
+    expect(quantasPecas(tamanho)).toBe(quantidadeDePecas);
     expect(estaMontado(cubo)).toBe(true);
   });
 

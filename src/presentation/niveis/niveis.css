@@ -1,178 +1,242 @@
-.tela-niveis {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
+.alerta {
+  padding: 14px 18px;
+  border-radius: var(--canto-do-miolo);
+  background: var(--sinal-de-leve);
+  color: var(--sinal);
+  font-size: var(--letra-media);
 }
 
-.atalhos {
+/* ---------- o nível escolhido ---------- */
+
+.ficha {
+  gap: 16px;
+  opacity: 1;
+  transition: opacity 160ms ease;
+
+  /* O cubo troca de tamanho com o nível: a entrada curta evita o estalo. */
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.ficha .cubo-desenhado {
+  width: 148px;
+  margin-top: 4px;
+}
+
+.nome-do-nivel h1 {
+  font-size: 3rem;
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.nome-do-nivel h1 .apagado {
+  display: block;
+  font-size: var(--letra-media);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.nome-do-nivel p {
+  margin-top: 4px;
+}
+
+/* ---------- os quatro níveis: no celular, uma lista ---------- */
+
+.lista-de-niveis .cartao {
   display: flex;
-  gap: 4px;
-  min-width: 0;
-  margin-right: -10px;
+  align-items: center;
+  padding: 0;
+  border-radius: var(--canto-do-miolo);
+  background: var(--superficie-alta);
 }
 
-.atalhos a {
+.lista-de-niveis .topo-do-cartao {
+  flex: 1;
+}
+
+.lista-de-niveis .emblema {
+  background: var(--superficie);
+  box-shadow: none;
+}
+
+.lista-de-niveis .medida-do-nivel {
+  margin-right: 14px;
+  background: none;
+  box-shadow: none;
+}
+
+.lista-de-niveis .pecas {
+  display: none;
+}
+
+.sinal-do-nivel {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.atalhos a:active {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.atalhos .icone {
-  width: 18px;
-  height: 18px;
-}
-
-.convite {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--linha);
-}
-
-.convite p {
   color: var(--apagado);
-}
-
-.fechados {
-  padding: 14px var(--margem);
-  color: var(--apagado);
-}
-
-.placar {
-  padding: 12px var(--margem) 20px;
-}
-
-.placar > .botao {
-  width: 100%;
-  margin-top: 16px;
-}
-
-.alerta {
-  margin-top: 8px;
-  color: var(--sinal);
-}
-
-.lista-de-niveis {
-  align-self: start;
-}
-
-.linha {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2ch 1fr auto;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 0 var(--margem) 0 calc(var(--margem) + 22px);
-  color: var(--apagado);
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-/* A mesma régua do jogo, deitada: cada nível é um traço. */
-.linha::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  width: 14px;
-  height: 2px;
-  background: var(--traco);
-}
-
-.linha .tempo {
+  font-size: var(--letra-media);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-[data-estado='feito'] .linha,
-[data-estado='aberto'] .linha,
-[data-estado='atual'] .linha {
+.sinal-do-nivel .icone {
+  width: 16px;
+  height: 16px;
+}
+
+[data-estado='montado'] .sinal-do-nivel {
   color: var(--texto);
 }
 
-[data-estado='feito'] .linha::before {
-  background: var(--texto);
+[data-estado='montado'] :is(.sinal-do-nivel, .situacao) .icone {
+  color: var(--certo);
 }
 
-[data-estado='atual'] .linha::before {
-  width: calc(var(--margem) + 10px);
-  background: var(--sinal);
-}
-
-[data-estado='atual'] .tempo {
+[data-estado='aberto'] .sinal-do-nivel {
   color: var(--sinal);
 }
 
-a.linha:active {
-  background: rgba(255, 255, 255, 0.06);
+.quem-montou {
+  display: flex;
+  gap: 0.3em;
+  min-width: 0;
 }
 
-a.linha:focus-visible {
-  outline-offset: -3px;
+.quem-montou span:last-child {
+  flex: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atalhos a:hover,
-  a.linha:hover {
-    background: rgba(255, 255, 255, 0.04);
+  .lista-de-niveis .cartao:hover {
+    background: var(--superficie-toque);
   }
 }
 
-.sem-ligacao {
-  max-width: 62ch;
-  padding: 16px var(--margem) 20px;
-  color: var(--apagado);
-  font-size: 0.6875rem;
-}
-
-@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
-  .tela-niveis {
-    grid-template-columns: minmax(320px, 5fr) 7fr;
-    grid-template-rows: auto 1fr auto;
+/* No tablet, o quadro fica deitado: o cubo de um lado e o texto do outro. */
+@media (min-width: 700px) and (max-width: 999px) {
+  .ficha {
+    grid-template-columns: 220px minmax(0, 1fr);
+    justify-items: start;
+    gap: 14px 36px;
+    padding: 28px 32px;
+    text-align: left;
   }
 
-  .topo {
-    grid-column: 1 / -1;
-  }
-
-  .placar {
-    align-self: end;
-    padding-bottom: 16px;
-  }
-
-  .placar .visor {
-    font-size: clamp(4.5rem, 10vw, 9rem);
-  }
-
-  .placar > .botao {
-    width: auto;
-    padding: 0 20px;
-  }
-
-  .convite {
-    max-width: 44ch;
-  }
-
-  .niveis {
-    grid-column: 2;
-    grid-row: 2 / 4;
+  .ficha .cubo-desenhado {
+    grid-area: 1 / 1 / 4 / 2;
     align-self: center;
-    max-width: 640px;
-    border-left: 1px solid var(--linha);
+    width: 200px;
+    margin: 0;
   }
 
-  .linha {
-    min-height: clamp(36px, 8vh, 56px);
+  .ficha > :not(.cubo-desenhado) {
+    grid-column: 2;
+  }
+
+  .ficha .situacao {
+    align-self: end;
+  }
+}
+
+/* Com espaço, cada nível vira um cartão inteiro. */
+@media (min-width: 700px) {
+  .lista-de-niveis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .lista-de-niveis .cartao {
+    display: block;
+    padding: var(--moldura);
+    border-radius: var(--canto-do-cartao);
+    background: var(--superficie);
+  }
+
+  .lista-de-niveis .emblema {
+    background: var(--superficie-alta);
+    box-shadow: var(--sombra-do-miolo);
+  }
+
+  .lista-de-niveis .medida-do-nivel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 16px;
+    background: var(--superficie-alta);
+    box-shadow: var(--sombra-do-miolo);
+  }
+
+  .lista-de-niveis .pecas {
+    display: block;
+    color: var(--apagado);
+    font-size: var(--letra-media);
+  }
+}
+
+@media (min-width: 1000px) {
+  .ficha {
+    padding: 24px;
+  }
+
+  .ficha .cubo-desenhado {
+    width: 196px;
+  }
+
+  .nome-do-nivel h1 {
+    font-size: 3.5rem;
+  }
+}
+
+/* Na tela alta os cartões crescem, para não sobrar um vão embaixo deles. */
+@media (min-width: 1240px) and (min-height: 860px) {
+  .ficha {
+    gap: 22px;
+    padding-block: 32px 24px;
+  }
+
+  .ficha .cubo-desenhado {
+    width: 260px;
+  }
+
+  .lista-de-niveis .topo-do-cartao {
+    min-height: 84px;
+  }
+
+  .lista-de-niveis .emblema {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--canto-do-miolo);
+  }
+
+  .lista-de-niveis .emblema .cubo-desenhado {
+    width: 40px;
+  }
+
+  .lista-de-niveis .nome-do-cartao strong {
+    font-size: 1.25rem;
+  }
+
+  .lista-de-niveis .medida-do-nivel {
+    min-height: 60px;
+  }
+}
+
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  .lista-de-niveis .cartao:hover {
+    background: var(--superficie-alta);
+  }
+
+  .lista-de-niveis .cartao:hover .medida-do-nivel {
+    background: var(--superficie-toque);
   }
 }

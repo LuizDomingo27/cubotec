@@ -1,45 +1,135 @@
-.tempos-do-nivel h2 {
-  display: flex;
-  justify-content: space-between;
-  padding: 18px var(--margem) 6px;
-  font-size: inherit;
-  font-weight: 600;
-}
-
-.tempos-do-nivel h2 .apagado {
-  font-weight: 400;
-}
-
-.tempos-do-nivel li {
+.abas {
   display: grid;
-  grid-template-columns: 2ch 1fr auto;
-  gap: 14px;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 var(--margem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--redondo);
+  background: var(--superficie);
 }
 
-.tempos-do-nivel li:first-child .tempo {
-  color: var(--sinal);
-}
-
-.tempos-do-nivel [data-jogando='true'] .apelido {
+.abas a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--redondo);
+  color: var(--apagado);
+  font-size: var(--letra-media);
   font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--toque),
+    color var(--realce),
+    background-color var(--realce);
 }
 
-.tempos-do-nivel .tempo {
-  font-variant-numeric: tabular-nums;
+.abas a:active {
+  transform: scale(0.97);
 }
 
-.tempos-do-nivel + .tempos-do-nivel {
-  border-top: 1px solid var(--linha);
+.abas [aria-current] {
+  background: var(--superficie-toque);
+  box-shadow: var(--sombra-do-miolo);
+  color: var(--texto);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abas a:hover {
+    color: var(--texto);
+  }
+}
+
+.tabela-de-tempos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
 }
 
 .tempos-do-nivel ol {
-  padding-bottom: 12px;
+  display: grid;
+  /* Um apelido comprido encolhe, em vez de alargar a tabela. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.tempos-do-nivel li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+}
+
+/* Depois dos primeiros, a linha de quem está jogando. */
+.tempos-do-nivel [data-distante='true'] {
+  margin-top: 10px;
+}
+
+.tempos-do-nivel .lugar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: var(--redondo);
+  color: var(--apagado);
+  font-size: var(--letra-pequena);
+  font-weight: 650;
+}
+
+.tempos-do-nivel li:first-child .lugar {
+  background: var(--sinal);
+  color: var(--tinta);
+}
+
+.tempos-do-nivel [data-jogando='true'] .apelido {
+  font-weight: 650;
+}
+
+.tempos-do-nivel .tempo {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .sem-tempos {
-  padding: 24px var(--margem);
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.sem-tempos .cubo-desenhado {
+  width: 120px;
+}
+
+.sem-tempos p {
+  max-width: 40ch;
   color: var(--apagado);
+  text-wrap: balance;
+}
+
+@media (min-width: 700px) and (max-width: 999px) {
+  .abas {
+    justify-self: start;
+    grid-template-columns: auto auto;
+  }
+}
+
+/* Logo depois de a página se dividir em duas, o conteúdo fica estreito para duas tabelas. */
+@media (min-width: 700px) and (max-width: 999px), (min-width: 1240px) {
+  .tabela-de-tempos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abas a:active {
+    transform: none;
+  }
 }

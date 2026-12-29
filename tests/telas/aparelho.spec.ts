@@ -1,9 +1,7 @@
 import type { Page } from '@playwright/test';
-import { expect, test, VOLTAR_BAIXO, VOLTAR_ESQUERDA } from './apoio';
+import { expect, GIRAR_CIMA, GIRAR_ESQUERDA, test } from './apoio';
 
 test.describe('som e vibração', () => {
-  test.use({ montados: 2 });
-
   test('o giro vibra, e silenciar vale também depois de recarregar', async ({ page, jogo }) => {
     await page.addInitScript(() => {
       const vibracoes: unknown[] = [];
@@ -11,9 +9,9 @@ test.describe('som e vibração', () => {
       navigator.vibrate = (padrao) => vibracoes.push(padrao) > 0;
     });
     const vibracoes = () => page.evaluate<unknown>('vibracoes');
-    await jogo.abrirNivel('2x2-3');
+    await jogo.abrirNivel('2x2');
     expect(await vibracoes()).toEqual([]);
-    await jogo.arrastar(VOLTAR_ESQUERDA);
+    await jogo.arrastar(GIRAR_CIMA);
     await jogo.esperarGiros(1);
     await expect.poll(vibracoes).toHaveLength(1);
 
@@ -21,25 +19,25 @@ test.describe('som e vibração', () => {
     await page.reload();
     await jogo.esperarPronta();
     await expect(page.getByRole('button', { name: 'Ligar o som' })).toBeVisible();
-    await jogo.arrastar(VOLTAR_ESQUERDA);
+    await jogo.arrastar(GIRAR_CIMA);
     await jogo.esperarGiros(1);
-    await jogo.arrastar(VOLTAR_BAIXO);
+    await jogo.arrastar(GIRAR_ESQUERDA);
     await jogo.esperarGiros(2);
     expect(await vibracoes()).toEqual([]);
   });
 });
 
 test.describe('sem internet', () => {
-  test.use({ serviceWorkers: 'allow', montados: 1 });
+  test.use({ serviceWorkers: 'allow' });
 
   test('o jogo guardado abre, joga e guarda o recorde', async ({ page, jogo, context }) => {
     await page.goto('/');
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));
     await context.setOffline(true);
     await page.reload();
-    await page.getByRole('link', { name: /Linguagens, 1 giro/ }).click();
+    await page.getByRole('link', { name: 'Jogar o 2×2' }).click();
     await jogo.esperarPronta();
-    await jogo.arrastar(VOLTAR_ESQUERDA);
+    await jogo.montarO2x2();
     await expect(page.getByRole('status')).toHaveText('Montado. Este é o seu novo recorde');
     await page.reload();
     await expect(jogo.tela).toBeVisible();
@@ -51,10 +49,9 @@ test.describe('convite para instalar', () => {
     await page.goto('/');
     await oferecerInstalacao(page);
     await expect(page.getByRole('button', { name: 'Instalar' })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Jogar o nível 1 do 2×2' }).click();
+    await page.getByRole('link', { name: 'Jogar o 2×2' }).click();
     await jogo.esperarPronta();
-    await jogo.arrastar(VOLTAR_ESQUERDA);
-    await expect(jogo.tela).toHaveAttribute('data-etapa', 'montada');
+    await jogo.montarO2x2();
     await page.getByRole('link', { name: 'Níveis' }).click();
     await page.getByRole('button', { name: 'Instalar' }).click();
     await expect(page.getByRole('button', { name: 'Instalar' })).toHaveCount(0);
@@ -75,7 +72,7 @@ test.describe('convite para instalar', () => {
       await expect(page.getByText('Adicionar à Tela de Início')).toBeVisible();
       await page.getByRole('button', { name: 'Entendi' }).click();
       await page.reload();
-      await expect(page.locator('.visor')).toHaveText('1/32');
+      await expect(page.getByRole('link', { name: 'Jogar o 3×3' })).toBeVisible();
       await expect(page.getByText('Adicionar à Tela de Início')).toHaveCount(0);
     });
   });

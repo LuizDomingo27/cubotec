@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { MAXIMO_DE_JOGADORES } from '../../domain/jogadores';
-import { NIVEIS } from '../../domain/niveis';
+import type { ParticipacaoNoRanking } from '../../services/participacaoNoRanking';
 import type { EstadoDosJogadores, ServicoDeJogadores } from '../../services/servicoDeJogadores';
-import { TopoComVolta } from '../componentes/TopoComVolta';
+import { Pagina } from '../componentes/Pagina';
+import { QuadroDoJogador } from '../componentes/QuadroDoJogador';
 import { enderecoDosNiveis, trocarPara } from '../rota';
 import { TEXTOS } from '../textos';
 import { FormularioDeApelido } from './FormularioDeApelido';
@@ -12,12 +13,14 @@ import './jogadores.css';
 interface Propriedades {
   readonly servico: ServicoDeJogadores;
   readonly estado: EstadoDosJogadores;
+  readonly ranking: ParticipacaoNoRanking;
 }
 
 /** Quem joga neste aparelho: trocar, entrar, mudar o apelido e sair. */
-export function TelaDeJogadores({ servico, estado }: Propriedades): ReactNode {
+export function TelaDeJogadores({ servico, estado, ranking }: Propriedades): ReactNode {
   const { jogador } = estado;
   const todos = servico.progressoDeTodos();
+  const participantes = useSyncExternalStore(ranking.assinar, ranking.ver);
   const [editado, setEditado] = useState<string | null>(null);
 
   const jogarComo = (id: string) => {
@@ -29,27 +32,44 @@ export function TelaDeJogadores({ servico, estado }: Propriedades): ReactNode {
     if (!recusa) trocarPara(enderecoDosNiveis());
     return recusa;
   };
+  const remover = (id: string) => {
+    // Primeiro o ranking: sem o jogador na lista, ninguém mais pediria para sair por ele.
+    ranking.sair(id).catch(reportError);
+    servico.remover(id);
+  };
 
   return (
-    <main className="tela-corrida">
-      <TopoComVolta titulo={TEXTOS.jogadores.titulo} volta={enderecoDosNiveis()} />
-      <ul className="lista-de-jogadores" aria-label={TEXTOS.jogadores.lista}>
+    <Pagina
+      tela="jogadores"
+      jogador={jogador}
+      lado={
+        <>
+          <div className="cabeca-da-pagina">
+            <h1>{TEXTOS.jogadores.titulo}</h1>
+            <p className="apagado">{TEXTOS.jogadores.explicacao}</p>
+          </div>
+          <QuadroDoJogador estado={estado} />
+        </>
+      }
+    >
+      <ul className="lista lista-de-jogadores" aria-label={TEXTOS.jogadores.lista}>
         {todos.map(({ jogador: cada, progresso }) => (
           <LinhaDoJogador
             key={cada.id}
             jogador={cada}
-            montados={`${progresso.size}/${NIVEIS.length}`}
+            progresso={progresso}
             jogando={cada.id === jogador.id}
             editando={cada.id === editado}
+            participa={participantes.has(cada.id)}
             aoAlternarEdicao={() => setEditado(cada.id === editado ? null : cada.id)}
             aoEscolher={() => jogarComo(cada.id)}
             aoRenomear={(apelido) => servico.renomear(cada.id, apelido)}
             // O aparelho sempre tem pelo menos um jogador.
-            aoRemover={todos.length > 1 ? () => servico.remover(cada.id) : null}
+            aoRemover={todos.length > 1 ? () => remover(cada.id) : null}
           />
         ))}
       </ul>
-      <section className="novo-jogador">
+      <section className="cartao novo-jogador">
         {todos.length < MAXIMO_DE_JOGADORES ? (
           <FormularioDeApelido
             rotulo={TEXTOS.jogadores.novo}
@@ -59,8 +79,7 @@ export function TelaDeJogadores({ servico, estado }: Propriedades): ReactNode {
         ) : (
           <p>{TEXTOS.jogadores.recusas.cheio}</p>
         )}
-        <p className="apagado">{TEXTOS.jogadores.explicacao}</p>
       </section>
-    </main>
+    </Pagina>
   );
 }

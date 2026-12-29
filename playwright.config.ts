@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORTA = 4173;
+/** O ranking dos testes começa vazio e não se mistura com o do desenvolvimento. */
+const ESTADO = '.wrangler/telas';
 const noGitHub = Boolean(process.env['CI']);
 
 /** Os tamanhos são os que o jogo promete: celular em pé e deitado, tablet e computador. */
@@ -37,7 +39,11 @@ export default defineConfig({
   ],
   webServer: {
     // O mesmo servidor da Cloudflare, com os cabeçalhos de segurança de public/_headers.
-    command: `npm run build && npm start -- --port ${PORTA}`,
+    command: [
+      `node -e "fs.rmSync('${ESTADO}', { recursive: true, force: true })"`,
+      'npm run build',
+      `npm start -- --port ${PORTA} --persist-to ${ESTADO}`,
+    ].join(' && '),
     port: PORTA,
     reuseExistingServer: false,
   },

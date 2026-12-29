@@ -1,6 +1,6 @@
 {
   "name": "cubotec",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Cubotec: cubo mágico com símbolos de tecnologia, no navegador",
@@ -21,12 +21,13 @@
     "publicar": "wrangler deploy"
   },
   "dependencies": {
-    "@fontsource-variable/martian-mono": "6.0.2",
+    "@fontsource-variable/onest": "6.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",

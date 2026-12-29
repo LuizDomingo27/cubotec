@@ -1,9 +1,19 @@
+import { quantasPecas } from '../domain/cubo';
 import { MAXIMO_DE_JOGADORES } from '../domain/jogadores';
-import { ehMestre, niveisDoTamanho, type Nivel } from '../domain/niveis';
+import { NIVEIS, type Nivel } from '../domain/niveis';
+import type { Situacao } from '../domain/progresso';
+import type { Tema } from '../domain/temas';
+import { formatarTempo } from './formatarTempo';
+import type { Entrada, Envio, Saida } from '../services/participacaoNoRanking';
 import type { Vista } from './jogo/controleDaPartida';
 
+interface Atalho {
+  readonly teclas: readonly string[];
+  readonly efeito: string;
+}
+
 /**
- * Os textos das telas. Os nomes das coleções e das tecnologias estão em domain/colecoes.ts,
+ * Os textos das telas. Os nomes dos temas e das tecnologias estão em domain/temas.ts,
  * e o apelido do primeiro jogador, em domain/jogadores.ts.
  */
 export const TEXTOS = {
@@ -11,23 +21,27 @@ export const TEXTOS = {
   semLigacao:
     'Os símbolos são desenhos do Cubotec. O jogo não tem ligação com as marcas citadas, que são dos seus donos.',
   carregando: 'Abrindo o cubo',
+  navegacao: 'Telas do jogo',
 
   niveis: {
-    montados: 'Níveis montados',
-    lista: (tamanho: number) => `Níveis do cubo ${nomeDoTamanho(tamanho)}`,
-    fechados: (tamanho: number, chave: Nivel) =>
-      `O ${nomeDoTamanho(tamanho)} abre quando você montar o ${nivelNoMeioDaFrase(chave)}.`,
-    comDica: 'com dica',
-    aberto: 'jogar',
-    fechado: 'fechado',
+    titulo: 'Níveis',
+    /** Depois do apelido de quem está jogando. */
+    montou: (quantos: number) => `montou ${quantos} de ${NIVEIS.length}`,
+    pecas: ({ tamanho }: Nivel) => `${quantasPecas(tamanho)} peças`,
+    embaralhado: ({ tamanho }: Nivel) => `${quantasPecas(tamanho)} peças, totalmente embaralhado`,
+    comoAbrir: (chave: Nivel) =>
+      `Monte o ${nomeDoTamanho(chave)} para abrir. Com dica também vale.`,
+    irPara: (nivel: Nivel) => `Ir para o ${nomeDoTamanho(nivel)}`,
     semGuardar: 'Este navegador não está guardando seus tempos. Eles somem quando a página fechar.',
-    numero: (nivel: Nivel) => (ehMestre(nivel) ? 'M' : String(nivel.numero)),
-    jogar: (nivel: Nivel) => `Jogar o ${nivelNoMeioDaFrase(nivel)}`,
-    descricao: ({ colecao, giros }: Nivel) =>
-      `${colecao.nome}, ${giros} ${giros === 1 ? 'giro' : 'giros'}`,
+    jogar: 'Jogar',
+    jogarQual: (nivel: Nivel) => `Jogar o ${nomeDoTamanho(nivel)}`,
   },
 
-  tamanhos: 'Tamanho do cubo',
+  tema: {
+    titulo: 'Tema',
+    /** Duas das tecnologias que aparecem no desenho. */
+    exemplos: ({ tecnologias }: Tema) => `${tecnologias.frente}, ${tecnologias.cima}`,
+  },
 
   instalar: {
     botao: 'Instale o jogo para abrir direto da tela inicial, em tela cheia e sem internet.',
@@ -40,17 +54,51 @@ export const TEXTOS = {
 
   tempos: {
     titulo: 'Tempos',
-    vazio: (tamanho: number) =>
-      `Ninguém tem tempo no ${nomeDoTamanho(tamanho)} ainda. Vale montar um nível sem dica.`,
+    explicacao: 'Os melhores tempos de quem joga neste aparelho. Partida com dica não entra.',
+    vazio: 'Ninguém tem tempo ainda. Monte um cubo sem dica para abrir a tabela.',
     semTempo: 'Sem tempo',
+    abas: 'De onde são os tempos',
+    aparelho: 'Neste aparelho',
+  },
+
+  ranking: {
+    titulo: 'Ranking',
+    explicacao: 'Os dez melhores tempos de cada nível, entre quem entrou no ranking.',
+    convite: 'Apareça no ranking',
+    condicoes: (apelido: string) =>
+      `O apelido ${apelido} e os tempos das próximas partidas ficam à vista de todos. Dá para sair quando quiser, e tudo é apagado.`,
+    entrar: 'Entrar no ranking',
+    participando: 'Você está no ranking',
+    oQueVale: 'Valem as partidas sem dica, com internet no começo e no fim.',
+    sair: 'Sair do ranking',
+    confirmar:
+      'Sair apaga do ranking o seu apelido e os seus tempos. Não dá para desfazer. Os tempos deste aparelho continuam.',
+    entradas: {
+      entrou: 'Pronto. A próxima partida que você abrir já vale.',
+      apelido: 'O ranking não aceita este apelido. Mude o apelido em Jogadores e tente de novo.',
+      semContato: 'Sem contato com o ranking. Confira a internet e tente de novo.',
+      semGuardar:
+        'Este navegador não está guardando dados. Sem isso, não daria para sair do ranking depois.',
+    } satisfies Record<Entrada, string>,
+    saidas: {
+      saiu: 'Você saiu, e o ranking apagou os seus dados.',
+      pendente: 'Você saiu. O ranking apaga os seus dados quando o jogo abrir com internet.',
+    } satisfies Record<Saida, string>,
+    semContato: 'Sem contato com o ranking. Confira a internet.',
+    tentarDeNovo: 'Tentar de novo',
+    buscando: 'Buscando',
+    ninguem: 'Ninguém ainda',
+    voce: 'Você',
+    enviarDeNovo: 'Enviar de novo',
   },
 
   jogadores: {
     titulo: 'Jogadores',
-    explicacao: 'Cada jogador tem os próprios níveis e tempos, guardados só neste aparelho.',
+    explicacao: 'Cada jogador tem os próprios níveis e tempos, guardados neste aparelho.',
     trocar: (apelido: string) => `Jogador: ${apelido}. Trocar`,
     lista: 'Jogadores deste aparelho',
-    jogando: 'jogando',
+    jogando: 'Jogando',
+    montados: 'Níveis montados',
     novo: 'Novo jogador',
     apelido: 'Apelido',
     entrar: 'Entrar',
@@ -60,6 +108,8 @@ export const TEXTOS = {
     cancelar: 'Cancelar',
     confirmar: (apelido: string) =>
       `Remover ${apelido} apaga também os níveis montados e os tempos. Não dá para desfazer.`,
+    confirmarNoRanking: (apelido: string) =>
+      `Remover ${apelido} apaga também os níveis montados e os tempos, aqui e no ranking. Não dá para desfazer.`,
     recusas: {
       vazio: 'Escreva um apelido',
       repetido: 'Já tem alguém com esse apelido',
@@ -69,10 +119,9 @@ export const TEXTOS = {
 
   partida: {
     voltar: 'Níveis',
-    sigla: ({ tamanho, numero }: Nivel) => `${nomeDoTamanho(tamanho)} N${numero}`,
-    regua: ({ tamanho, numero }: Nivel) => `Nível ${numero} de ${niveisDoTamanho(tamanho).length}`,
-    cubo: ({ tamanho, colecao }: Nivel) =>
-      `Cubo ${nomeDoTamanho(tamanho)}, coleção ${colecao.nome}`,
+    regua: ({ numero }: Nivel) => `Nível ${numero} de ${NIVEIS.length}`,
+    cubo: (nivel: Nivel, tema: Tema) => `Cubo ${nomeDoTamanho(nivel)}, tema ${tema.nome}`,
+    proximo: (nivel: Nivel) => `Cubo ${nomeDoTamanho(nivel)}`,
     silenciar: 'Silenciar',
     ligarSom: 'Ligar o som',
     giros: 'Giros',
@@ -86,8 +135,25 @@ export const TEXTOS = {
     continuar: 'Continuar',
     pausada: 'Partida pausada',
     verNiveis: 'Ver os níveis',
-    teclado: (tamanho: number) =>
-      `Teclado: C B E D F T giram, com Shift ao contrário.${camadasDeDentro(tamanho)} Setas viram o cubo.`,
+    tempo: 'Tempo',
+    teclado: 'Teclado',
+    /** As teclas e o que elas fazem. O 2×2 não tem camada de dentro. */
+    atalhos: (tamanho: number): readonly Atalho[] => [
+      {
+        teclas: ['C', 'B', 'E', 'D', 'F', 'T'],
+        efeito: 'Cima, baixo, esquerda, direita, frente e trás',
+      },
+      { teclas: ['Shift'], efeito: 'Com a letra, gira ao contrário' },
+      ...(tamanho > 2
+        ? [
+            {
+              teclas: tamanho < 5 ? ['2'] : ['2', '3'],
+              efeito: 'Antes da letra, gira a camada de dentro',
+            },
+          ]
+        : []),
+      { teclas: ['←', '↑', '↓', '→'], efeito: 'Viram o cubo inteiro' },
+    ],
   },
 
   erro: {
@@ -97,34 +163,43 @@ export const TEXTOS = {
   },
 } as const;
 
-export function nomeDoTamanho(tamanho: number): string {
+export function nomeDoTamanho({ tamanho }: Nivel): string {
   return `${tamanho}×${tamanho}`;
 }
 
-export function nomeDoNivel(nivel: Nivel): string {
-  return ehMestre(nivel) ? 'Nível Mestre' : `Nível ${nivel.numero}`;
+export function nomeDoNivel({ numero }: Nivel): string {
+  return `Nível ${numero}`;
 }
 
-/** O nome de um nível no botão de quem acabou de montar outro. */
-export function nomeDoDestino(montado: Nivel, destino: Nivel): string {
-  if (destino.tamanho !== montado.tamanho) return `Cubo ${nomeDoTamanho(destino.tamanho)}`;
-  return ehMestre(destino) ? 'Mestre' : nomeDoNivel(destino);
+/** Em que pé está o nível, por extenso. */
+export function fraseDaSituacao({ numero }: Nivel, situacao: Situacao): string {
+  switch (situacao.estado) {
+    case 'montado': {
+      const { recorde } = situacao;
+      return recorde === null ? 'Montado com dica' : `Montado em ${formatarTempo(recorde)}`;
+    }
+    case 'aberto':
+      return numero === 1 ? 'Comece por aqui' : 'Próximo nível';
+    case 'fechado':
+      return 'Fechado';
+  }
 }
 
-function nivelNoMeioDaFrase(nivel: Nivel): string {
-  return `${nomeDoNivel(nivel).replace('Nível', 'nível')} do ${nomeDoTamanho(nivel.tamanho)}`;
+/** O mesmo, no espaço curto do cartão. */
+export function sinalDaSituacao(situacao: Situacao): string {
+  switch (situacao.estado) {
+    case 'montado':
+      return situacao.recorde === null ? 'Com dica' : formatarTempo(situacao.recorde);
+    case 'aberto':
+      return 'Próximo';
+    case 'fechado':
+      return 'Fechado';
+  }
 }
 
-/** Do 4×4 em diante, a metade de lá é alcançada pela letra da face oposta. */
-function camadasDeDentro(tamanho: number): string {
-  if (tamanho < 3) return '';
-  return tamanho < 5
-    ? ' 2 antes da letra gira a camada de dentro.'
-    : ' 2 ou 3 antes da letra giram as camadas de dentro.';
-}
-
-/** A frase acima do tempo, que diz o que está acontecendo ou o que fazer agora. */
-export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): string {
+/** A frase perto do cubo, que diz o que está acontecendo ou o que fazer agora. */
+export function avisoDaPartida(vista: Vista): string {
+  const { etapa, dica, usouDica, novoRecorde, reiniciada, ranking } = vista;
   if (dica && etapa !== 'pausada') {
     return dica.quartos === 2
       ? 'Gire a camada acesa duas vezes, no sentido em que ela balança'
@@ -132,11 +207,16 @@ export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): s
   }
   switch (etapa) {
     case 'abrindo':
-      return TEXTOS.carregando;
-    case 'embaralhando':
-      return 'Embaralhando';
+      return reiniciada ? 'Embaralhando de novo' : TEXTOS.carregando;
     case 'pronta':
-      return 'Arraste uma camada. O tempo começa no primeiro giro';
+      if (usouDica) return 'Partida com dica não vale recorde';
+      if (ranking === 'valendo') return 'Vale para o ranking. O tempo começa no primeiro giro';
+      if (ranking === 'naoVale') {
+        return 'Esta partida não vale para o ranking. O tempo fica só neste aparelho';
+      }
+      return reiniciada
+        ? 'Cubo embaralhado de novo. O tempo começa no primeiro giro'
+        : 'Arraste uma camada. O tempo começa no primeiro giro';
     case 'jogando':
       return usouDica
         ? 'Partida com dica não vale recorde'
@@ -148,5 +228,23 @@ export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): s
       return novoRecorde ? 'Montado. Este é o seu novo recorde' : 'Montado';
     case 'sem3d':
       return 'Este navegador não conseguiu abrir o cubo 3D. Atualize o navegador ou tente em outro';
+  }
+}
+
+export type AndamentoDoEnvio = Envio | { readonly estado: 'enviando' };
+
+/** O que o ranking fez com a vitória, que durou `tempo`. */
+export function resultadoDoEnvio(envio: AndamentoDoEnvio, tempo: number): string {
+  switch (envio.estado) {
+    case 'enviando':
+      return 'Enviando para o ranking';
+    case 'aceito': {
+      const lugar = `${envio.lugar}º lugar no ranking`;
+      return envio.recorde === tempo ? lugar : `${lugar}, com ${formatarTempo(envio.recorde)}`;
+    }
+    case 'recusado':
+      return 'O ranking não aceitou esta partida';
+    case 'semContato':
+      return 'Sem contato com o ranking';
   }
 }

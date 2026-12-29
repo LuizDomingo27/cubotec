@@ -1,0 +1,278 @@
+.pagina {
+  --largura: 1240px;
+  --lado: max(var(--margem), (100% - var(--largura)) / 2);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) max(var(--lado), env(safe-area-inset-right))
+    calc(var(--navegacao) + env(safe-area-inset-bottom) + 12px)
+    max(var(--lado), env(safe-area-inset-left));
+}
+
+.topo-da-pagina {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.marca img {
+  display: block;
+  border-radius: var(--canto-pequeno);
+}
+
+.pagina > main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  flex: 1;
+}
+
+.lado-da-pagina,
+.corpo-da-pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+}
+
+.cabeca-da-pagina {
+  display: grid;
+  gap: 10px;
+}
+
+.cabeca-da-pagina p {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.rodape {
+  max-width: 68ch;
+  margin-inline: auto;
+  padding-top: 28px;
+  color: var(--apagado);
+  font-size: var(--letra-pequena);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- navegação: uma cápsula que flutua, embaixo no celular ---------- */
+
+/* O conteúdo se desfaz antes de passar por trás da cápsula. */
+.pagina::after {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  height: calc(var(--navegacao) + env(safe-area-inset-bottom) + 16px);
+  background: linear-gradient(transparent, var(--fundo) 62%);
+  pointer-events: none;
+}
+
+.navegacao {
+  position: fixed;
+  z-index: 1;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  max-width: calc(100% - 2 * var(--margem));
+  padding: 6px;
+  border-radius: var(--redondo);
+  background: var(--superficie);
+  box-shadow: var(--sombra-da-capsula);
+  transform: translateX(-50%);
+}
+
+.navegacao a {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 92px;
+  min-width: 0;
+  height: 56px;
+  padding-inline: 8px;
+  border-radius: var(--redondo);
+  color: var(--apagado);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.2;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    color var(--realce),
+    background-color var(--realce);
+}
+
+.navegacao [aria-current] {
+  background: var(--superficie-toque);
+  color: var(--texto);
+}
+
+.navegacao [aria-current] .icone {
+  color: var(--sinal);
+}
+
+.navegacao a:active {
+  color: var(--texto);
+}
+
+.navegacao .nome-da-tela {
+  max-width: 100%;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 30%;
+  background: var(--cor);
+  color: var(--tinta);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (min-width: 700px) {
+  .topo-da-pagina {
+    min-height: 76px;
+  }
+
+  .pagina > main {
+    gap: 32px;
+  }
+}
+
+/* Com largura, ou com o celular deitado, a cápsula fica em pé ao lado do conteúdo. */
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 500px) {
+  .pagina {
+    --capsula: 88px;
+    --vao: 24px;
+    --lado: max(var(--margem), (100% - var(--largura) - var(--capsula) - var(--vao)) / 2);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+    padding-left: calc(max(var(--lado), env(safe-area-inset-left)) + var(--capsula) + var(--vao));
+  }
+
+  .pagina::after {
+    display: none;
+  }
+
+  .navegacao {
+    top: 50%;
+    bottom: auto;
+    left: max(var(--lado), env(safe-area-inset-left));
+    flex-direction: column;
+    width: var(--capsula);
+    transform: translateY(-50%);
+  }
+
+  .navegacao a {
+    width: 100%;
+  }
+}
+
+/* A página se divide em duas: o quadro ao lado do conteúdo. */
+@media (min-width: 1000px) {
+  .pagina {
+    --quadro: clamp(320px, 30vw, 384px);
+    --entre: 40px;
+  }
+
+  .pagina > main {
+    grid-template-columns: var(--quadro) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--entre);
+    flex: none;
+  }
+
+  .corpo-da-pagina {
+    gap: 28px;
+  }
+
+  .rodape {
+    margin-inline: calc(var(--quadro) + var(--entre) + 6px) 0;
+    text-align: left;
+  }
+}
+
+/* Na janela baixa, o quadro rola junto: parado, o fim dele ficaria fora da tela. */
+@media (min-width: 1000px) and (min-height: 660px) {
+  .lado-da-pagina {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* Com mouse, a cápsula em pé só mostra os desenhos: o nome sai para o lado. */
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .pagina {
+    --capsula: 64px;
+    --vao: 36px;
+  }
+
+  .navegacao {
+    padding: 7px;
+  }
+
+  .navegacao a {
+    position: relative;
+    height: 50px;
+    padding: 0;
+  }
+
+  .navegacao .nome-da-tela {
+    position: absolute;
+    left: calc(100% + 16px);
+    max-width: 220px;
+    padding: 7px 13px;
+    border-radius: var(--redondo);
+    background: var(--texto);
+    color: var(--tinta);
+    font-size: var(--letra-pequena);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-6px) scale(0.96);
+    transform-origin: left;
+    pointer-events: none;
+    transition:
+      opacity 130ms var(--saida-forte),
+      transform 130ms var(--saida-forte);
+  }
+
+  .navegacao a:is(:hover, :focus-visible) .nome-da-tela {
+    opacity: 1;
+    transform: none;
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: var(--letra-pequena);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navegacao a:hover {
+    color: var(--texto);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navegacao .nome-da-tela {
+    transform: none;
+    transition: opacity 130ms ease;
+  }
+}

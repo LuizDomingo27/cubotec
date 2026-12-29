@@ -1,70 +1,56 @@
 import type { ReactNode } from 'react';
-import { niveisDoTamanho, type Nivel } from '../../domain/niveis';
+import { NIVEIS } from '../../domain/niveis';
+import { nivelSugerido } from '../../domain/progresso';
 import { classificar, type ProgressoDoJogador } from '../../domain/tabela';
+import type { Tema } from '../../domain/temas';
 import type { EstadoDosJogadores } from '../../services/servicoDeJogadores';
-import { AbasDeTamanho } from '../componentes/AbasDeTamanho';
-import { TopoComVolta } from '../componentes/TopoComVolta';
-import { formatarTempo } from '../formatarTempo';
-import { enderecoDosNiveis, enderecoDosTempos } from '../rota';
-import { nomeDoNivel, TEXTOS } from '../textos';
-import './tempos.css';
+import { QuadroDoJogador } from '../componentes/QuadroDoJogador';
+import { CuboDesenhado } from '../desenho/CuboDesenhado';
+import { enderecoDosNiveis } from '../rota';
+import { TEXTOS } from '../textos';
+import { PaginaDeTempos } from './PaginaDeTempos';
+import { TabelaDoNivel } from './TabelaDoNivel';
 
 interface Propriedades {
   readonly estado: EstadoDosJogadores;
   readonly todos: readonly ProgressoDoJogador[];
-  readonly tamanho: number;
+  readonly tema: Tema;
 }
 
 /** Os recordes de todos os jogadores do aparelho, nível a nível. */
-export function TelaDeTempos({ estado, todos, tamanho }: Propriedades): ReactNode {
-  const { jogador, progresso } = estado;
-  const niveis = niveisDoTamanho(tamanho);
-  const alguemTemTempo = niveis.some((nivel) => classificar(todos, nivel).length > 0);
+export function TelaDeTempos({ estado, todos, tema }: Propriedades): ReactNode {
+  const { jogador: quemJoga, progresso } = estado;
+  const tabelas = NIVEIS.map((nivel) => ({ nivel, tempos: classificar(todos, nivel) }));
   return (
-    <main className="tela-corrida">
-      <TopoComVolta titulo={TEXTOS.tempos.titulo} volta={enderecoDosNiveis(tamanho)} />
-      <AbasDeTamanho tamanho={tamanho} progresso={progresso} enderecoDe={enderecoDosTempos} />
-      <div key={tamanho} className="conteudo-da-aba">
-        {alguemTemTempo ? (
-          niveis.map((nivel) => (
-            <TemposDoNivel key={nivel.id} nivel={nivel} todos={todos} quemJoga={jogador.id} />
-          ))
-        ) : (
-          <p className="sem-tempos">{TEXTOS.tempos.vazio(tamanho)}</p>
-        )}
-      </div>
-    </main>
-  );
-}
-
-interface PropriedadesDoNivel {
-  readonly nivel: Nivel;
-  readonly todos: readonly ProgressoDoJogador[];
-  /** O identificador de quem está jogando. */
-  readonly quemJoga: string;
-}
-
-function TemposDoNivel({ nivel, todos, quemJoga }: PropriedadesDoNivel) {
-  const tempos = classificar(todos, nivel);
-  return (
-    <section className="tempos-do-nivel">
-      <h2>
-        {nomeDoNivel(nivel)}
-        <span className="apagado">
-          {tempos.length > 0 ? nivel.colecao.nome : TEXTOS.tempos.semTempo}
-        </span>
-      </h2>
-      {tempos.length > 0 && (
-        <ol>
-          {tempos.map(({ jogador, tempo }, indice) => (
-            <li key={jogador.id} data-jogando={jogador.id === quemJoga}>
-              <span className="apagado">{indice + 1}</span>
-              <span className="apelido">{jogador.apelido}</span>
-              <span className="tempo">{formatarTempo(tempo)}</span>
-            </li>
+    <PaginaDeTempos aba="aparelho" jogador={quemJoga} quadro={<QuadroDoJogador estado={estado} />}>
+      {tabelas.some(({ tempos }) => tempos.length > 0) ? (
+        <div className="tabela-de-tempos">
+          {tabelas.map(({ nivel, tempos }) => (
+            <TabelaDoNivel
+              key={nivel.id}
+              nivel={nivel}
+              tema={tema}
+              montado={progresso.has(nivel.id)}
+              vazio={TEXTOS.tempos.semTempo}
+              linhas={tempos.map(({ jogador, tempo }, indice) => ({
+                chave: jogador.id,
+                lugar: indice + 1,
+                apelido: jogador.apelido,
+                tempo,
+                minha: jogador.id === quemJoga.id,
+              }))}
+            />
           ))}
-        </ol>
+        </div>
+      ) : (
+        <div className="cartao sem-tempos">
+          <CuboDesenhado nivel={nivelSugerido(progresso)} tema={tema} montado={false} comSimbolos />
+          <p>{TEXTOS.tempos.vazio}</p>
+          <a className="botao" href={enderecoDosNiveis()}>
+            {TEXTOS.partida.verNiveis}
+          </a>
+        </div>
       )}
-    </section>
+    </PaginaDeTempos>
   );
 }

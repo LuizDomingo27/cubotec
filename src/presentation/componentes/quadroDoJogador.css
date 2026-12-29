@@ -1,0 +1,35 @@
+.quadro-do-jogador {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .quadro-do-jogador {
+    display: grid;
+    padding: 24px;
+  }
+
+  .quadro-do-jogador .avatar {
+    width: 72px;
+    height: 72px;
+    margin-top: 22px;
+    font-size: 1.75rem;
+  }
+
+  .quadro-do-jogador strong {
+    max-width: 100%;
+    margin-top: 12px;
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .quadro-do-jogador p {
+    margin-top: 20px;
+    font-size: var(--letra-media);
+  }
+
+  .quadro-do-jogador .montados {
+    width: 100%;
+    margin-top: 6px;
+  }
+}

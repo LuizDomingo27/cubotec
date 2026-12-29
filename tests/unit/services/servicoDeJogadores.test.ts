@@ -7,7 +7,7 @@ import {
   type RepositorioDeJogadores,
 } from '../../../src/services/servicoDeJogadores';
 import type { RepositorioDeProgresso } from '../../../src/services/servicoDeProgresso';
-import { nivel } from '../../apoio/niveis';
+import { nivelDoTamanho } from '../../apoio/niveis';
 
 const VITORIA = { tempo: 9_400, usouDica: false };
 
@@ -24,7 +24,7 @@ describe('serviço de jogadores', () => {
   it('cada jogador tem o próprio progresso, e a próxima visita abre no último', () => {
     const aparelho = new AparelhoDeMentira();
     const servico = aparelho.abrir();
-    servico.concluir(nivel(1), VITORIA);
+    servico.concluir(nivelDoTamanho(2), VITORIA);
     expect(servico.adicionar('  Bia ')).toBeNull();
     expect(servico.ver()).toMatchObject({ jogador: { apelido: 'Bia' } });
     expect(servico.ver().progresso.size).toBe(0);
@@ -32,7 +32,7 @@ describe('serviço de jogadores', () => {
     const depois = aparelho.abrir();
     expect(depois.ver().jogador.apelido).toBe('Bia');
     depois.escolher('1');
-    expect(depois.ver().progresso.get('2x2-1')).toBe(9_400);
+    expect(depois.ver().progresso.get('2x2')).toBe(9_400);
   });
 
   it('recusa apelido vazio, repetido e jogador demais', () => {
@@ -55,7 +55,7 @@ describe('serviço de jogadores', () => {
   it('remover apaga também os tempos de quem saiu', () => {
     const aparelho = new AparelhoDeMentira();
     const servico = aparelho.abrir();
-    servico.concluir(nivel(1), VITORIA);
+    servico.concluir(nivelDoTamanho(2), VITORIA);
     servico.adicionar('Bia');
     servico.remover('1');
     expect(servico.ver().jogadores).toHaveLength(1);
@@ -79,16 +79,16 @@ describe('serviço de jogadores', () => {
     servico.adicionar('Bia');
     expect(servico.progressoDeTodos().map(({ progresso }) => progresso.size)).toEqual([0, 0]);
     const outraAba = aparelho.abrir();
-    outraAba.concluir(nivel(2), VITORIA);
+    outraAba.concluir(nivelDoTamanho(3), VITORIA);
     outraAba.escolher('1');
-    outraAba.concluir(nivel(1), VITORIA);
+    outraAba.concluir(nivelDoTamanho(2), VITORIA);
 
     let avisos = 0;
     servico.assinar(() => avisos++);
     servico.atualizar();
     expect(avisos).toBe(1);
     expect(servico.ver().jogador.apelido).toBe('Bia');
-    expect([...servico.ver().progresso.keys()]).toEqual(['2x2-2']);
+    expect([...servico.ver().progresso.keys()]).toEqual(['3x3']);
     const tempos = servico.progressoDeTodos();
     expect(tempos.map(({ jogador, progresso }) => [jogador.apelido, progresso.size])).toEqual([
       ['Jogador 1', 1],
@@ -118,13 +118,13 @@ describe('serviço de jogadores', () => {
     const aparelho = new AparelhoDeMentira();
     aparelho.bloqueado = true;
     const servico = aparelho.abrir();
-    servico.concluir(nivel(1), VITORIA);
+    servico.concluir(nivelDoTamanho(2), VITORIA);
     servico.adicionar('Bia');
     servico.adicionar('Caio');
     servico.escolher('1');
     expect(servico.ver().guardando).toBe(false);
     expect(servico.ver().jogadores).toHaveLength(3);
-    expect(servico.ver().progresso.get('2x2-1')).toBe(9_400);
+    expect(servico.ver().progresso.get('2x2')).toBe(9_400);
     expect(aparelho.falhas[0]).toBeInstanceOf(ArmazenamentoIndisponivelError);
   });
 
@@ -133,7 +133,7 @@ describe('serviço de jogadores', () => {
     let avisos = 0;
     const sair = servico.assinar(() => avisos++);
     const antes = servico.ver();
-    servico.concluir(nivel(1), VITORIA);
+    servico.concluir(nivelDoTamanho(2), VITORIA);
     expect(avisos).toBe(1);
     expect(servico.ver()).not.toBe(antes);
     sair();
