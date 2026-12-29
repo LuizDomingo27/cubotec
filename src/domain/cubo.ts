@@ -20,12 +20,14 @@ export interface Cubo {
   readonly pecas: readonly Peca[];
 }
 
+export type Quartos = 1 | -1 | 2;
+
 export interface Giro {
   readonly eixo: Eixo;
   /** Índice da camada no eixo, de 0 a tamanho - 1. */
   readonly camada: number;
   /** Quartos de volta. O positivo é anti-horário para quem olha da ponta positiva do eixo. */
-  readonly quartos: 1 | -1 | 2;
+  readonly quartos: Quartos;
 }
 
 export class TamanhoInvalidoError extends Error {
@@ -61,10 +63,12 @@ export interface Embaralhamento {
   readonly giros: readonly Giro[];
 }
 
-const EIXOS = ['x', 'y', 'z'] as const;
-const QUARTOS = [1, -1, 2] as const;
+export const EIXOS = ['x', 'y', 'z'] as const;
+export const QUARTOS = [1, -1, 2] as const;
 const MENOR_TAMANHO = 2;
 const MAIOR_TAMANHO = 5;
+
+const GIRO_DOS_QUARTOS: readonly (Quartos | null)[] = [null, 1, 2, -1];
 
 const SEM_GIRO: Orientacao = {
   x: { x: 1, y: 0, z: 0 },
@@ -229,4 +233,9 @@ function sortearIndice(quantidade: number, sortear: () => number): number {
   const sorteado = sortear();
   if (!(sorteado >= 0 && sorteado < 1)) throw new SorteioInvalidoError(sorteado);
   return Math.floor(sorteado * quantidade);
+}
+
+/** Reduz qualquer soma de quartos de volta a um giro só, ou nulo se ela volta ao início. */
+export function reduzirQuartos(quartos: number): Quartos | null {
+  return GIRO_DOS_QUARTOS[((quartos % 4) + 4) % 4] ?? null;
 }

@@ -10,6 +10,7 @@ import {
   type Cubo,
   type Giro,
 } from '../../../src/domain/cubo';
+import { sorteioComSemente } from '../../apoio/sorteio';
 
 describe('criarCubo', () => {
   it.each([
@@ -145,15 +146,4 @@ describe('embaralhar', () => {
 function sorteioEmCiclo(valores: readonly number[]): () => number {
   let chamadas = 0;
   return () => valores[chamadas++ % valores.length] ?? 0;
-}
-
-/** Sorteio repetível (mulberry32), para o teste não depender do acaso. */
-function sorteioComSemente(semente: number): () => number {
-  let estado = semente;
-  return () => {
-    estado = (estado + 0x6d2b79f5) | 0;
-    let t = Math.imul(estado ^ (estado >>> 15), 1 | estado);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
