@@ -1,0 +1,177 @@
+.pagina {
+  --largura: 1200px;
+  --lado: max(var(--margem), (100% - var(--largura)) / 2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) max(var(--lado), env(safe-area-inset-right))
+    calc(var(--navegacao) + env(safe-area-inset-bottom) + 24px)
+    max(var(--lado), env(safe-area-inset-left));
+}
+
+.pagina > main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  flex: 1;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.marca img {
+  display: block;
+  border-radius: 8px;
+}
+
+.navegacao {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(8px, env(safe-area-inset-left));
+  border-top: 1px solid var(--borda);
+  background: var(--superficie);
+}
+
+.navegacao a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--navegacao);
+  color: var(--apagado);
+  font-size: 0.75rem;
+  font-weight: 550;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: color 140ms ease;
+}
+
+.navegacao [aria-current] {
+  color: var(--texto);
+}
+
+.navegacao [aria-current] .icone {
+  color: var(--sinal);
+}
+
+.navegacao a:active {
+  color: var(--texto);
+}
+
+.navegacao a:focus-visible {
+  outline-offset: -3px;
+}
+
+.navegacao .apelido {
+  max-width: 100%;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 28%;
+  background: var(--cor);
+  color: var(--tinta);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cabeca-da-pagina {
+  display: grid;
+  gap: 8px;
+}
+
+.cabeca-da-pagina p {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.rodape {
+  max-width: 68ch;
+  margin-inline: auto;
+  padding-top: 24px;
+  color: var(--apagado);
+  font-size: var(--letra-pequena);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Com espaço, a navegação sobe para o topo. */
+@media (min-width: 700px) {
+  .pagina {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+  }
+
+  .pagina > main {
+    gap: 32px;
+  }
+
+  .topo {
+    min-height: 80px;
+  }
+
+  .navegacao {
+    position: static;
+    display: flex;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .navegacao a {
+    flex-direction: row;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: var(--canto);
+    font-size: var(--letra-media);
+  }
+
+  .navegacao [aria-current] {
+    background: var(--superficie-alta);
+  }
+
+  .navegacao .quem-joga {
+    max-width: 220px;
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: var(--letra-pequena);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navegacao a:hover {
+    color: var(--texto);
+  }
+}

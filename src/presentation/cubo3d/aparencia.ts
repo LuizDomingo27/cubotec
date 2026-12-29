@@ -14,7 +14,7 @@ export const APARENCIA = {
   },
   traco: 6.5,
   tinta: '#0f1214',
-  letra: '600 11px "Martian Mono Variable"',
+  letra: '600 12.5px "Onest Variable"',
   luzAmbiente: 0.55,
   luzDireta: 2.2,
   sombra: 'rgba(0, 0, 0, 0.6)',

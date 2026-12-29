@@ -11,7 +11,7 @@ test('cada jogador tem os próprios níveis, e a tabela compara os tempos', asyn
   await page.getByRole('link', { name: 'Jogador: Jogador 1. Trocar' }).click();
   await page.getByLabel('Novo jogador').fill('  Bia ');
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.locator('.visor')).toHaveText('0/32');
+  await expect(page.locator('.chamada .quantos')).toHaveText('0/32');
   await page.getByRole('link', { name: 'Jogar o nível 1 do 2×2' }).click();
   await jogo.esperarPronta();
   await jogo.arrastar(VOLTAR_ESQUERDA);
@@ -25,7 +25,7 @@ test('cada jogador tem os próprios níveis, e a tabela compara os tempos', asyn
 
   await page.goto('/#/jogadores');
   await page.getByRole('button', { name: /^Jogador 1/ }).click();
-  await expect(page.locator('.visor')).toHaveText('3/32');
+  await expect(page.locator('.chamada .quantos')).toHaveText('3/32');
 });
 
 test('troca o apelido e recusa o que já existe', async ({ page }) => {
@@ -66,5 +66,5 @@ async function entrarComo(page: Page, apelido: string): Promise<void> {
   await page.goto('/#/jogadores');
   await page.getByLabel('Novo jogador').fill(apelido);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.locator('.visor')).toHaveText('0/32');
+  await expect(page.locator('.chamada .quantos')).toHaveText('0/32');
 }

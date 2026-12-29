@@ -14,8 +14,8 @@ export function enderecoDosNiveis(tamanho?: number): string {
   return tamanho === undefined ? '#/' : `#/cubo/${porTamanho(tamanho)}`;
 }
 
-export function enderecoDosTempos(tamanho: number): string {
-  return `#/tempos/${porTamanho(tamanho)}`;
+export function enderecoDosTempos(tamanho?: number): string {
+  return tamanho === undefined ? '#/tempos' : `#/tempos/${porTamanho(tamanho)}`;
 }
 
 export function enderecoDoNivel({ id }: Nivel): string {

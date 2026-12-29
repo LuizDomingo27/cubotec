@@ -1,4 +1,7 @@
-import '@fontsource-variable/martian-mono';
+import '@fontsource-variable/onest';
+// Antes das telas, para os estilos delas valerem sobre os de base.
+import './presentation/estilos/tokens.css';
+import './presentation/estilos/base.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { criarInstalacao } from './infrastructure/instalacaoNoNavegador';
@@ -8,7 +11,6 @@ import { criarProgressoNoAparelho } from './infrastructure/progressoNoAparelho';
 import { criarSons } from './infrastructure/sonsNoAparelho';
 import { ligarUsoSemInternet, protegerRecordes } from './infrastructure/usoSemInternet';
 import { App, type Servicos } from './presentation/App';
-import './presentation/estilos/base.css';
 import { LimiteDeErro } from './presentation/LimiteDeErro';
 import { ServicoDeJogadores } from './services/servicoDeJogadores';
 import { ServicoDePreferencias } from './services/servicoDePreferencias';

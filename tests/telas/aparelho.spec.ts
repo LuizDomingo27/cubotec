@@ -37,7 +37,7 @@ test.describe('sem internet', () => {
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));
     await context.setOffline(true);
     await page.reload();
-    await page.getByRole('link', { name: /Linguagens, 1 giro/ }).click();
+    await page.getByRole('link', { name: /Linguagens 1 giro/ }).click();
     await jogo.esperarPronta();
     await jogo.arrastar(VOLTAR_ESQUERDA);
     await expect(page.getByRole('status')).toHaveText('Montado. Este é o seu novo recorde');
@@ -75,7 +75,7 @@ test.describe('convite para instalar', () => {
       await expect(page.getByText('Adicionar à Tela de Início')).toBeVisible();
       await page.getByRole('button', { name: 'Entendi' }).click();
       await page.reload();
-      await expect(page.locator('.visor')).toHaveText('1/32');
+      await expect(page.locator('.chamada .quantos')).toHaveText('1/32');
       await expect(page.getByText('Adicionar à Tela de Início')).toHaveCount(0);
     });
   });

@@ -7,16 +7,16 @@ test.describe('com níveis montados', () => {
 
   test('as telas cabem e os botões são fáceis de tocar @todos', async ({ page, jogo }) => {
     await page.goto('/');
-    await conferir('.tela-niveis', 36);
+    await conferir('.tela-niveis');
     await page.goto('/#/tempos/2x2');
-    await conferir('.tela-corrida');
+    await conferir('.tela-tempos');
     await page.goto('/#/jogadores');
     await page.getByLabel('Novo jogador').fill('WWWWWWWWWWWWWWWW');
     await page.getByRole('button', { name: 'Entrar' }).click();
-    await conferir('.tela-niveis', 36);
+    await conferir('.tela-niveis');
     await page.goto('/#/jogadores');
     await page.getByRole('button', { name: 'Editar Jogador 1' }).click();
-    await conferir('.tela-corrida');
+    await conferir('.tela-jogadores');
     await page.getByRole('button', { name: /^Jogador 1/ }).click();
     await jogo.abrirNivel('5x5-3');
     await conferir('.tela-de-jogo');
@@ -26,14 +26,14 @@ test.describe('com níveis montados', () => {
     ]);
     expect(altura).toBeLessThanOrEqual(janela);
 
-    async function conferir(tela: string, menorAltura = MENOR_ALVO) {
+    async function conferir(tela: string) {
       await expect(page.locator(tela)).toBeVisible();
       const largura = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       expect(largura[0]).toBeLessThanOrEqual(largura[1] ?? 0);
       for (const alvo of await page.locator(`${tela} :is(a, button, input):visible`).all()) {
         const caixa = await alvo.boundingBox();
         expect(caixa?.width).toBeGreaterThanOrEqual(MENOR_ALVO);
-        expect(caixa?.height).toBeGreaterThanOrEqual(menorAltura);
+        expect(caixa?.height).toBeGreaterThanOrEqual(MENOR_ALVO);
         expect((caixa?.x ?? 0) + (caixa?.width ?? 0)).toBeLessThanOrEqual(largura[1] ?? 0);
       }
     }
@@ -47,7 +47,7 @@ test.describe('com níveis montados', () => {
     }
     await expect(page.getByRole('link', { name: '4×4' })).toHaveAttribute('aria-current', 'page');
     await page.goBack();
-    await expect(page.locator('.visor')).toHaveText('26/32');
+    await expect(page.locator('.chamada .quantos')).toHaveText('26/32');
     await expect(jogo.tela).toHaveCount(0);
   });
 });
@@ -71,7 +71,7 @@ test.describe('quando o navegador não ajuda', () => {
     await expect(jogo.tela).toHaveAttribute('data-etapa', 'sem3d');
     await expect(page.getByRole('status')).toContainText('não conseguiu abrir o cubo 3D');
     await page.getByRole('link', { name: 'Níveis' }).click();
-    await expect(page.locator('.visor')).toBeVisible();
+    await expect(page.locator('.chamada .quantos')).toBeVisible();
   });
 
   test('sem armazenamento, avisa que os tempos se perdem', async ({ page, jogo }) => {

@@ -1,6 +1,12 @@
 import { MAXIMO_DE_JOGADORES } from '../domain/jogadores';
-import { ehMestre, niveisDoTamanho, type Nivel } from '../domain/niveis';
+import { ehMestre, NIVEIS, niveisDoTamanho, type Nivel } from '../domain/niveis';
+import type { Progresso } from '../domain/progresso';
 import type { Vista } from './jogo/controleDaPartida';
+
+interface Atalho {
+  readonly teclas: readonly string[];
+  readonly efeito: string;
+}
 
 /**
  * Os textos das telas. Os nomes das coleções e das tecnologias estão em domain/colecoes.ts,
@@ -11,20 +17,26 @@ export const TEXTOS = {
   semLigacao:
     'Os símbolos são desenhos do Cubotec. O jogo não tem ligação com as marcas citadas, que são dos seus donos.',
   carregando: 'Abrindo o cubo',
+  navegacao: 'Telas do jogo',
 
   niveis: {
+    titulo: 'Níveis',
     montados: 'Níveis montados',
+    chamada: (progresso: Progresso) => {
+      if (progresso.size === 0) return 'Comece por aqui';
+      return progresso.size < NIVEIS.length
+        ? 'Próximo nível'
+        : 'Tudo montado. Agora, bata seus tempos';
+    },
     lista: (tamanho: number) => `Níveis do cubo ${nomeDoTamanho(tamanho)}`,
     fechados: (tamanho: number, chave: Nivel) =>
       `O ${nomeDoTamanho(tamanho)} abre quando você montar o ${nivelNoMeioDaFrase(chave)}.`,
-    comDica: 'com dica',
-    aberto: 'jogar',
-    fechado: 'fechado',
+    comDica: 'Com dica',
+    fechado: 'Fechado',
     semGuardar: 'Este navegador não está guardando seus tempos. Eles somem quando a página fechar.',
-    numero: (nivel: Nivel) => (ehMestre(nivel) ? 'M' : String(nivel.numero)),
-    jogar: (nivel: Nivel) => `Jogar o ${nivelNoMeioDaFrase(nivel)}`,
-    descricao: ({ colecao, giros }: Nivel) =>
-      `${colecao.nome}, ${giros} ${giros === 1 ? 'giro' : 'giros'}`,
+    jogar: 'Jogar',
+    jogarQual: (nivel: Nivel) => `Jogar o ${nivelNoMeioDaFrase(nivel)}`,
+    embaralhado: ({ giros }: Nivel) => `${giros} ${giros === 1 ? 'giro' : 'giros'}`,
   },
 
   tamanhos: 'Tamanho do cubo',
@@ -40,8 +52,9 @@ export const TEXTOS = {
 
   tempos: {
     titulo: 'Tempos',
+    explicacao: 'Os melhores tempos de quem joga neste aparelho. Partida com dica não entra.',
     vazio: (tamanho: number) =>
-      `Ninguém tem tempo no ${nomeDoTamanho(tamanho)} ainda. Vale montar um nível sem dica.`,
+      `Ninguém tem tempo no ${nomeDoTamanho(tamanho)} ainda. Monte um nível sem dica para abrir a tabela.`,
     semTempo: 'Sem tempo',
   },
 
@@ -50,7 +63,7 @@ export const TEXTOS = {
     explicacao: 'Cada jogador tem os próprios níveis e tempos, guardados só neste aparelho.',
     trocar: (apelido: string) => `Jogador: ${apelido}. Trocar`,
     lista: 'Jogadores deste aparelho',
-    jogando: 'jogando',
+    jogando: 'Jogando',
     novo: 'Novo jogador',
     apelido: 'Apelido',
     entrar: 'Entrar',
@@ -69,7 +82,6 @@ export const TEXTOS = {
 
   partida: {
     voltar: 'Níveis',
-    sigla: ({ tamanho, numero }: Nivel) => `${nomeDoTamanho(tamanho)} N${numero}`,
     regua: ({ tamanho, numero }: Nivel) => `Nível ${numero} de ${niveisDoTamanho(tamanho).length}`,
     cubo: ({ tamanho, colecao }: Nivel) =>
       `Cubo ${nomeDoTamanho(tamanho)}, coleção ${colecao.nome}`,
@@ -86,8 +98,25 @@ export const TEXTOS = {
     continuar: 'Continuar',
     pausada: 'Partida pausada',
     verNiveis: 'Ver os níveis',
-    teclado: (tamanho: number) =>
-      `Teclado: C B E D F T giram, com Shift ao contrário.${camadasDeDentro(tamanho)} Setas viram o cubo.`,
+    tempo: 'Tempo',
+    teclado: 'Teclado',
+    /** As teclas e o que elas fazem. O 2×2 não tem camada de dentro. */
+    atalhos: (tamanho: number): readonly Atalho[] => [
+      {
+        teclas: ['C', 'B', 'E', 'D', 'F', 'T'],
+        efeito: 'Cima, baixo, esquerda, direita, frente e trás',
+      },
+      { teclas: ['Shift'], efeito: 'Com a letra, gira ao contrário' },
+      ...(tamanho > 2
+        ? [
+            {
+              teclas: tamanho < 5 ? ['2'] : ['2', '3'],
+              efeito: 'Antes da letra, gira a camada de dentro',
+            },
+          ]
+        : []),
+      { teclas: ['←', '↑', '↓', '→'], efeito: 'Viram o cubo inteiro' },
+    ],
   },
 
   erro: {
@@ -115,15 +144,7 @@ function nivelNoMeioDaFrase(nivel: Nivel): string {
   return `${nomeDoNivel(nivel).replace('Nível', 'nível')} do ${nomeDoTamanho(nivel.tamanho)}`;
 }
 
-/** Do 4×4 em diante, a metade de lá é alcançada pela letra da face oposta. */
-function camadasDeDentro(tamanho: number): string {
-  if (tamanho < 3) return '';
-  return tamanho < 5
-    ? ' 2 antes da letra gira a camada de dentro.'
-    : ' 2 ou 3 antes da letra giram as camadas de dentro.';
-}
-
-/** A frase acima do tempo, que diz o que está acontecendo ou o que fazer agora. */
+/** A frase perto do cubo, que diz o que está acontecendo ou o que fazer agora. */
 export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): string {
   if (dica && etapa !== 'pausada') {
     return dica.quartos === 2

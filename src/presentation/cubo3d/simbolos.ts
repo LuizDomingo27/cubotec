@@ -14,6 +14,8 @@ const VERDE = '#38b479';
 const VERMELHO = '#e2464b';
 const ROXO = '#9a6cea';
 const BRANCO = '#e6eaec';
+/** As cores dos adesivos. */
+export const CORES = [AMARELO, AZUL, VERDE, VERMELHO, ROXO, BRANCO] as const;
 
 // Símbolos próprios, desenhados para o jogo. Nenhum imita o logo oficial: vários
 // donos proíbem o uso do logo no produto dos outros (docs/decisoes.md).

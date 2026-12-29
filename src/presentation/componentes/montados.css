@@ -1,0 +1,28 @@
+.montados {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quantos {
+  font-weight: 600;
+}
+
+.trilho {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--trilho);
+  overflow: hidden;
+}
+
+.trilho::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--texto);
+  /* Um pouco além de 100%: vazia, a barra não deixa um fio aceso na ponta. */
+  transform: translateX(calc((var(--parte) - 1) * 102%));
+}

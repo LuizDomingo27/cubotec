@@ -3,7 +3,8 @@ import { niveisDoTamanho, type Nivel } from '../../domain/niveis';
 import { classificar, type ProgressoDoJogador } from '../../domain/tabela';
 import type { EstadoDosJogadores } from '../../services/servicoDeJogadores';
 import { AbasDeTamanho } from '../componentes/AbasDeTamanho';
-import { TopoComVolta } from '../componentes/TopoComVolta';
+import { Pagina } from '../componentes/Pagina';
+import { CuboDesenhado } from '../desenho/CuboDesenhado';
 import { formatarTempo } from '../formatarTempo';
 import { enderecoDosNiveis, enderecoDosTempos } from '../rota';
 import { nomeDoNivel, TEXTOS } from '../textos';
@@ -19,21 +20,33 @@ interface Propriedades {
 export function TelaDeTempos({ estado, todos, tamanho }: Propriedades): ReactNode {
   const { jogador, progresso } = estado;
   const niveis = niveisDoTamanho(tamanho);
+  const [primeiro] = niveis;
   const alguemTemTempo = niveis.some((nivel) => classificar(todos, nivel).length > 0);
   return (
-    <main className="tela-corrida">
-      <TopoComVolta titulo={TEXTOS.tempos.titulo} volta={enderecoDosNiveis(tamanho)} />
+    <Pagina tela="tempos" jogador={jogador} tamanho={tamanho}>
+      <div className="cabeca-da-pagina">
+        <h1>{TEXTOS.tempos.titulo}</h1>
+        <p className="apagado">{TEXTOS.tempos.explicacao}</p>
+      </div>
       <AbasDeTamanho tamanho={tamanho} progresso={progresso} enderecoDe={enderecoDosTempos} />
       <div key={tamanho} className="conteudo-da-aba">
         {alguemTemTempo ? (
-          niveis.map((nivel) => (
-            <TemposDoNivel key={nivel.id} nivel={nivel} todos={todos} quemJoga={jogador.id} />
-          ))
+          <div className="tabela-de-tempos">
+            {niveis.map((nivel) => (
+              <TemposDoNivel key={nivel.id} nivel={nivel} todos={todos} quemJoga={jogador.id} />
+            ))}
+          </div>
         ) : (
-          <p className="sem-tempos">{TEXTOS.tempos.vazio(tamanho)}</p>
+          <div className="sem-tempos">
+            {primeiro && <CuboDesenhado nivel={primeiro} montado={false} comSimbolos />}
+            <p>{TEXTOS.tempos.vazio(tamanho)}</p>
+            <a className="botao" href={enderecoDosNiveis(tamanho)}>
+              {TEXTOS.partida.verNiveis}
+            </a>
+          </div>
         )}
       </div>
-    </main>
+    </Pagina>
   );
 }
 
@@ -47,18 +60,17 @@ interface PropriedadesDoNivel {
 function TemposDoNivel({ nivel, todos, quemJoga }: PropriedadesDoNivel) {
   const tempos = classificar(todos, nivel);
   return (
-    <section className="tempos-do-nivel">
-      <h2>
-        {nomeDoNivel(nivel)}
-        <span className="apagado">
-          {tempos.length > 0 ? nivel.colecao.nome : TEXTOS.tempos.semTempo}
-        </span>
-      </h2>
+    <section className="tempos-do-nivel" data-vazio={tempos.length === 0}>
+      <header>
+        <CuboDesenhado nivel={nivel} montado={tempos.length > 0} />
+        <h2>{nomeDoNivel(nivel)}</h2>
+        <p className="apagado">{tempos.length > 0 ? nivel.colecao.nome : TEXTOS.tempos.semTempo}</p>
+      </header>
       {tempos.length > 0 && (
         <ol>
           {tempos.map(({ jogador, tempo }, indice) => (
             <li key={jogador.id} data-jogando={jogador.id === quemJoga}>
-              <span className="apagado">{indice + 1}</span>
+              <span className="lugar">{indice + 1}</span>
               <span className="apelido">{jogador.apelido}</span>
               <span className="tempo">{formatarTempo(tempo)}</span>
             </li>

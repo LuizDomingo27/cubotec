@@ -45,3 +45,19 @@ export const IconeJogador = (): ReactNode => (
 export const IconeEditar = (): ReactNode => (
   <Icone desenho="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5zM13.5 7l3.5 3.5" />
 );
+
+export const IconeNiveis = (): ReactNode => (
+  <Icone desenho="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" />
+);
+
+export const IconeTempos = (): ReactNode => (
+  <Icone desenho="M12 6.5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 10v3.5l2 1.5M9.5 3.5h5" />
+);
+
+export const IconeFechado = (): ReactNode => (
+  <Icone desenho="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+);
+
+export const IconeMontado = (): ReactNode => <Icone desenho="M5.5 12.5l4.2 4.2 8.8-9.4" />;
+
+export const IconeAvancar = (): ReactNode => <Icone desenho="M5 12h14M13 6l6 6-6 6" />;

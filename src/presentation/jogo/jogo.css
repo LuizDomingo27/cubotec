@@ -1,35 +1,71 @@
+/* No celular: o tempo em cima, o cubo no meio e os comandos ao alcance do polegar. */
 .tela-de-jogo {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template:
+    'topo' auto
+    'marcador' auto
+    'palco' minmax(0, 1fr)
+    'aviso' auto
+    'comandos' auto / minmax(0, 1fr);
   height: 100dvh;
+  padding: env(safe-area-inset-top) max(var(--margem), env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 16px) max(var(--margem), env(safe-area-inset-left));
   overflow: hidden;
 }
 
 .tela-de-jogo .topo {
+  grid-area: topo;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  min-height: 56px;
+}
+
+/* ---------- topo ---------- */
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: var(--alvo);
+  margin-left: -7px;
+  padding-right: 12px;
+  color: var(--apagado);
+  font-size: var(--letra-media);
+  font-weight: 550;
+  touch-action: manipulation;
+}
+
+.titulo-do-jogo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.titulo-do-jogo h1 {
+  font-size: var(--letra-media);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .fim-do-topo {
   display: flex;
-  align-items: center;
   justify-content: flex-end;
   /* O ícone tem folga em volta: sem isto, ele parece fora da margem. */
   margin-right: -13px;
-  white-space: nowrap;
 }
 
 .regua {
   display: flex;
-  align-items: flex-end;
-  gap: 7px;
-  height: 18px;
+  gap: 4px;
 }
 
 .regua i {
-  width: 2px;
-  height: 8px;
-  background: var(--traco);
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--trilho);
 }
 
 .regua i[data-estado='antes'] {
@@ -37,14 +73,18 @@
 }
 
 .regua i[data-estado='atual'] {
-  height: 18px;
   background: var(--sinal);
 }
 
+/* ---------- cubo ---------- */
+
 .palco {
+  grid-area: palco;
   position: relative;
   min-width: 0;
   min-height: 0;
+  /* O cubo usa a largura toda da tela. */
+  margin-inline: calc(-1 * var(--margem));
   overflow: hidden;
 }
 
@@ -55,7 +95,7 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
-  transition: opacity 160ms ease;
+  transition: opacity 200ms ease;
 }
 
 .cubo:active {
@@ -64,6 +104,11 @@
 
 .cubo canvas {
   display: block;
+}
+
+/* O cubo surge já embaralhado. */
+[data-etapa='abrindo'] .cubo {
+  opacity: 0;
 }
 
 /* Na pausa o cubo some na hora: olhar para ele parado seria tempo de graça. */
@@ -80,63 +125,94 @@
   place-items: center;
 }
 
+/* ---------- painel ---------- */
+
+/* No celular, as partes dele se espalham pela tela. */
 .painel {
-  padding: 0 var(--margem) var(--margem);
+  display: contents;
 }
 
-.aviso {
-  display: flex;
-  align-items: flex-end;
-  min-height: 2.9em;
-  color: var(--apagado);
-}
-
-.linha-do-tempo {
-  display: flex;
+.marcador {
+  grid-area: marcador;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  min-height: 5rem;
-  padding-bottom: 8px;
+  gap: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  background: var(--superficie);
 }
 
-.linha-do-tempo .visor {
+.tempo-da-partida {
+  container-type: inline-size;
+}
+
+/* O número grande, que é a cara do jogo. */
+.visor {
+  --letras: 6;
+  --maior: 2.75rem;
+  font-size: min(var(--maior), calc(100cqi / var(--letras) / 0.56));
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   transition: color 200ms ease;
-}
-
-[data-etapa='montada'] .visor {
-  color: var(--sinal);
 }
 
 .medidas {
   display: flex;
-  gap: 24px;
-  padding: 12px 0 14px;
-  border-top: 1px solid var(--linha);
-}
-
-.medidas div {
-  display: flex;
-  gap: 8px;
+  gap: 20px;
 }
 
 .medidas dt {
   color: var(--apagado);
+  font-size: var(--letra-pequena);
 }
 
 .medidas dd {
-  font-variant-numeric: tabular-nums;
+  font-size: var(--letra-media);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.comandos {
+.aviso {
+  grid-area: aviso;
   display: grid;
-  grid-template-columns: 1.15fr 0.8fr 1.15fr;
+  align-content: center;
+  min-height: 3rem;
+  padding-bottom: 10px;
+  color: var(--apagado);
+  font-size: var(--letra-media);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+[data-etapa='montada'] :is(.visor, .aviso) {
+  color: var(--sinal);
+}
+
+[data-etapa='montada'] .aviso {
+  font-weight: 600;
+}
+
+/* ---------- comandos ---------- */
+
+.comandos {
+  grid-area: comandos;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .comandos .botao {
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 64px;
   padding: 0 4px;
-  font-size: 0.6875rem;
+  font-size: var(--letra-pequena);
 }
 
 .comandos.vitoria {
@@ -154,42 +230,180 @@
 }
 
 .comandos.vitoria[data-destinos='2'] {
-  grid-template-columns: 1.15fr 0.8fr 1.15fr;
+  grid-template-columns: 1fr 0.8fr 1.4fr;
+}
+
+.comandos .principal {
+  flex-direction: row;
+  gap: 8px;
+  font-size: 1rem;
+}
+
+.comandos .principal .icone {
+  fill: none;
 }
 
 .teclado {
   display: none;
 }
 
+/* ---------- deitado, tablet deitado e computador: cubo de um lado, painel do outro ---------- */
+
 @media (min-aspect-ratio: 1/1) and (min-width: 700px) {
   .tela-de-jogo {
-    grid-template-columns: minmax(400px, 5fr) 7fr;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template:
+      'topo topo' auto
+      'palco painel' minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 30vw, 400px);
+    column-gap: 24px;
+    max-width: 1440px;
+    margin-inline: auto;
   }
 
-  .tela-de-jogo .topo {
-    grid-column: 1 / -1;
+  .palco {
+    margin-inline: 0;
   }
 
   .painel {
-    grid-row: 2;
-    align-self: end;
-    padding-right: 0;
-  }
-
-  .tela-de-jogo .visor {
-    font-size: min(8rem, calc((41vw - 100px) / var(--letras) / 0.64));
-  }
-
-  .linha-do-tempo {
+    grid-area: painel;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-height: 0;
+  }
+
+  .marcador {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .aviso {
+    min-height: 4rem;
+    text-align: left;
   }
 }
 
-@media (min-width: 1000px) and (min-height: 600px) and (pointer: fine) {
+/* Com altura, o cubo ganha um palco, e o painel, um cartão. */
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) and (min-height: 600px) {
+  .tela-de-jogo {
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--margem));
+  }
+
+  .tela-de-jogo .topo {
+    min-height: 80px;
+  }
+
+  .titulo-do-jogo h1 {
+    font-size: 1.25rem;
+  }
+
+  .regua i {
+    width: 20px;
+  }
+
+  .palco,
+  .painel {
+    border: 1px solid var(--borda);
+    border-radius: var(--canto-grande);
+    background: var(--superficie);
+  }
+
+  .palco {
+    background: radial-gradient(90% 90% at 50% 40%, var(--superficie-alta), var(--superficie));
+  }
+
+  .painel {
+    justify-content: flex-start;
+    padding: 28px;
+    overflow-y: auto;
+  }
+
+  .visor {
+    --maior: 5.5rem;
+  }
+
+  .marcador {
+    gap: 20px;
+  }
+
+  .medidas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .medidas div {
+    padding: 12px 16px;
+    border-radius: var(--canto);
+    background: var(--superficie-alta);
+  }
+
+  .medidas dd {
+    font-size: 1.125rem;
+  }
+
+  .aviso {
+    min-height: 5.5rem;
+    padding: 0;
+    font-size: 1rem;
+  }
+
+  .comandos .botao {
+    min-height: 72px;
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 760px) and (pointer: fine) {
   .teclado {
-    display: block;
-    margin-top: 16px;
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 24px;
+    color: var(--apagado);
+    font-size: var(--letra-pequena);
+  }
+
+  .teclado h2 {
+    font-size: var(--letra-pequena);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .teclado dl {
+    display: grid;
+    gap: 10px;
+  }
+
+  .teclado dl > div {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.35;
+  }
+
+  .teclado dt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .teclado kbd {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    background: var(--superficie-alta);
+    color: var(--texto);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1;
   }
 }
 

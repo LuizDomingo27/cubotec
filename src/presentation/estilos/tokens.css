@@ -1,0 +1,44 @@
+/* A única fonte das cores, medidas e tempos: os componentes só usam estes nomes. */
+:root {
+  color-scheme: dark;
+
+  /* Camadas: quanto mais clara, mais perto do jogador. */
+  --fundo: #0f1218;
+  --superficie: #181c25;
+  --superficie-alta: #232936;
+  --superficie-toque: #2c3444;
+  --trilho: #2f3747;
+  --borda: rgb(255 255 255 / 0.08);
+  --borda-forte: rgb(255 255 255 / 0.18);
+
+  --texto: #f3f5f9;
+  --apagado: #a3adbd;
+  --desligado: #6d778a;
+  --sinal: #f0bf2c;
+  --sinal-claro: #ffd350;
+  --sinal-de-leve: rgb(240 191 44 / 0.12);
+  --tinta: #12151c;
+  --perigo: #ff8387;
+  --certo: #56cf95;
+
+  --letra-pequena: 0.8125rem;
+  --letra-media: 0.9375rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+
+  --canto-pequeno: 10px;
+  --canto: 14px;
+  --canto-grande: 24px;
+
+  --margem: 16px;
+  --alvo: 48px;
+  --navegacao: 64px;
+
+  --saida-forte: cubic-bezier(0.23, 1, 0.32, 1);
+  --toque: 140ms var(--saida-forte);
+}
+
+@media (min-width: 700px) {
+  :root {
+    --margem: 32px;
+  }
+}

@@ -2,13 +2,13 @@ import { expect, test, VOLTAR_BAIXO, VOLTAR_ESQUERDA } from './apoio';
 
 test('monta o nível 1, guarda o recorde e segue para o nível 2 @todos', async ({ page, jogo }) => {
   await page.goto('/');
-  await expect(page.locator('.visor')).toHaveText('0/32');
+  await expect(page.locator('.chamada .quantos')).toHaveText('0/32');
   await page.getByRole('link', { name: 'Jogar o nível 1 do 2×2' }).click();
   await jogo.esperarPronta();
   await jogo.virarOCubo();
   await expect(jogo.tempo).toHaveText('0:00,0');
   await page.goBack();
-  await page.getByRole('link', { name: /Linguagens, 1 giro/ }).click();
+  await page.getByRole('link', { name: /Linguagens 1 giro/ }).click();
   await jogo.esperarPronta();
 
   await jogo.arrastar(VOLTAR_ESQUERDA);
@@ -22,8 +22,8 @@ test('monta o nível 1, guarda o recorde e segue para o nível 2 @todos', async 
   await jogo.esperarPronta();
   await page.goBack();
   await page.reload();
-  await expect(page.locator('.visor')).toHaveText('1/32');
-  await expect(page.getByRole('link', { name: /Linguagens, 1 giro/ })).toContainText(tempo ?? '');
+  await expect(page.locator('.chamada .quantos')).toHaveText('1/32');
+  await expect(page.getByRole('link', { name: /Linguagens 1 giro/ })).toContainText(tempo ?? '');
 });
 
 test.describe('nível 3 do 2×2, já aberto', () => {
@@ -108,8 +108,8 @@ test('a dica leva à vitória, libera o próximo nível e não vale recorde', as
   await jogo.arrastar(VOLTAR_ESQUERDA);
   await expect(page.getByRole('status')).toHaveText('Montado com dica, sem valer recorde');
   await page.getByRole('link', { name: 'Níveis' }).click();
-  await expect(page.getByRole('link', { name: /Linguagens, 1 giro/ })).toContainText('com dica');
-  await expect(page.getByRole('link', { name: /Bancos, 2 giros/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Linguagens 1 giro/ })).toContainText('Com dica');
+  await expect(page.getByRole('link', { name: /Bancos 2 giros/ })).toBeVisible();
 });
 
 test('quem pede menos movimento também joga e recebe dica', async ({ page, jogo }) => {

@@ -3,6 +3,7 @@ import { niveisDoTamanho, proximosNiveis, type Nivel } from '../../domain/niveis
 import type { Resultado } from '../../domain/progresso';
 import type { Sons } from '../../services/sons';
 import {
+  IconeAvancar,
   IconeContinuar,
   IconeDesfazer,
   IconeDica,
@@ -14,7 +15,7 @@ import {
 } from '../componentes/Icones';
 import { formatarTempo } from '../formatarTempo';
 import { enderecoDoNivel, enderecoDosNiveis, seguirSemEmpilhar } from '../rota';
-import { avisoDaPartida, nomeDoDestino, TEXTOS } from '../textos';
+import { avisoDaPartida, nomeDoDestino, nomeDoNivel, nomeDoTamanho, TEXTOS } from '../textos';
 import type { ControleDaPartida, Vista } from './controleDaPartida';
 import { Cronometro } from './Cronometro';
 import { useAtalhos } from './useAtalhos';
@@ -44,9 +45,23 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
           <IconeVoltar />
           {TEXTOS.partida.voltar}
         </a>
-        <Regua nivel={nivel} />
-        <span className="fim-do-topo">
-          <span className="apagado">{TEXTOS.partida.sigla(nivel)}</span>
+        <div className="titulo-do-jogo">
+          <h1>
+            <span className="apagado">{nomeDoTamanho(nivel.tamanho)}</span> {nomeDoNivel(nivel)}
+          </h1>
+          <Regua nivel={nivel} />
+        </div>
+        <div className="fim-do-topo">
+          {etapa === 'jogando' && (
+            <button
+              type="button"
+              className="botao-de-icone"
+              aria-label={TEXTOS.partida.pausar}
+              onClick={() => controle.pausar()}
+            >
+              <IconePausar />
+            </button>
+          )}
           <button
             type="button"
             className="botao-de-icone"
@@ -55,7 +70,7 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
           >
             {mudo ? <IconeMudo /> : <IconeSom />}
           </button>
-        </span>
+        </div>
       </header>
 
       <div className="palco">
@@ -81,38 +96,28 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
       </div>
 
       <section className="painel">
+        <div className="marcador">
+          <Cronometro controle={controle} contando={etapa === 'jogando'} />
+          <dl className="medidas">
+            <div>
+              <dt>{TEXTOS.partida.giros}</dt>
+              <dd>{vista.giros}</dd>
+            </div>
+            <div>
+              <dt>{TEXTOS.partida.recorde}</dt>
+              <dd>{recorde === null ? TEXTOS.partida.semRecorde : formatarTempo(recorde)}</dd>
+            </div>
+          </dl>
+        </div>
         <p className="aviso" role="status">
           {avisoDaPartida(vista)}
         </p>
-        <div className="linha-do-tempo">
-          <Cronometro controle={controle} contando={etapa === 'jogando'} />
-          {etapa === 'jogando' && (
-            <button
-              type="button"
-              className="botao"
-              aria-label={TEXTOS.partida.pausar}
-              onClick={() => controle.pausar()}
-            >
-              <IconePausar />
-            </button>
-          )}
-        </div>
-        <dl className="medidas">
-          <div>
-            <dt>{TEXTOS.partida.giros}</dt>
-            <dd>{vista.giros}</dd>
-          </div>
-          <div>
-            <dt>{TEXTOS.partida.recorde}</dt>
-            <dd>{recorde === null ? TEXTOS.partida.semRecorde : formatarTempo(recorde)}</dd>
-          </div>
-        </dl>
         {etapa === 'montada' ? (
           <ComandosDaVitoria nivel={nivel} controle={controle} />
         ) : (
           <ComandosDaPartida vista={vista} controle={controle} />
         )}
-        <p className="teclado apagado">{TEXTOS.partida.teclado(nivel.tamanho)}</p>
+        <Teclado tamanho={nivel.tamanho} />
       </section>
     </main>
   );
@@ -131,6 +136,26 @@ function Regua({ nivel }: { readonly nivel: Nivel }) {
 function estadoDoTraco(numero: number, atual: number): 'antes' | 'atual' | 'depois' {
   if (numero === atual) return 'atual';
   return numero < atual ? 'antes' : 'depois';
+}
+
+function Teclado({ tamanho }: { readonly tamanho: number }) {
+  return (
+    <section className="teclado">
+      <h2>{TEXTOS.partida.teclado}</h2>
+      <dl>
+        {TEXTOS.partida.atalhos(tamanho).map(({ teclas, efeito }) => (
+          <div key={efeito}>
+            <dt>
+              {teclas.map((tecla) => (
+                <kbd key={tecla}>{tecla}</kbd>
+              ))}
+            </dt>
+            <dd>{efeito}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }
 
 interface PropriedadesDosComandos {
@@ -196,6 +221,7 @@ function ComandosDaVitoria({ nivel, controle }: PropriedadesDaVitoria) {
           onClick={seguirSemEmpilhar}
         >
           {nomeDoDestino(nivel, destino)}
+          {indice === proximos.length - 1 && <IconeAvancar />}
         </a>
       ))}
       {proximos.length === 0 && (

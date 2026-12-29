@@ -2,15 +2,24 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--linha);
+  padding: 4px;
+  border-radius: calc(var(--canto) + 4px);
+  background: var(--superficie);
 }
 
 .abas a {
-  display: grid;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
   align-content: center;
-  justify-items: center;
-  min-height: 56px;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 8px;
+  min-height: 52px;
+  border-radius: var(--canto);
   color: var(--apagado);
+  font-weight: 650;
+  line-height: 1.25;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -19,31 +28,28 @@
 }
 
 .abas small {
-  font-size: 0.6875rem;
-  font-variant-numeric: tabular-nums;
+  color: var(--apagado);
+  font-size: var(--letra-pequena);
+  font-weight: 500;
 }
 
-.abas [aria-current] {
+.abas [aria-current],
+.abas a:active {
   color: var(--texto);
 }
 
-.abas a:active {
-  background: rgba(255, 255, 255, 0.06);
-}
-
 .abas a:focus-visible {
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
 
-/* O traço aceso da régua, que corre até a aba aberta. */
-.abas::after {
+/* A peça que corre até a aba aberta. */
+.abas::before {
   content: '';
   position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 25%;
-  height: 2px;
-  background: var(--sinal);
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: var(--canto);
+  background: var(--superficie-toque);
   transform: translateX(calc(var(--aberta) * 100%));
   transition: transform 220ms var(--saida-forte);
 }
@@ -55,7 +61,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abas::after {
+  .abas::before {
     transition: none;
   }
 }

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { NIVEIS } from '../../../src/domain/niveis';
 import type { Vista } from '../../../src/presentation/jogo/controleDaPartida';
 import { avisoDaPartida, nomeDoDestino, TEXTOS } from '../../../src/presentation/textos';
 import { nivel } from '../../apoio/niveis';
@@ -18,8 +19,8 @@ it('explica a dica durante o jogo, mas na pausa avisa só da pausa', () => {
 });
 
 it('o convite para jogar diz o nível e o tamanho', () => {
-  expect(TEXTOS.niveis.jogar(nivel('2x2-1'))).toBe('Jogar o nível 1 do 2×2');
-  expect(TEXTOS.niveis.jogar(nivel('3x3-8'))).toBe('Jogar o nível Mestre do 3×3');
+  expect(TEXTOS.niveis.jogarQual(nivel('2x2-1'))).toBe('Jogar o nível 1 do 2×2');
+  expect(TEXTOS.niveis.jogarQual(nivel('3x3-8'))).toBe('Jogar o nível Mestre do 3×3');
 });
 
 it('depois da vitória, o botão diz para onde vai', () => {
@@ -29,7 +30,16 @@ it('depois da vitória, o botão diz para onde vai', () => {
 });
 
 it('o teclado só fala das camadas de dentro nos cubos que têm', () => {
-  expect(TEXTOS.partida.teclado(2)).not.toContain('de dentro');
-  expect(TEXTOS.partida.teclado(3)).toContain('2 antes da letra');
-  expect(TEXTOS.partida.teclado(5)).toContain('2 ou 3 antes da letra');
+  const teclasDeDentro = (tamanho: number) =>
+    TEXTOS.partida.atalhos(tamanho).find(({ efeito }) => efeito.includes('de dentro'))?.teclas;
+  expect(teclasDeDentro(2)).toBeUndefined();
+  expect(teclasDeDentro(3)).toEqual(['2']);
+  expect(teclasDeDentro(5)).toEqual(['2', '3']);
+});
+
+it('a chamada da tela de níveis acompanha o progresso', () => {
+  const montou = (quantos: number) => new Map(NIVEIS.slice(0, quantos).map(({ id }) => [id, 1]));
+  expect(TEXTOS.niveis.chamada(montou(0))).toBe('Comece por aqui');
+  expect(TEXTOS.niveis.chamada(montou(31))).toBe('Próximo nível');
+  expect(TEXTOS.niveis.chamada(montou(32))).toContain('Tudo montado');
 });
