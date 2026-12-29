@@ -40,7 +40,7 @@ São 8 coleções de 6 tecnologias, duas por tema, repetidas em cada tamanho. Os
 ## Produto
 
 - **Nome:** Cubotec. A busca na internet não achou outro uso; falta consultar o INPI. "Rubik" é marca registrada e não pode ser usado.
-- **Visual:** escolhido em protótipo, entre escuro, claro e colorido.
+- **Visual:** escuro, com o tempo gigante sobre fundo grafite. Escolhido em protótipo, entre escuro, claro e colorido.
 - **Idioma:** só português, com os textos separados do código.
 - **Sons:** giro e vitória, vibração onde o aparelho permitir e botão para silenciar.
 
@@ -59,7 +59,7 @@ São 8 coleções de 6 tecnologias, duas por tema, repetidas em cada tamanho. Os
 
 ## Verificação
 
-Roda só na PR da `dev` para a `main`, ou à mão.
+Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações de segurança também rodam toda semana.
 
 - **Tipos, linter e testes.**
 - **Semgrep**, edição gratuita, sem login.
@@ -71,11 +71,21 @@ Roda só na PR da `dev` para a `main`, ou à mão.
 
 1. **Protótipo visual:** um 2×2 que gira, nas três opções de visual. Só no computador, descartado depois da escolha.
 2. **Primeira versão jogável:** 2×2 com 8 níveis e 2 coleções (linguagens e bancos), cronômetro, desfazer, dica, recordes e a esteira de verificação.
-3. **Jogo completo:** 3×3 a 5×5, as 8 coleções, vários jogadores e tabela de tempos.
+3. **Jogo completo:** 3×3 a 5×5, as 8 coleções, vários jogadores, tabela de tempos, sons com vibração, instalação na tela inicial e uso sem internet.
 4. **Versão 2:** ranking online.
 
-## A resolver na entrega 2
+## Decidido na entrega 2
 
-- **Cores dos símbolos:** TypeScript branco sobre azul e JavaScript escuro sobre amarelo lembram os logos. Trocar as cores ou usar o logo oficial, se a regra do dono permitir.
+- **Os 12 símbolos são próprios**, com cores diferentes das oficiais. A [Microsoft](https://www.typescriptlang.org/branding/) não deixa usar o logo do TypeScript no próprio aplicativo, e o [Go](https://go.dev/s/brandbook) exige permissão. Misturar logos com desenhos ficaria desigual.
+- **Coleções:** linguagens com JavaScript, TypeScript, Python, Java, C# e Go; bancos com PostgreSQL, GraphQL, MySQL, SQL, MongoDB e Redis. Os níveis ímpares usam linguagens, e os pares, bancos.
+- **A dica volta pelo caminho já feito**, encurtado, em vez de procurar a solução mais curta. A busca é inviável do 3×3 em diante.
+- **O tempo só volta a zero depois de um esbarrão:** menos de 1 segundo com a camada na mão, sem nenhum giro feito. Senão, bastaria estudar o cubo segurando a camada ou desfazendo o primeiro giro.
+- **A pausa vale para quem troca de aba ou de aplicativo.** Voltar à lista de níveis encerra a partida, e a próxima começa com outro embaralhamento.
+- **Os testes de tela usam o servidor local da Cloudflare**, para valer com os mesmos cabeçalhos de segurança do site publicado.
+- **Ações do GitHub fixadas por versão (`@v7`)**, e não por SHA. O Semgrep pede SHA, e essa regra dele foi desligada.
+
+## Pendente
+
 - **Versão do Node:** o projeto usa a 24, instalada na máquina. A versão de longo prazo ativa passou a ser a 26.
-- **Gitleaks antes do commit:** a varredura foi feita à mão no protótipo. Falta o gancho automático.
+- **INPI:** consultar se "Cubotec" está livre.
+- **Celular de verdade:** os testes simulam o toque. Falta jogar em um Android e em um iPhone.
