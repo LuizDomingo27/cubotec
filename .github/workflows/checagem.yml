@@ -34,10 +34,15 @@ jobs:
       - run: npm run build
 
   telas:
-    name: Telas
+    name: Telas ${{ matrix.parte }} de 3
     if: github.event_name == 'workflow_dispatch' || github.head_ref == 'dev'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # Sem placa de vídeo o cubo é lento: em três máquinas, a espera cai para um terço.
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -46,11 +51,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:telas
+      - run: npm run test:telas -- --shard=${{ matrix.parte }}/3
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: telas-com-falha
+          name: telas-com-falha-${{ matrix.parte }}
           path: |
             playwright-report
             test-results
