@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: noGitHub ? [['github'], ['html', { open: 'never' }]] : 'line',
   use: {
     baseURL: `http://localhost:${PORTA}`,
+    // Só o teste sem internet guarda o site no aparelho: nos outros, seria trabalho à toa.
+    serviceWorkers: 'block',
     // No computador usa o Chrome já instalado; no GitHub, o que o Playwright baixa.
     // Sem placa de vídeo, o WebGL do GitHub precisa do desenho por software.
     ...(noGitHub

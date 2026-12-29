@@ -1,24 +1,51 @@
 import '@fontsource-variable/martian-mono';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { criarInstalacao } from './infrastructure/instalacaoNoNavegador';
+import { criarJogadoresNoAparelho } from './infrastructure/jogadoresNoAparelho';
+import { criarPreferenciasNoAparelho } from './infrastructure/preferenciasNoAparelho';
 import { criarProgressoNoAparelho } from './infrastructure/progressoNoAparelho';
-import { App } from './presentation/App';
+import { criarSons } from './infrastructure/sonsNoAparelho';
+import { ligarUsoSemInternet, protegerRecordes } from './infrastructure/usoSemInternet';
+import { App, type Servicos } from './presentation/App';
 import './presentation/estilos/base.css';
 import { LimiteDeErro } from './presentation/LimiteDeErro';
-import { ServicoDeProgresso } from './services/servicoDeProgresso';
+import { ServicoDeJogadores } from './services/servicoDeJogadores';
+import { ServicoDePreferencias } from './services/servicoDePreferencias';
 
 const raiz = document.getElementById('raiz');
 if (!raiz) throw new Error('A página está sem o elemento #raiz');
 
-const servico = new ServicoDeProgresso(
-  criarProgressoNoAparelho(() => localStorage),
-  (erro) => reportError(erro),
+const abrirArmazenamento = () => localStorage;
+const aoFalhar = (erro: Error) => reportError(erro);
+
+const preferencias = new ServicoDePreferencias(
+  criarPreferenciasNoAparelho(abrirArmazenamento),
+  aoFalhar,
 );
+const servicos: Servicos = {
+  preferencias,
+  jogadores: new ServicoDeJogadores({
+    jogadores: criarJogadoresNoAparelho(abrirArmazenamento),
+    progressoDe: (jogador) => criarProgressoNoAparelho(abrirArmazenamento, jogador),
+    // Ninguém cria dois jogadores no mesmo milissegundo.
+    novoId: () => String(Date.now()),
+    aoFalhar,
+  }),
+  sons: criarSons(() => preferencias.ver().mudo),
+  instalacao: criarInstalacao(),
+};
 
 createRoot(raiz).render(
   <StrictMode>
     <LimiteDeErro>
-      <App servico={servico} />
+      <App servicos={servicos} />
     </LimiteDeErro>
   </StrictMode>,
 );
+
+// O navegador só avisa as outras abas, e não a que gravou.
+addEventListener('storage', () => servicos.jogadores.atualizar());
+protegerRecordes().catch(reportError);
+// No desenvolvimento, o site guardado esconderia as mudanças.
+if (import.meta.env.PROD) ligarUsoSemInternet().catch(reportError);

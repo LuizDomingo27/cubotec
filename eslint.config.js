@@ -61,4 +61,23 @@ export default tseslint.config(
     files: ['**/*.js'],
     ...tseslint.configs.disableTypeChecked,
   },
+  {
+    files: ['src/infrastructure/trabalhador.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          'self',
+          'caches',
+          'fetch',
+          'URL',
+          'Request',
+          'AbortController',
+          'setTimeout',
+          'clearTimeout',
+          'ARQUIVOS',
+          'VERSAO',
+        ].map((nome) => [nome, 'readonly']),
+      ),
+    },
+  },
 );

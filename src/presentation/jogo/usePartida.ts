@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Nivel } from '../../domain/niveis';
 import type { Resultado } from '../../domain/progresso';
+import type { Sons } from '../../services/sons';
 import { carregarLetraDosAdesivos } from '../cubo3d/adesivos';
 import { CenaDoCubo } from '../cubo3d/cenaDoCubo';
 import { ControleDaPartida, type Vista } from './controleDaPartida';
@@ -16,13 +17,17 @@ interface PartidaNaTela {
 export function usePartida(
   nivel: Nivel,
   aoVencer: (resultado: Resultado) => boolean,
+  sons: Sons,
 ): PartidaNaTela {
   const lugarDoCubo = useRef<HTMLDivElement>(null);
   const [controle] = useState(
     () =>
       new ControleDaPartida({
         nivel,
-        aoVencer,
+        aoVencer: (resultado) => {
+          sons.vitoria();
+          return aoVencer(resultado);
+        },
         sortear: Math.random,
         agora: () => performance.now(),
       }),
@@ -43,6 +48,7 @@ export function usePartida(
           colecao: nivel.colecao,
           aoComecarGiro: controle.aoComecarGiro,
           aoGirar: controle.aoGirar,
+          aoEncaixar: () => sons.encaixe(),
         });
       } catch (erro) {
         reportError(erro);
@@ -61,7 +67,7 @@ export function usePartida(
       controle.desligar();
       cena?.destruir();
     };
-  }, [controle, nivel]);
+  }, [controle, nivel, sons]);
 
   useEffect(() => {
     const aoEsconder = () => {

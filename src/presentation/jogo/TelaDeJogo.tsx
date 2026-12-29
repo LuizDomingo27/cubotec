@@ -1,17 +1,20 @@
-import type { MouseEvent, ReactNode } from 'react';
-import { NIVEIS, nivelSeguinte, type Nivel } from '../../domain/niveis';
+import type { ReactNode } from 'react';
+import { niveisDoTamanho, proximosNiveis, type Nivel } from '../../domain/niveis';
 import type { Resultado } from '../../domain/progresso';
+import type { Sons } from '../../services/sons';
 import {
   IconeContinuar,
   IconeDesfazer,
   IconeDica,
   IconeEmbaralhar,
+  IconeMudo,
   IconePausar,
+  IconeSom,
   IconeVoltar,
 } from '../componentes/Icones';
 import { formatarTempo } from '../formatarTempo';
-import { ENDERECO_DOS_NIVEIS, enderecoDoNivel, trocarDeNivel } from '../rota';
-import { avisoDaPartida, nomeDoNivel, TEXTOS } from '../textos';
+import { enderecoDoNivel, enderecoDosNiveis, seguirSemEmpilhar } from '../rota';
+import { avisoDaPartida, nomeDoDestino, TEXTOS } from '../textos';
 import type { ControleDaPartida, Vista } from './controleDaPartida';
 import { Cronometro } from './Cronometro';
 import { useAtalhos } from './useAtalhos';
@@ -23,22 +26,36 @@ interface Propriedades {
   /** Em milissegundos, ou nulo se o jogador ainda não tem recorde neste nível. */
   readonly recorde: number | null;
   readonly aoVencer: (resultado: Resultado) => boolean;
+  readonly sons: Sons;
+  readonly mudo: boolean;
+  readonly aoAlternarSom: () => void;
 }
 
-export function TelaDeJogo({ nivel, recorde, aoVencer }: Propriedades): ReactNode {
-  const { lugarDoCubo, controle, vista } = usePartida(nivel, aoVencer);
+export function TelaDeJogo(propriedades: Propriedades): ReactNode {
+  const { nivel, recorde, aoVencer, sons, mudo, aoAlternarSom } = propriedades;
+  const { lugarDoCubo, controle, vista } = usePartida(nivel, aoVencer, sons);
   useAtalhos(controle);
   const { etapa } = vista;
 
   return (
     <main className="tela-de-jogo" data-etapa={etapa}>
       <header className="topo">
-        <a className="voltar" href={ENDERECO_DOS_NIVEIS}>
+        <a className="voltar" href={enderecoDosNiveis(nivel.tamanho)}>
           <IconeVoltar />
           {TEXTOS.partida.voltar}
         </a>
         <Regua nivel={nivel} />
-        <span className="apagado">{TEXTOS.partida.sigla(nivel)}</span>
+        <span className="fim-do-topo">
+          <span className="apagado">{TEXTOS.partida.sigla(nivel)}</span>
+          <button
+            type="button"
+            className="botao-de-icone"
+            aria-label={mudo ? TEXTOS.partida.ligarSom : TEXTOS.partida.silenciar}
+            onClick={aoAlternarSom}
+          >
+            {mudo ? <IconeMudo /> : <IconeSom />}
+          </button>
+        </span>
       </header>
 
       <div className="palco">
@@ -95,7 +112,7 @@ export function TelaDeJogo({ nivel, recorde, aoVencer }: Propriedades): ReactNod
         ) : (
           <ComandosDaPartida vista={vista} controle={controle} />
         )}
-        <p className="teclado apagado">{TEXTOS.partida.teclado}</p>
+        <p className="teclado apagado">{TEXTOS.partida.teclado(nivel.tamanho)}</p>
       </section>
     </main>
   );
@@ -104,7 +121,7 @@ export function TelaDeJogo({ nivel, recorde, aoVencer }: Propriedades): ReactNod
 function Regua({ nivel }: { readonly nivel: Nivel }) {
   return (
     <span className="regua" role="img" aria-label={TEXTOS.partida.regua(nivel)}>
-      {NIVEIS.map(({ id, numero }) => (
+      {niveisDoTamanho(nivel.tamanho).map(({ id, numero }) => (
         <i key={id} data-estado={estadoDoTraco(numero, nivel.numero)} />
       ))}
     </span>
@@ -162,25 +179,30 @@ interface PropriedadesDaVitoria {
 }
 
 function ComandosDaVitoria({ nivel, controle }: PropriedadesDaVitoria) {
-  const proximo = nivelSeguinte(nivel);
-  const irAoProximo = (evento: MouseEvent) => {
-    if (!proximo) return;
-    evento.preventDefault();
-    trocarDeNivel(proximo);
-  };
+  const proximos = proximosNiveis(nivel);
   return (
-    <div className="comandos vitoria">
+    <div className="comandos vitoria" data-destinos={proximos.length}>
       <button type="button" className="botao" onClick={() => void controle.embaralhar()}>
         <IconeEmbaralhar />
         {TEXTOS.partida.deNovo}
       </button>
-      <a
-        className="botao principal"
-        href={proximo ? enderecoDoNivel(proximo) : ENDERECO_DOS_NIVEIS}
-        onClick={irAoProximo}
-      >
-        {proximo ? nomeDoNivel(proximo) : TEXTOS.partida.verNiveis}
-      </a>
+      {proximos.map((destino, indice) => (
+        <a
+          key={destino.id}
+          // Quando há dois caminhos, o Mestre é o opcional, e o último é o principal.
+          className={indice === proximos.length - 1 ? 'botao principal' : 'botao'}
+          href={enderecoDoNivel(destino)}
+          // O voltar do navegador leva à lista, e não ao nível que acabou de ser montado.
+          onClick={seguirSemEmpilhar}
+        >
+          {nomeDoDestino(nivel, destino)}
+        </a>
+      ))}
+      {proximos.length === 0 && (
+        <a className="botao principal" href={enderecoDosNiveis(nivel.tamanho)}>
+          {TEXTOS.partida.verNiveis}
+        </a>
+      )}
     </div>
   );
 }

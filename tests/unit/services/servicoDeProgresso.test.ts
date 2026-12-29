@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Progresso } from '../../../src/domain/progresso';
+import { ArmazenamentoIndisponivelError } from '../../../src/services/armazenamento';
 import {
-  ProgressoIndisponivelError,
   ServicoDeProgresso,
   type RepositorioDeProgresso,
 } from '../../../src/services/servicoDeProgresso';
@@ -29,15 +29,23 @@ describe('serviço de progresso', () => {
     expect(novoRecorde).toBe(true);
     expect(servico.atual().get('2x2-1')).toBe(9_400);
     expect(servico.guardando).toBe(false);
-    expect(falhas[0]).toBeInstanceOf(ProgressoIndisponivelError);
+    expect(falhas[0]).toBeInstanceOf(ArmazenamentoIndisponivelError);
   });
 
   it('não esquece as vitórias quando o aparelho lê mas não grava', () => {
-    const cheio: RepositorioDeProgresso = { carregar: () => new Map(), salvar: falhar };
+    const cheio: RepositorioDeProgresso = { ...bloqueado(), carregar: () => new Map() };
     const servico = new ServicoDeProgresso(cheio, () => undefined);
     servico.concluir(nivel(1), { tempo: 9_400, usouDica: false });
     servico.concluir(nivel(2), { tempo: 5_000, usouDica: false });
     expect([...servico.atual().keys()]).toEqual(['2x2-1', '2x2-2']);
+  });
+
+  it('ler de novo não esconde que uma vitória ficou sem gravar', () => {
+    const cheio: RepositorioDeProgresso = { ...bloqueado(), carregar: () => new Map() };
+    const servico = new ServicoDeProgresso(cheio, () => undefined);
+    servico.concluir(nivel(1), { tempo: 9_400, usouDica: false });
+    servico.recarregar();
+    expect(servico.guardando).toBe(false);
   });
 
   it('recomeça a guardar por cima de um conteúdo estragado', () => {
@@ -73,13 +81,16 @@ function emMemoria(): RepositorioDeProgresso {
     salvar: (progresso) => {
       guardado = progresso;
     },
+    apagar: () => {
+      guardado = new Map();
+    },
   };
 }
 
 function bloqueado(): RepositorioDeProgresso {
-  return { carregar: falhar, salvar: falhar };
+  return { carregar: falhar, salvar: falhar, apagar: falhar };
 }
 
 function falhar(): never {
-  throw new ProgressoIndisponivelError('bloqueado');
+  throw new ArmazenamentoIndisponivelError('bloqueado');
 }

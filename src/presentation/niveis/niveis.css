@@ -3,11 +3,58 @@
   grid-template-rows: auto auto 1fr auto;
 }
 
+.atalhos {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin-right: -10px;
+}
+
+.atalhos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.atalhos a:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.atalhos .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.convite {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.convite p {
+  color: var(--apagado);
+}
+
+.fechados {
+  padding: 14px var(--margem);
+  color: var(--apagado);
+}
+
 .placar {
   padding: 12px var(--margem) 20px;
 }
 
-.placar .botao {
+.placar > .botao {
   width: 100%;
   margin-top: 16px;
 }
@@ -19,7 +66,6 @@
 
 .lista-de-niveis {
   align-self: start;
-  border-top: 1px solid var(--linha);
 }
 
 .linha {
@@ -50,6 +96,7 @@
 }
 
 [data-estado='feito'] .linha,
+[data-estado='aberto'] .linha,
 [data-estado='atual'] .linha {
   color: var(--texto);
 }
@@ -76,6 +123,7 @@ a.linha:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .atalhos a:hover,
   a.linha:hover {
     background: rgba(255, 255, 255, 0.04);
   }
@@ -107,21 +155,24 @@ a.linha:focus-visible {
     font-size: clamp(4.5rem, 10vw, 9rem);
   }
 
-  .placar .botao {
+  .placar > .botao {
     width: auto;
     padding: 0 20px;
   }
 
-  .lista-de-niveis {
+  .convite {
+    max-width: 44ch;
+  }
+
+  .niveis {
     grid-column: 2;
     grid-row: 2 / 4;
     align-self: center;
-    border-top: 0;
     max-width: 640px;
     border-left: 1px solid var(--linha);
   }
 
   .linha {
-    min-height: clamp(36px, 9vh, 60px);
+    min-height: clamp(36px, 8vh, 56px);
   }
 }

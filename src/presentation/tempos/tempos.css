@@ -1,0 +1,45 @@
+.tempos-do-nivel h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px var(--margem) 6px;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.tempos-do-nivel h2 .apagado {
+  font-weight: 400;
+}
+
+.tempos-do-nivel li {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--margem);
+}
+
+.tempos-do-nivel li:first-child .tempo {
+  color: var(--sinal);
+}
+
+.tempos-do-nivel [data-jogando='true'] .apelido {
+  font-weight: 600;
+}
+
+.tempos-do-nivel .tempo {
+  font-variant-numeric: tabular-nums;
+}
+
+.tempos-do-nivel + .tempos-do-nivel {
+  border-top: 1px solid var(--linha);
+}
+
+.tempos-do-nivel ol {
+  padding-bottom: 12px;
+}
+
+.sem-tempos {
+  padding: 24px var(--margem);
+  color: var(--apagado);
+}

@@ -103,3 +103,7 @@ _Evitar_: Ajuda, solução
 **Recorde**:
 O menor tempo de um jogador em um nível, entre as partidas sem dica.
 _Evitar_: Pontuação, score
+
+**Tabela de tempos**:
+Os recordes de todos os jogadores do aparelho em cada nível, do menor ao maior.
+_Evitar_: Ranking, placar

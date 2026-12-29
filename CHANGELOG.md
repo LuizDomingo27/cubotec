@@ -1,5 +1,20 @@
 # Mudanças
 
+## 0.2.0
+
+Jogo completo.
+
+- Cubos 3×3, 4×4 e 5×5: são 32 níveis. O nível 7 de cada tamanho libera o Mestre e o próximo tamanho.
+- 8 coleções, com 48 símbolos próprios de linguagens, bancos, empresas e IAs.
+- Vários jogadores no mesmo aparelho, cada um com os próprios níveis e recordes. Os recordes da versão 0.1.0 ficam com o primeiro jogador.
+- Tabela de tempos, com os recordes de todos os jogadores em cada nível.
+- Sons de giro e de vitória, com vibração no Android, e botão para silenciar.
+- Instalação na tela inicial e jogo sem internet.
+- No teclado, um número antes da letra gira as camadas de dentro.
+- Na vitória, os símbolos dos centros também se endireitam.
+
+As coleções dos níveis 3 a 8 do 2×2 mudaram. Os recordes continuam valendo, porque dependem só do número do nível.
+
 ## 0.1.0
 
 Primeira versão jogável.

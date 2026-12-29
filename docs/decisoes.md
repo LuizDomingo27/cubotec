@@ -84,8 +84,23 @@ Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações d
 - **Os testes de tela usam o servidor local da Cloudflare**, para valer com os mesmos cabeçalhos de segurança do site publicado.
 - **Ações do GitHub fixadas por versão (`@v7`)**, e não por SHA. O Semgrep pede SHA, e essa regra dele foi desligada.
 
+## Decidido na entrega 3
+
+- **Os 48 símbolos são próprios.** Conferir a regra de 48 donos para aproveitar poucos logos deixaria o jogo desigual e o risco maior.
+- **Uma coleção por nível:** o número do nível escolhe a coleção, igual em todos os tamanhos. As quatro primeiras são as tecnologias mais conhecidas de cada tema.
+- **Centros girados não atrapalham.** Do 3×3 em diante, um centro pode terminar virado ou trocado com outro da mesma face, e o cubo está montado do mesmo jeito. Na vitória, cada um se endireita no próprio lugar.
+- **O jogo sugere os Mestres por último.** No fim do nível 7, o botão principal leva ao próximo tamanho.
+- **Teclado:** a letra gira a camada de fora, e um número antes dela, a de dentro (`2` e `E` gira a segunda da esquerda).
+- **Até 10 jogadores por aparelho**, com apelido de até 16 letras. O primeiro herda os recordes da versão 0.1.0.
+- **Sons feitos na hora pelo navegador**, sem arquivos de áudio. O embaralhamento é mudo. O iPhone não oferece vibração para sites.
+- **O convite para instalar espera o primeiro nível montado.** No iPhone, o jogo instalado tem gravação separada da do Safari e [começa do zero](https://bugs.webkit.org/show_bug.cgi?id=181849): o convite avisa isso. Ele aparece no Chrome e derivados, com um botão, e no iPhone, com o passo a passo. Quem recusa não o vê de novo.
+- **Sem internet, sem biblioteca:** o arquivo que guarda o site no aparelho (`trabalhador.js`) tem poucas linhas e é nosso. É o único em JavaScript, porque o navegador o lê direto, fora do pacote do jogo. Uma versão nova só assume quando todas as abas da antiga fecham, para uma partida aberta nunca ficar sem os arquivos dela.
+- **Peças iguais são desenhadas de uma vez.** No 5×5, isso derrubou de 249 para 8 os desenhos por quadro, e de 9,2 para 2,2 ms o trabalho do processador em cada quadro, medido com ele 4 vezes mais lento.
+- **Em aparelho lento, a animação segue o relógio.** Ela perde quadros, mas não fica em câmera lenta, que custaria tempo de partida ao jogador. No embaralhamento, os giros atrasados terminam na hora.
+- **Os testes de tela rodam em três partes no GitHub.** Sem placa de vídeo, o cubo é lento, e uma parte só passaria perto do limite de 20 minutos.
+
 ## Pendente
 
 - **Versão do Node:** o projeto usa a 24, instalada na máquina. A versão de longo prazo ativa passou a ser a 26.
 - **INPI:** consultar se "Cubotec" está livre.
-- **Celular de verdade:** os testes simulam o toque. Falta jogar em um Android e em um iPhone.
+- **Celular de verdade:** os testes simulam o toque. Falta jogar em um Android e em um iPhone, com som, vibração, instalação e modo avião.

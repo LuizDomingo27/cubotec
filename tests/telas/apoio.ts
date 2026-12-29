@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test';
+import { NIVEIS } from '../../src/domain/niveis';
 
 type Ponto = readonly [x: number, y: number];
 export type Gesto = readonly [de: Ponto, para: Ponto];
@@ -23,8 +24,8 @@ const FORA_DO_CUBO: Gesto = [
 export class Jogo {
   constructor(private readonly page: Page) {}
 
-  async abrirNivel(numero: number): Promise<void> {
-    await this.page.goto(`/#/nivel/2x2-${numero}`);
+  async abrirNivel(id: string): Promise<void> {
+    await this.page.goto(`/#/nivel/${id}`);
     await this.esperarPronta();
   }
 
@@ -97,25 +98,35 @@ interface Coordenada {
   readonly y: number;
 }
 
-/** Todo teste de tela começa com sorteio fixo e falha se a página registrar um erro. */
-export const test = base.extend<{ jogo: Jogo; liberados: number; errosEsperados: boolean }>({
-  liberados: [0, { option: true }],
+/**
+ * Todo teste de tela começa com sorteio fixo e falha se a página registrar um erro.
+ * `montados` é quantos níveis o jogador já montou, na ordem da lista.
+ */
+export const test = base.extend<{ jogo: Jogo; montados: number; errosEsperados: boolean }>({
+  montados: [0, { option: true }],
   errosEsperados: [false, { option: true }],
-  jogo: async ({ page, liberados, errosEsperados }, usar) => {
-    const erros: string[] = [];
-    page.on('pageerror', (erro) => erros.push(erro.message));
-    page.on('console', (mensagem) => {
-      if (mensagem.type() === 'error') erros.push(mensagem.text());
-    });
-    await page.addInitScript((quantidade) => {
-      Math.random = () => 0;
-      if (quantidade === 0 || localStorage.length > 0) return;
-      const montados = Array.from({ length: quantidade }, (_, i) => [`2x2-${i + 1}`, 60_000]);
-      localStorage.setItem('cubotec:progresso:1', JSON.stringify(Object.fromEntries(montados)));
-    }, liberados);
-    await usar(new Jogo(page));
-    if (!errosEsperados) expect(erros).toEqual([]);
-  },
+  jogo: [
+    async ({ page, montados, errosEsperados }, usar) => {
+      const erros: string[] = [];
+      page.on('pageerror', (erro) => erros.push(erro.message));
+      page.on('console', (mensagem) => {
+        if (mensagem.type() === 'error') erros.push(mensagem.text());
+      });
+      const recordes = NIVEIS.slice(0, montados).map(({ id }) => [id, 60_000]);
+      await page.addInitScript(
+        (progresso) => {
+          Math.random = () => 0;
+          if (progresso && localStorage.length === 0) {
+            localStorage.setItem('cubotec:progresso:1', progresso);
+          }
+        },
+        montados > 0 && JSON.stringify(Object.fromEntries(recordes)),
+      );
+      await usar(new Jogo(page));
+      if (!errosEsperados) expect(erros).toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };

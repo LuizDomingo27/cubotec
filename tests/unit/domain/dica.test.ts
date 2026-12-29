@@ -31,12 +31,21 @@ describe('dica', () => {
     expect(proximoGiroCerto(criarCubo(2), [])).toBeNull();
   });
 
-  it.each([2, 3])('monta o cubo %i×%i só seguindo as dicas', (tamanho) => {
-    for (let semente = 1; semente <= 25; semente++) {
-      const { cubo, giros } = embaralhar(criarCubo(tamanho), 11, sorteioComSemente(semente));
+  it.each([
+    [2, 11],
+    [3, 20],
+    [4, 40],
+    [5, 60],
+  ])('monta o Mestre do tamanho %i só seguindo as dicas', (tamanho, quantidade) => {
+    for (const semente of [1, 2, 3]) {
+      const { cubo, giros } = embaralhar(
+        criarCubo(tamanho),
+        quantidade,
+        sorteioComSemente(semente),
+      );
       let atual = cubo;
       const feitos = [...giros];
-      for (let passo = 0; passo < 11 && !estaMontado(atual); passo++) {
+      for (let passo = 0; passo < quantidade && !estaMontado(atual); passo++) {
         const dica = proximoGiroCerto(atual, feitos);
         if (!dica) break;
         atual = girar(atual, dica);

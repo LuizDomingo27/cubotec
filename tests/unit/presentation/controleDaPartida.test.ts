@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { giroContrario, type Giro } from '../../../src/domain/cubo';
+import { giroContrario, type Face, type Giro } from '../../../src/domain/cubo';
 import type { Resultado } from '../../../src/domain/progresso';
 import {
   ControleDaPartida,
@@ -19,6 +19,27 @@ describe('controle da partida', () => {
     expect(controle.verVista().etapa).toBe('pronta');
     expect(cubo.feitos).toHaveLength(3);
     expect(cubo.podeGirar).toBe(true);
+  });
+
+  it('não demora para embaralhar em aparelho lento', async () => {
+    const { controle, cubo, relogio, abrir } = novoJogo(60);
+    const quadroLento = 400;
+    cubo.aoAnimar = () => (relogio.agora += quadroLento);
+    await abrir();
+    expect(cubo.feitos).toHaveLength(60);
+    expect(relogio.agora).toBeLessThanOrEqual(2_000);
+    expect(controle.verVista().etapa).toBe('pronta');
+  });
+
+  it('mostra todos os giros do embaralhamento quando o aparelho acompanha', async () => {
+    const { cubo, relogio, abrir } = novoJogo(3);
+    let animados = 0;
+    cubo.aoAnimar = () => {
+      animados++;
+      relogio.agora += 350;
+    };
+    await abrir();
+    expect(animados).toBe(3);
   });
 
   it('entrega o tempo da vitória, trava o cubo e comemora', async () => {
@@ -123,6 +144,18 @@ describe('controle da partida', () => {
     expect(cubo.feitos).toHaveLength(3);
   });
 
+  it('gira pelo teclado também as camadas de dentro, só as que o cubo tem', async () => {
+    const { controle, cubo, abrir } = novoJogo(1);
+    await abrir();
+    controle.girarFace('direita', 1);
+    controle.girarFace('direita', -1, 1);
+    controle.girarFace('direita', 1, 2);
+    expect(cubo.pelasTeclas).toEqual([
+      ['direita', 1, 0],
+      ['direita', -1, 1],
+    ]);
+  });
+
   it('larga o cubo de quem saiu da tela durante o embaralhamento', async () => {
     const { controle, cubo, abrir } = novoJogo(3);
     const abrindo = abrir();
@@ -167,7 +200,9 @@ class CuboDeMentira implements CuboNaTela {
   remontagens = 0;
   indicado: Giro | null = null;
   assentando: (() => void) | null = null;
+  aoAnimar: () => void = () => undefined;
   readonly feitos: Giro[] = [];
+  readonly pelasTeclas: [Face, 1 | -1, number][] = [];
 
   embaralhado(indice: number): Giro {
     const giro = this.feitos[indice];
@@ -183,8 +218,9 @@ class CuboDeMentira implements CuboNaTela {
     this.assentar();
     this.remontagens++;
   }
-  girar(giro: Giro): Promise<void> {
+  girar(giro: Giro, segundos?: number): Promise<void> {
     this.feitos.push(giro);
+    if (segundos !== 0) this.aoAnimar();
     return Promise.resolve();
   }
   indicar(giro: Giro): void {
@@ -193,10 +229,10 @@ class CuboDeMentira implements CuboNaTela {
   comemorar(): void {
     this.comemorou = true;
   }
-  girarFace(): void {
-    throw new Error('Nenhum teste daqui usa o teclado');
+  girarFace(...pedido: [Face, 1 | -1, number]): void {
+    this.pelasTeclas.push(pedido);
   }
   empurrar(): void {
-    throw new Error('Nenhum teste daqui usa o teclado');
+    throw new Error('Nenhum teste daqui vira o cubo');
   }
 }

@@ -1,25 +1,56 @@
-import { useSyncExternalStore } from 'react';
-import { buscarNivel, type Nivel } from '../domain/niveis';
+import { useSyncExternalStore, type MouseEvent } from 'react';
+import { buscarNivel, TAMANHOS, type Nivel } from '../domain/niveis';
 
-const PREFIXO_DO_NIVEL = '#/nivel/';
+export type Rota =
+  /** O tamanho é nulo quando o endereço não escolhe um. */
+  | { readonly tela: 'niveis'; readonly tamanho: number | null }
+  | { readonly tela: 'tempos'; readonly tamanho: number | null }
+  | { readonly tela: 'jogadores' }
+  | { readonly tela: 'jogo'; readonly nivel: Nivel };
 
-export const ENDERECO_DOS_NIVEIS = '#/';
+export const ENDERECO_DOS_JOGADORES = '#/jogadores';
+
+export function enderecoDosNiveis(tamanho?: number): string {
+  return tamanho === undefined ? '#/' : `#/cubo/${porTamanho(tamanho)}`;
+}
+
+export function enderecoDosTempos(tamanho: number): string {
+  return `#/tempos/${porTamanho(tamanho)}`;
+}
 
 export function enderecoDoNivel({ id }: Nivel): string {
-  return `${PREFIXO_DO_NIVEL}${id}`;
+  return `#/nivel/${id}`;
 }
 
-/** O nível pedido no endereço, ou nulo quando a tela é a lista de níveis. */
-export function useNivelDoEndereco(): Nivel | null {
-  const endereco = useSyncExternalStore(assinar, () => location.hash);
-  return endereco.startsWith(PREFIXO_DO_NIVEL)
-    ? buscarNivel(endereco.slice(PREFIXO_DO_NIVEL.length))
-    : null;
+/** Endereço desconhecido leva à lista de níveis. */
+export function lerRota(endereco: string): Rota {
+  const [, tela, qual = ''] = endereco.split('/');
+  const tamanho = TAMANHOS.find((cada) => porTamanho(cada) === qual) ?? null;
+  if (tela === 'jogadores') return { tela };
+  if (tela === 'tempos') return { tela, tamanho };
+  const nivel = tela === 'nivel' ? buscarNivel(qual) : null;
+  return nivel ? { tela: 'jogo', nivel } : { tela: 'niveis', tamanho };
 }
 
-/** Troca de nível sem empilhar no histórico: voltar leva à lista, e não ao nível anterior. */
-export function trocarDeNivel(nivel: Nivel): void {
-  location.replace(enderecoDoNivel(nivel));
+export function useRota(): Rota {
+  return lerRota(useSyncExternalStore(assinar, () => location.hash));
+}
+
+/** Muda de tela sem empilhar no histórico: voltar não repassa por onde o jogador já passou. */
+export function trocarPara(endereco: string): void {
+  location.replace(endereco);
+}
+
+/** Para o clique de um link: segue o endereço dele sem empilhar no histórico. */
+export function seguirSemEmpilhar(evento: MouseEvent<HTMLAnchorElement>): void {
+  // Com Ctrl, Shift ou Command, o jogador pediu outra aba ou janela.
+  if (evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+  evento.preventDefault();
+  trocarPara(evento.currentTarget.hash);
+}
+
+function porTamanho(tamanho: number): string {
+  return `${tamanho}x${tamanho}`;
 }
 
 function assinar(avisar: () => void): () => void {
