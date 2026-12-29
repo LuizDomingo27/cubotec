@@ -162,7 +162,8 @@ export function posicaoDaPeca(peca: Peca): Vetor {
 
 /** Índice da camada em que a peça está agora, no eixo pedido. */
 export function camadaDaPeca(cubo: Cubo, peca: Peca, eixo: Eixo): number {
-  return posicaoDaPeca(peca)[eixo] + limiteDoCubo(cubo.tamanho);
+  // Só o eixo pedido: isto roda para todas as peças a cada giro.
+  return noEixo(peca.orientacao, peca.origem, eixo) + limiteDoCubo(cubo.tamanho);
 }
 
 /** Faces do cubo montado em que a peça tem adesivo. */
@@ -203,8 +204,10 @@ function girarPeca(peca: Peca, giro: Giro): Peca {
 }
 
 function girarVetor(vetor: Vetor, { eixo, quartos }: Giro): Vetor {
-  const voltas = quartos === -1 ? 3 : quartos;
-  return Array.from({ length: voltas }).reduce<Vetor>((atual) => umQuarto(atual, eixo), vetor);
+  const umaVez = umQuarto(vetor, eixo);
+  if (quartos === 1) return umaVez;
+  const meiaVolta = umQuarto(umaVez, eixo);
+  return quartos === 2 ? meiaVolta : umQuarto(meiaVolta, eixo);
 }
 
 function umQuarto({ x, y, z }: Vetor, eixo: Eixo): Vetor {
@@ -218,9 +221,16 @@ function umQuarto({ x, y, z }: Vetor, eixo: Eixo): Vetor {
   }
 }
 
-function orientar({ x, y, z }: Orientacao, vetor: Vetor): Vetor {
-  const somar = (eixo: Eixo) => x[eixo] * vetor.x + y[eixo] * vetor.y + z[eixo] * vetor.z;
-  return { x: somar('x'), y: somar('y'), z: somar('z') };
+function orientar(orientacao: Orientacao, vetor: Vetor): Vetor {
+  return {
+    x: noEixo(orientacao, vetor, 'x'),
+    y: noEixo(orientacao, vetor, 'y'),
+    z: noEixo(orientacao, vetor, 'z'),
+  };
+}
+
+function noEixo({ x, y, z }: Orientacao, vetor: Vetor, eixo: Eixo): number {
+  return x[eixo] * vetor.x + y[eixo] * vetor.y + z[eixo] * vetor.z;
 }
 
 function produtoEscalar(a: Vetor, b: Vetor): number {
