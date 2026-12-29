@@ -4,6 +4,7 @@ import {
   comecarGiro,
   continuar,
   criarPartida,
+  criarPartidaCom,
   desfazer,
   pausar,
   pedirDica,
@@ -23,6 +24,12 @@ describe('partida', () => {
     expect(partida.embaralhamento).toHaveLength(3);
     expect(estaMontado(partida.cubo)).toBe(false);
     expect(tempoDaPartida(partida, 9_000)).toBe(0);
+  });
+
+  it('começa também de um embaralhamento que já veio pronto', () => {
+    const partida = criarPartidaCom(nivelDoTamanho(2), [ERRADO]);
+    expect(partida).toMatchObject({ fase: 'pronta', embaralhamento: [ERRADO], giros: [] });
+    expect(registrarGiro(partida, giroContrario(ERRADO), 0).fase).toBe('montada');
   });
 
   it('conta o tempo a partir do começo do primeiro giro', () => {

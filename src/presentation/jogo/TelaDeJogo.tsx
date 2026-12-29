@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { NIVEIS, proximoNivel, type Nivel } from '../../domain/niveis';
 import type { Resultado } from '../../domain/progresso';
 import type { Tema } from '../../domain/temas';
+import type { ContatoComORanking } from '../../services/participacaoNoRanking';
 import type { Sons } from '../../services/sons';
 import {
   IconeAvancar,
@@ -19,6 +20,7 @@ import { enderecoDaPartida, enderecoDosNiveis, seguirSemEmpilhar } from '../rota
 import { avisoDaPartida, nomeDoNivel, nomeDoTamanho, TEXTOS } from '../textos';
 import type { ControleDaPartida, Vista } from './controleDaPartida';
 import { Cronometro } from './Cronometro';
+import { EnvioAoRanking } from './EnvioAoRanking';
 import { useAtalhos } from './useAtalhos';
 import { usePartida } from './usePartida';
 import './jogo.css';
@@ -29,14 +31,18 @@ interface Propriedades {
   /** Em milissegundos, ou nulo se o jogador ainda não tem recorde neste nível. */
   readonly recorde: number | null;
   readonly aoVencer: (resultado: Resultado) => boolean;
+  /** Nulo para quem não participa do ranking. Não muda enquanto a tela está aberta. */
+  readonly ranking: ContatoComORanking | null;
   readonly sons: Sons;
   readonly mudo: boolean;
   readonly aoAlternarSom: () => void;
 }
 
 export function TelaDeJogo(propriedades: Propriedades): ReactNode {
-  const { nivel, tema, recorde, aoVencer, sons, mudo, aoAlternarSom } = propriedades;
-  const { lugarDoCubo, controle, vista } = usePartida(nivel, tema, aoVencer, sons);
+  const { nivel, tema, recorde, aoVencer, ranking, sons, mudo, aoAlternarSom } = propriedades;
+  const pedirOficial = ranking && ranking.pedirOficial;
+  const partida = usePartida({ nivel, tema, aoVencer, pedirOficial, sons });
+  const { lugarDoCubo, controle, vista } = partida;
   useAtalhos(controle);
   const { etapa } = vista;
 
@@ -111,9 +117,12 @@ export function TelaDeJogo(propriedades: Propriedades): ReactNode {
             </div>
           </dl>
         </div>
-        <p className="aviso" role="status">
-          {avisoDaPartida(vista)}
-        </p>
+        <div className="aviso">
+          <p role="status">{avisoDaPartida(vista)}</p>
+          {ranking && vista.vitoria && (
+            <EnvioAoRanking vitoria={vista.vitoria} aoEnviar={ranking.enviar} />
+          )}
+        </div>
         {etapa === 'montada' ? (
           <ComandosDaVitoria nivel={nivel} controle={controle} />
         ) : (

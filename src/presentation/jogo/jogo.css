@@ -200,6 +200,13 @@
   font-weight: 600;
 }
 
+.envio {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--texto);
+}
+
 /* ---------- comandos ---------- */
 
 .comandos {
@@ -281,6 +288,10 @@
   .aviso {
     min-height: 4rem;
     text-align: left;
+  }
+
+  .envio {
+    justify-items: start;
   }
 }
 

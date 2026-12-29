@@ -1,8 +1,11 @@
 import type { Cubo, Face, Giro } from '../../domain/cubo';
 import type { Nivel } from '../../domain/niveis';
 import * as regras from '../../domain/partida';
+import { escreverGiros } from '../../domain/notacao';
 import type { Resultado } from '../../domain/progresso';
+import type { VitoriaDoRanking } from '../../domain/ranking';
 import { Ouvintes } from '../../services/ouvintes';
+import type { PartidaOficial } from '../../services/participacaoNoRanking';
 
 /** O que o controle precisa do cubo desenhado. */
 export interface CuboNaTela {
@@ -37,6 +40,10 @@ export interface Vista {
   readonly novoRecorde: boolean;
   /** O jogador pediu outro cubo, em vez de abrir o nível agora. */
   readonly reiniciada: boolean;
+  /** Fora, para quem não participa. Não vale, se o cubo não veio do servidor. */
+  readonly ranking: 'fora' | 'valendo' | 'naoVale';
+  /** O que enviar ao ranking depois da vitória, ou nulo se ela não vale para ele. */
+  readonly vitoria: VitoriaDoRanking | null;
 }
 
 interface OpcoesDoControle {
@@ -46,6 +53,8 @@ interface OpcoesDoControle {
   readonly agora: () => number;
   /** Guarda a vitória e diz se ela é um novo recorde. */
   readonly aoVencer: (resultado: Resultado) => boolean;
+  /** Pede um cubo ao ranking. Nulo para quem não participa. */
+  readonly pedirOficial: (() => Promise<PartidaOficial | null>) | null;
 }
 
 /**
@@ -59,6 +68,10 @@ export class ControleDaPartida {
   private dica: Giro | null = null;
   private novoRecorde = false;
   private reiniciada = false;
+  private oficial: PartidaOficial | null = null;
+  private vitoria: VitoriaDoRanking | null = null;
+  /** Conta as partidas pedidas, para ignorar o cubo que chegar tarde. */
+  private pedidos = 0;
   private vista: Vista;
   private readonly ouvintes = new Ouvintes();
   readonly assinar = this.ouvintes.assinar;
@@ -92,15 +105,20 @@ export class ControleDaPartida {
   recomecar(): void {
     const { cubo } = this;
     if (!cubo) return;
-    const partida = regras.criarPartida(this.opcoes.nivel, this.opcoes.sortear);
-    // Antes de trocar a partida: o giro que ainda assenta pertence à anterior.
-    cubo.mostrar(partida.cubo);
-    cubo.podeGirar = true;
-    this.partida = partida;
-    this.dica = null;
-    this.novoRecorde = false;
     this.reiniciada = this.preparo === null;
-    this.publicar(null);
+    const { pedirOficial } = this.opcoes;
+    if (!pedirOficial) return this.comecar(cubo, null);
+    cubo.assentar();
+    cubo.podeGirar = false;
+    this.publicar('abrindo');
+    const pedido = ++this.pedidos;
+    const abrir = (oficial: PartidaOficial | null) => {
+      if (pedido === this.pedidos && cubo === this.cubo) this.comecar(cubo, oficial);
+    };
+    pedirOficial().then(abrir, (erro: unknown) => {
+      reportError(erro);
+      abrir(null);
+    });
   }
 
   desfazer(): void {
@@ -164,11 +182,29 @@ export class ControleDaPartida {
     this.publicar();
   };
 
+  private comecar(cubo: CuboNaTela, oficial: PartidaOficial | null): void {
+    const { nivel, sortear } = this.opcoes;
+    const partida = oficial
+      ? regras.criarPartidaCom(nivel, oficial.embaralhamento)
+      : regras.criarPartida(nivel, sortear);
+    // Antes de trocar a partida: o giro que ainda assenta pertence à anterior.
+    cubo.mostrar(partida.cubo);
+    cubo.podeGirar = true;
+    this.partida = partida;
+    this.oficial = oficial;
+    this.vitoria = null;
+    this.dica = null;
+    this.novoRecorde = false;
+    this.publicar(null);
+  }
+
   private vencer(): void {
-    this.novoRecorde = this.opcoes.aoVencer({
-      tempo: this.tempo(),
-      usouDica: this.partida.usouDica,
-    });
+    const { giros, usouDica } = this.partida;
+    const tempo = this.tempo();
+    this.novoRecorde = this.opcoes.aoVencer({ tempo, usouDica });
+    if (this.oficial && !usouDica) {
+      this.vitoria = { partida: this.oficial.partida, giros: escreverGiros(giros), tempo };
+    }
     if (!this.cubo) return;
     this.cubo.podeGirar = false;
     this.cubo.comemorar();
@@ -197,6 +233,13 @@ export class ControleDaPartida {
       dica: this.dica,
       novoRecorde: this.novoRecorde,
       reiniciada: this.reiniciada,
+      ranking: this.situacaoNoRanking(),
+      vitoria: this.vitoria,
     };
+  }
+
+  private situacaoNoRanking(): Vista['ranking'] {
+    if (this.oficial) return 'valendo';
+    return this.opcoes.pedirOficial && this.preparo === null ? 'naoVale' : 'fora';
   }
 }

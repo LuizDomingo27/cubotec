@@ -13,6 +13,8 @@ interface Propriedades {
   readonly progresso: Progresso;
   readonly jogando: boolean;
   readonly editando: boolean;
+  /** Se aparece no ranking. */
+  readonly participa: boolean;
   readonly aoAlternarEdicao: () => void;
   readonly aoEscolher: () => void;
   readonly aoRenomear: (apelido: string) => RecusaDeJogador | null;
@@ -55,15 +57,17 @@ export function LinhaDoJogador(propriedades: Propriedades): ReactNode {
 
 function EdicaoDoJogador({
   jogador,
+  participa,
   aoRenomear,
   aoRemover,
   aoFechar,
 }: Propriedades & { readonly aoFechar: () => void }) {
   const [confirmando, setConfirmando] = useState(false);
   if (confirmando && aoRemover) {
+    const { confirmar, confirmarNoRanking } = TEXTOS.jogadores;
     return (
       <div className="edicao" role="alertdialog" aria-label={TEXTOS.jogadores.remover}>
-        <p>{TEXTOS.jogadores.confirmar(jogador.apelido)}</p>
+        <p>{(participa ? confirmarNoRanking : confirmar)(jogador.apelido)}</p>
         <div className="respostas">
           <button type="button" className="botao" autoFocus onClick={() => setConfirmando(false)}>
             {TEXTOS.jogadores.cancelar}

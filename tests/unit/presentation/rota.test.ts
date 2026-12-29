@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import {
+  ENDERECO_DO_RANKING,
   ENDERECO_DOS_JOGADORES,
   ENDERECO_DOS_TEMPOS,
   enderecoDaPartida,
@@ -15,6 +16,7 @@ it('cada endereço que o jogo escreve leva à tela certa', () => {
     nivel: nivelDoTamanho(3),
   });
   expect(lerRota(ENDERECO_DOS_TEMPOS)).toEqual({ tela: 'tempos' });
+  expect(lerRota(ENDERECO_DO_RANKING)).toEqual({ tela: 'ranking' });
   expect(lerRota(ENDERECO_DOS_JOGADORES)).toEqual({ tela: 'jogadores' });
   expect(lerRota(enderecoDaPartida(nivelDoTamanho(4)))).toEqual({
     tela: 'jogo',

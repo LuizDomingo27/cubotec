@@ -122,26 +122,6 @@
   grid-column: 1 / -1;
 }
 
-/* ---------- convite para instalar ---------- */
-
-.convite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: 16px 20px;
-  border: 1px solid var(--borda);
-  border-radius: var(--canto-grande);
-  background: var(--superficie);
-}
-
-.convite p {
-  flex: 1 1 30ch;
-  color: var(--apagado);
-  font-size: var(--letra-media);
-}
-
 @media (min-width: 700px) {
   .lista-de-niveis {
     gap: 16px;

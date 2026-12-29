@@ -4,15 +4,18 @@ import './presentation/estilos/tokens.css';
 import './presentation/estilos/base.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { criarInscricoesNoAparelho } from './infrastructure/inscricoesNoAparelho';
 import { criarInstalacao } from './infrastructure/instalacaoNoNavegador';
 import { criarJogadoresNoAparelho } from './infrastructure/jogadoresNoAparelho';
 import { criarPreferenciasNoAparelho } from './infrastructure/preferenciasNoAparelho';
 import { criarProgressoNoAparelho } from './infrastructure/progressoNoAparelho';
+import { criarRankingNaInternet } from './infrastructure/rankingNaInternet';
 import { criarSons } from './infrastructure/sonsNoAparelho';
 import { ligarUsoSemInternet, protegerRecordes } from './infrastructure/usoSemInternet';
 import { App, type Servicos } from './presentation/App';
 import { carregarLetra } from './presentation/carregarLetra';
 import { LimiteDeErro } from './presentation/LimiteDeErro';
+import { ParticipacaoNoRanking } from './services/participacaoNoRanking';
 import { ServicoDeJogadores } from './services/servicoDeJogadores';
 import { ServicoDePreferencias } from './services/servicoDePreferencias';
 
@@ -37,6 +40,11 @@ const servicos: Servicos = {
     novoId: () => String(Date.now()),
     aoFalhar,
   }),
+  ranking: new ParticipacaoNoRanking({
+    servidor: criarRankingNaInternet((endereco, opcoes) => fetch(endereco, opcoes)),
+    inscricoes: criarInscricoesNoAparelho(abrirArmazenamento),
+    aoFalhar,
+  }),
   sons: criarSons(() => preferencias.ver().mudo),
   instalacao: criarInstalacao(),
 };
@@ -59,7 +67,18 @@ carregarLetra(ESPERA_DA_LETRA_MS)
 addEventListener('storage', () => {
   servicos.jogadores.atualizar();
   servicos.preferencias.atualizar();
+  servicos.ranking.atualizar();
 });
+
+/** Leva ao ranking o apelido trocado e a saída pedida, agora ou quando a internet voltar. */
+const porRankingEmDia = () => {
+  const { jogadores } = servicos.jogadores.ver();
+  servicos.ranking.porEmDia(jogadores).catch(reportError);
+};
+porRankingEmDia();
+servicos.jogadores.assinar(porRankingEmDia);
+addEventListener('online', porRankingEmDia);
+
 protegerRecordes().catch(reportError);
 // No desenvolvimento, o site guardado esconderia as mudanças.
 if (import.meta.env.PROD) ligarUsoSemInternet().catch(reportError);

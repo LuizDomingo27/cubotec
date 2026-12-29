@@ -4,6 +4,7 @@ import { NIVEIS, type Nivel } from '../domain/niveis';
 import type { Situacao } from '../domain/progresso';
 import type { Tema } from '../domain/temas';
 import { formatarTempo } from './formatarTempo';
+import type { Entrada, Envio, Saida } from '../services/participacaoNoRanking';
 import type { Vista } from './jogo/controleDaPartida';
 
 interface Atalho {
@@ -53,11 +54,44 @@ export const TEXTOS = {
     explicacao: 'Os melhores tempos de quem joga neste aparelho. Partida com dica não entra.',
     vazio: 'Ninguém tem tempo ainda. Monte um cubo sem dica para abrir a tabela.',
     semTempo: 'Sem tempo',
+    abas: 'De onde são os tempos',
+    aparelho: 'Neste aparelho',
+  },
+
+  ranking: {
+    titulo: 'Ranking',
+    explicacao: 'Os dez melhores tempos de cada nível, entre quem entrou no ranking.',
+    convite: 'Apareça no ranking',
+    condicoes: (apelido: string) =>
+      `O apelido ${apelido} e os tempos das próximas partidas ficam à vista de todos. Dá para sair quando quiser, e tudo é apagado.`,
+    entrar: 'Entrar no ranking',
+    participando: 'Você está no ranking',
+    oQueVale: 'Valem as partidas sem dica, com internet no começo e no fim.',
+    sair: 'Sair do ranking',
+    confirmar:
+      'Sair apaga do ranking o seu apelido e os seus tempos. Não dá para desfazer. Os tempos deste aparelho continuam.',
+    entradas: {
+      entrou: 'Pronto. A próxima partida que você abrir já vale.',
+      apelido: 'O ranking não aceita este apelido. Mude o apelido em Jogadores e tente de novo.',
+      semContato: 'Sem contato com o ranking. Confira a internet e tente de novo.',
+      semGuardar:
+        'Este navegador não está guardando dados. Sem isso, não daria para sair do ranking depois.',
+    } satisfies Record<Entrada, string>,
+    saidas: {
+      saiu: 'Você saiu, e o ranking apagou os seus dados.',
+      pendente: 'Você saiu. O ranking apaga os seus dados quando o jogo abrir com internet.',
+    } satisfies Record<Saida, string>,
+    semContato: 'Sem contato com o ranking. Confira a internet.',
+    tentarDeNovo: 'Tentar de novo',
+    buscando: 'Buscando',
+    ninguem: 'Ninguém ainda',
+    voce: 'Você',
+    enviarDeNovo: 'Enviar de novo',
   },
 
   jogadores: {
     titulo: 'Jogadores',
-    explicacao: 'Cada jogador tem os próprios níveis e tempos, guardados só neste aparelho.',
+    explicacao: 'Cada jogador tem os próprios níveis e tempos, guardados neste aparelho.',
     trocar: (apelido: string) => `Jogador: ${apelido}. Trocar`,
     lista: 'Jogadores deste aparelho',
     jogando: 'Jogando',
@@ -70,6 +104,8 @@ export const TEXTOS = {
     cancelar: 'Cancelar',
     confirmar: (apelido: string) =>
       `Remover ${apelido} apaga também os níveis montados e os tempos. Não dá para desfazer.`,
+    confirmarNoRanking: (apelido: string) =>
+      `Remover ${apelido} apaga também os níveis montados e os tempos, aqui e no ranking. Não dá para desfazer.`,
     recusas: {
       vazio: 'Escreva um apelido',
       repetido: 'Já tem alguém com esse apelido',
@@ -159,7 +195,7 @@ export function sinalDaSituacao(situacao: Situacao): string {
 
 /** A frase perto do cubo, que diz o que está acontecendo ou o que fazer agora. */
 export function avisoDaPartida(vista: Vista): string {
-  const { etapa, dica, usouDica, novoRecorde, reiniciada } = vista;
+  const { etapa, dica, usouDica, novoRecorde, reiniciada, ranking } = vista;
   if (dica && etapa !== 'pausada') {
     return dica.quartos === 2
       ? 'Gire a camada acesa duas vezes, no sentido em que ela balança'
@@ -167,8 +203,13 @@ export function avisoDaPartida(vista: Vista): string {
   }
   switch (etapa) {
     case 'abrindo':
-      return TEXTOS.carregando;
+      return reiniciada ? 'Embaralhando de novo' : TEXTOS.carregando;
     case 'pronta':
+      if (usouDica) return 'Partida com dica não vale recorde';
+      if (ranking === 'valendo') return 'Vale para o ranking. O tempo começa no primeiro giro';
+      if (ranking === 'naoVale') {
+        return 'Esta partida não vale para o ranking. O tempo fica só neste aparelho';
+      }
       return reiniciada
         ? 'Cubo embaralhado de novo. O tempo começa no primeiro giro'
         : 'Arraste uma camada. O tempo começa no primeiro giro';
@@ -183,5 +224,23 @@ export function avisoDaPartida(vista: Vista): string {
       return novoRecorde ? 'Montado. Este é o seu novo recorde' : 'Montado';
     case 'sem3d':
       return 'Este navegador não conseguiu abrir o cubo 3D. Atualize o navegador ou tente em outro';
+  }
+}
+
+export type AndamentoDoEnvio = Envio | { readonly estado: 'enviando' };
+
+/** O que o ranking fez com a vitória, que durou `tempo`. */
+export function resultadoDoEnvio(envio: AndamentoDoEnvio, tempo: number): string {
+  switch (envio.estado) {
+    case 'enviando':
+      return 'Enviando para o ranking';
+    case 'aceito': {
+      const lugar = `${envio.lugar}º lugar no ranking`;
+      return envio.recorde === tempo ? lugar : `${lugar}, com ${formatarTempo(envio.recorde)}`;
+    }
+    case 'recusado':
+      return 'O ranking não aceitou esta partida';
+    case 'semContato':
+      return 'Sem contato com o ranking';
   }
 }

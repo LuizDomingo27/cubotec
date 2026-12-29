@@ -83,6 +83,15 @@ button {
   white-space: nowrap;
 }
 
+.etiqueta {
+  padding: 2px 8px;
+  border-radius: var(--canto-pequeno);
+  background: var(--sinal-de-leve);
+  color: var(--sinal);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .icone {
   display: block;
   flex: none;
@@ -189,6 +198,26 @@ button {
   html {
     scroll-padding-bottom: calc(var(--navegacao) + env(safe-area-inset-bottom) + 16px);
   }
+}
+
+/* ---------- um convite: o que é e os botões ---------- */
+
+.convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--borda);
+  border-radius: var(--canto-grande);
+  background: var(--superficie);
+}
+
+.convite p {
+  flex: 1 1 30ch;
+  color: var(--apagado);
+  font-size: var(--letra-media);
 }
 
 /* ---------- um cartão entre outros, para escolher ---------- */

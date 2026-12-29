@@ -5,6 +5,7 @@ import {
   girar,
   giroContrario,
   type Cubo,
+  type Embaralhamento,
   type Giro,
 } from './cubo';
 import { proximoGiroCerto } from './dica';
@@ -51,7 +52,15 @@ const ESBARRAO_MS = 1_000;
 
 /** `sortear` devolve um número de 0 (incluso) a 1 (excluso), como Math.random. */
 export function criarPartida(nivel: Nivel, sortear: () => number): Partida {
-  const { cubo, giros } = embaralhar(criarCubo(nivel.tamanho), nivel.giros, sortear);
+  return comecar(nivel, embaralhar(criarCubo(nivel.tamanho), nivel.giros, sortear));
+}
+
+/** Começa de um embaralhamento que já foi sorteado. */
+export function criarPartidaCom(nivel: Nivel, giros: readonly Giro[]): Partida {
+  return comecar(nivel, { cubo: giros.reduce(girar, criarCubo(nivel.tamanho)), giros });
+}
+
+function comecar(nivel: Nivel, { cubo, giros }: Embaralhamento): Partida {
   return {
     nivel,
     fase: 'pronta',

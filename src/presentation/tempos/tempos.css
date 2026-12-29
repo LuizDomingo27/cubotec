@@ -1,3 +1,50 @@
+.cabeca-dos-tempos {
+  gap: 12px;
+}
+
+.abas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--borda);
+  border-radius: var(--canto-do-cartao);
+  background: var(--superficie);
+}
+
+.abas a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--canto);
+  color: var(--apagado);
+  font-size: var(--letra-media);
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    color var(--realce),
+    background-color var(--realce);
+}
+
+.abas a:active {
+  color: var(--texto);
+}
+
+.abas [aria-current] {
+  background: var(--superficie-alta);
+  color: var(--texto);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abas a:hover {
+    color: var(--texto);
+  }
+}
+
 .tabela-de-tempos {
   display: grid;
   align-items: start;
@@ -41,8 +88,7 @@
 }
 
 .tempos-do-nivel li {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
+  display: flex;
   align-items: center;
   gap: 12px;
   min-height: 44px;
@@ -51,9 +97,16 @@
   background: var(--superficie-alta);
 }
 
+/* Depois dos primeiros, a linha de quem está jogando. */
+.tempos-do-nivel [data-distante='true'] {
+  margin-top: 12px;
+}
+
 .tempos-do-nivel .lugar {
   display: grid;
+  flex: none;
   place-items: center;
+  min-width: 24px;
   height: 24px;
   border-radius: var(--canto-pequeno);
   color: var(--apagado);
@@ -70,7 +123,12 @@
   font-weight: 650;
 }
 
+.tempos-do-nivel .etiqueta {
+  flex: none;
+}
+
 .tempos-do-nivel .tempo {
+  margin-left: auto;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -106,6 +164,11 @@
 }
 
 @media (min-width: 700px) {
+  .abas {
+    justify-self: start;
+    grid-template-columns: auto auto;
+  }
+
   .tabela-de-tempos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;

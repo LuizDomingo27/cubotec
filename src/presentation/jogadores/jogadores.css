@@ -67,14 +67,8 @@
   font-size: var(--letra-pequena);
 }
 
-.etiqueta {
+.escolher .etiqueta {
   justify-self: start;
-  padding: 2px 8px;
-  border-radius: var(--canto-pequeno);
-  background: var(--sinal-de-leve);
-  color: var(--sinal);
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 
 .edicao {

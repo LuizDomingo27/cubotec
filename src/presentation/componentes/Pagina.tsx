@@ -13,7 +13,8 @@ import { IconeNiveis, IconeTempos } from './Icones';
 import './pagina.css';
 
 interface Propriedades {
-  readonly tela: Exclude<Rota['tela'], 'jogo'>;
+  /** O ranking é parte da tela de tempos. */
+  readonly tela: Exclude<Rota['tela'], 'jogo' | 'ranking'>;
   readonly jogador: Jogador;
   readonly rodape?: ReactNode;
   readonly children: ReactNode;

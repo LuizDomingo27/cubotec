@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   criarCubo,
   estaMontado,
@@ -13,6 +13,7 @@ import {
   ControleDaPartida,
   type CuboNaTela,
 } from '../../../src/presentation/jogo/controleDaPartida';
+import type { PartidaOficial } from '../../../src/services/participacaoNoRanking';
 import { nivelDoTamanho } from '../../apoio/niveis';
 
 /** Com o sorteio em zero, o embaralhamento de 1 giro é este. */
@@ -146,7 +147,99 @@ describe('controle da partida', () => {
   });
 });
 
-function novoJogo(giros: number) {
+describe('controle da partida no ranking', () => {
+  it('espera o cubo do servidor para abrir, e ele vale para o ranking', async () => {
+    const { controle, cubo, abrir, responder } = novoJogoNoRanking();
+    abrir();
+    expect(controle.verVista()).toMatchObject({ etapa: 'abrindo', ranking: 'fora' });
+    expect(cubo.mostrados).toEqual([]);
+    await responder(OFICIAL);
+    expect(cubo.mostrados).toEqual([girar(criarCubo(2), ERRADO)]);
+    expect(controle.verVista()).toMatchObject({ etapa: 'pronta', ranking: 'valendo' });
+  });
+
+  it('entrega a vitória para enviar quando o cubo fica montado', async () => {
+    const { controle, relogio, abrir, responder } = novoJogoNoRanking();
+    abrir();
+    await responder(OFICIAL);
+    relogio.agora = 1_000;
+    controle.aoComecarGiro();
+    relogio.agora = 3_400;
+    controle.aoGirar(giroContrario(ERRADO));
+    expect(controle.verVista().vitoria).toEqual({ partida: 'p1', giros: 'z1-', tempo: 2_400 });
+  });
+
+  it('com dica, não há vitória para enviar', async () => {
+    const { controle, abrir, responder } = novoJogoNoRanking();
+    abrir();
+    await responder(OFICIAL);
+    controle.pedirDica();
+    controle.aoComecarGiro();
+    controle.aoGirar(giroContrario(ERRADO));
+    expect(controle.verVista()).toMatchObject({ etapa: 'montada', vitoria: null });
+  });
+
+  it('sem contato, joga com um cubo do aparelho e avisa', async () => {
+    const { controle, cubo, abrir, responder } = novoJogoNoRanking();
+    abrir();
+    await responder(null);
+    expect(cubo.mostrados).toEqual([girar(criarCubo(2), EMBARALHADO)]);
+    expect(controle.verVista()).toMatchObject({ etapa: 'pronta', ranking: 'naoVale' });
+    controle.aoComecarGiro();
+    controle.aoGirar(CERTO);
+    expect(controle.verVista()).toMatchObject({ etapa: 'montada', vitoria: null });
+  });
+
+  it('ao reiniciar, trava o cubo antigo até o novo chegar', async () => {
+    const { controle, cubo, abrir, responder } = novoJogoNoRanking();
+    abrir();
+    await responder(OFICIAL);
+    controle.recomecar();
+    expect(cubo.podeGirar).toBe(false);
+    expect(controle.verVista().etapa).toBe('abrindo');
+    await responder({ ...OFICIAL, partida: 'p2' });
+    expect(cubo.podeGirar).toBe(true);
+    expect(controle.verVista()).toMatchObject({ etapa: 'pronta', reiniciada: true });
+  });
+
+  it('se o pedido quebrar, registra o erro e abre com um cubo do aparelho', async () => {
+    const registrar = vi.fn();
+    vi.stubGlobal('reportError', registrar);
+    const { controle, abrir } = novoJogo(1, () => Promise.reject(new Error('defeito')));
+    abrir();
+    await vi.waitFor(() => expect(controle.verVista().etapa).toBe('pronta'));
+    expect(controle.verVista().ranking).toBe('naoVale');
+    expect(registrar).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+  });
+
+  it('ignora o cubo que chega depois de sair da tela', async () => {
+    const { controle, cubo, abrir, responder } = novoJogoNoRanking();
+    abrir();
+    controle.desligar();
+    await responder(OFICIAL);
+    expect(cubo.mostrados).toEqual([]);
+    expect(controle.verVista().etapa).toBe('abrindo');
+  });
+});
+
+const OFICIAL: PartidaOficial = { partida: 'p1', embaralhamento: [ERRADO] };
+
+function novoJogoNoRanking() {
+  const esperando: ((oficial: PartidaOficial | null) => void)[] = [];
+  const jogo = novoJogo(1, () => new Promise((resolver) => esperando.push(resolver)));
+  /** Responde ao pedido mais antigo e espera o controle reagir. */
+  const responder = async (oficial: PartidaOficial | null) => {
+    esperando.shift()?.(oficial);
+    await Promise.resolve();
+  };
+  return { ...jogo, responder };
+}
+
+function novoJogo(
+  giros: number,
+  pedirOficial: (() => Promise<PartidaOficial | null>) | null = null,
+) {
   const relogio = { agora: 0 };
   const vitorias: Resultado[] = [];
   const cubo = new CuboDeMentira();
@@ -154,6 +247,7 @@ function novoJogo(giros: number) {
     nivel: { ...nivelDoTamanho(2), giros },
     sortear: () => 0,
     agora: () => relogio.agora,
+    pedirOficial,
     aoVencer: (resultado) => {
       vitorias.push(resultado);
       return true;

@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { MAXIMO_DE_JOGADORES } from '../../domain/jogadores';
+import type { ParticipacaoNoRanking } from '../../services/participacaoNoRanking';
 import type { EstadoDosJogadores, ServicoDeJogadores } from '../../services/servicoDeJogadores';
 import { Pagina } from '../componentes/Pagina';
 import { enderecoDosNiveis, trocarPara } from '../rota';
@@ -11,12 +12,14 @@ import './jogadores.css';
 interface Propriedades {
   readonly servico: ServicoDeJogadores;
   readonly estado: EstadoDosJogadores;
+  readonly ranking: ParticipacaoNoRanking;
 }
 
 /** Quem joga neste aparelho: trocar, entrar, mudar o apelido e sair. */
-export function TelaDeJogadores({ servico, estado }: Propriedades): ReactNode {
+export function TelaDeJogadores({ servico, estado, ranking }: Propriedades): ReactNode {
   const { jogador } = estado;
   const todos = servico.progressoDeTodos();
+  const participantes = useSyncExternalStore(ranking.assinar, ranking.ver);
   const [editado, setEditado] = useState<string | null>(null);
 
   const jogarComo = (id: string) => {
@@ -27,6 +30,11 @@ export function TelaDeJogadores({ servico, estado }: Propriedades): ReactNode {
     const recusa = servico.adicionar(apelido);
     if (!recusa) trocarPara(enderecoDosNiveis());
     return recusa;
+  };
+  const remover = (id: string) => {
+    // Primeiro o ranking: sem o jogador na lista, ninguém mais pediria para sair por ele.
+    ranking.sair(id).catch(reportError);
+    servico.remover(id);
   };
 
   return (
@@ -44,11 +52,12 @@ export function TelaDeJogadores({ servico, estado }: Propriedades): ReactNode {
               progresso={progresso}
               jogando={cada.id === jogador.id}
               editando={cada.id === editado}
+              participa={participantes.has(cada.id)}
               aoAlternarEdicao={() => setEditado(cada.id === editado ? null : cada.id)}
               aoEscolher={() => jogarComo(cada.id)}
               aoRenomear={(apelido) => servico.renomear(cada.id, apelido)}
               // O aparelho sempre tem pelo menos um jogador.
-              aoRemover={todos.length > 1 ? () => servico.remover(cada.id) : null}
+              aoRemover={todos.length > 1 ? () => remover(cada.id) : null}
             />
           ))}
         </ul>
