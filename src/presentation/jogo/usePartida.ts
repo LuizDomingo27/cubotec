@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import type { Nivel } from '../../domain/niveis';
 import type { Resultado } from '../../domain/progresso';
 import type { Sons } from '../../services/sons';
-import { carregarLetraDosAdesivos } from '../cubo3d/adesivos';
+import { carregarLetra } from '../carregarLetra';
 import { CenaDoCubo } from '../cubo3d/cenaDoCubo';
 import { ControleDaPartida, type Vista } from './controleDaPartida';
+
+const ESPERA_DA_LETRA_MS = 3_000;
 
 interface PartidaNaTela {
   /** Vai no elemento em que o cubo aparece. */
@@ -58,7 +60,7 @@ export function usePartida(
       controle.ligar(cena);
     };
     // Sem a letra do jogo, os símbolos usam a do sistema: o cubo abre do mesmo jeito.
-    carregarLetraDosAdesivos().then(abrir, (erro: unknown) => {
+    carregarLetra(ESPERA_DA_LETRA_MS).then(abrir, (erro: unknown) => {
       reportError(erro);
       abrir();
     });

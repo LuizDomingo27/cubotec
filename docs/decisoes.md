@@ -101,12 +101,12 @@ Roda na PR da `dev` para a `main` ou à mão, nunca em push. As verificações d
 
 ## Decidido na versão 0.3.0
 
-- **O cubo abre já embaralhado**, sem animação. Antes ele aparecia montado e se embaralhava na frente do jogador, o que entregava a solução dos níveis fáceis.
+- **O cubo abre já embaralhado**, sem animação. Antes ele aparecia montado e se embaralhava na frente do jogador, o que entregava a solução dos níveis fáceis. Ao reiniciar, um aviso diz que o cubo é outro, porque a troca sem animação pode passar despercebida.
 - **Tudo alinhado em uma coluna central:** 1200 px nas listas e 1440 px no jogo. No visual anterior, os componentes ficavam nos cantos e sobrava um vazio no meio das telas largas.
 - **O cubo é a ilustração.** Cada nível mostra o próprio cubo, embaralhado conforme a dificuldade e montado depois da vitória. É um desenho em SVG feito com as regras do jogo, sem arquivo de imagem, e nunca muda. Não é o embaralhamento da partida, que continua sorteado.
 - **Navegação de aplicativo:** barra embaixo no celular e no topo a partir de 700 px. No jogo ela some, para sobrar espaço para o cubo.
-- **Uma cor de destaque, o amarelo**, só no que é para fazer agora ou acabou de dar certo. As outras cores ficam para o cubo.
-- **Letra Onest**, livre e servida pelo próprio site. A Martian Mono, de largura fixa, deixava os textos com cara de terminal.
+- **Uma cor de destaque, o amarelo:** marca onde o jogador está, o que fazer agora e o que acabou de dar certo. Fora do cubo, as outras cores só aparecem no ✓ de nível montado, em verde, no que apaga ou deu errado, em vermelho, e na inicial de cada jogador.
+- **Letra Onest**, livre e servida pelo próprio site. A Martian Mono, de largura fixa, deixava os textos com cara de terminal. As telas esperam por ela até 1,5 segundo: quando chegava depois, os botões saíam do lugar e um toque podia se perder.
 
 ## Pendente
 

@@ -11,9 +11,12 @@ import { criarProgressoNoAparelho } from './infrastructure/progressoNoAparelho';
 import { criarSons } from './infrastructure/sonsNoAparelho';
 import { ligarUsoSemInternet, protegerRecordes } from './infrastructure/usoSemInternet';
 import { App, type Servicos } from './presentation/App';
+import { carregarLetra } from './presentation/carregarLetra';
 import { LimiteDeErro } from './presentation/LimiteDeErro';
 import { ServicoDeJogadores } from './services/servicoDeJogadores';
 import { ServicoDePreferencias } from './services/servicoDePreferencias';
+
+const ESPERA_DA_LETRA_MS = 1_500;
 
 const raiz = document.getElementById('raiz');
 if (!raiz) throw new Error('A página está sem o elemento #raiz');
@@ -38,13 +41,19 @@ const servicos: Servicos = {
   instalacao: criarInstalacao(),
 };
 
-createRoot(raiz).render(
-  <StrictMode>
-    <LimiteDeErro>
-      <App servicos={servicos} />
-    </LimiteDeErro>
-  </StrictMode>,
-);
+// Se a letra chegasse depois das telas, os textos mudariam de tamanho e os botões sairiam
+// do lugar, às vezes no meio de um toque.
+carregarLetra(ESPERA_DA_LETRA_MS)
+  .catch(reportError)
+  .finally(() =>
+    createRoot(raiz).render(
+      <StrictMode>
+        <LimiteDeErro>
+          <App servicos={servicos} />
+        </LimiteDeErro>
+      </StrictMode>,
+    ),
+  );
 
 // O navegador só avisa as outras abas, e não a que gravou.
 addEventListener('storage', () => servicos.jogadores.atualizar());

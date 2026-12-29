@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './apoio';
 
 const MENOR_ALVO = 44;
@@ -49,6 +50,44 @@ test.describe('com níveis montados', () => {
     await page.goBack();
     await expect(page.locator('.chamada .quantos')).toHaveText('26/32');
     await expect(jogo.tela).toHaveCount(0);
+  });
+});
+
+test.describe('a letra do jogo', () => {
+  const abrir = (page: Page) => page.goto('/', { waitUntil: 'commit' });
+
+  test('chega antes das telas, para nenhum botão sair do lugar', async ({ page }) => {
+    await page.route('**/*.woff2', async (rota) => {
+      await new Promise((seguir) => setTimeout(seguir, 500));
+      await rota.continue();
+    });
+    await abrir(page);
+    await page.waitForSelector('h1');
+    expect(await page.evaluate(() => document.fonts.check('1em "Onest Variable"'))).toBe(true);
+  });
+
+  test('não segura o jogo quando demora demais', async ({ page }) => {
+    await page.route('**/*.woff2', () => undefined);
+    await abrir(page);
+    await expect(page.locator('.tela-niveis')).toBeVisible();
+  });
+});
+
+test('tocar na tela já aberta não atrapalha o voltar', async ({ page }) => {
+  await page.goto('/#/jogadores');
+  await page.getByRole('link', { name: 'Níveis' }).click();
+  await expect(page.locator('.tela-niveis')).toBeVisible();
+  await page.getByRole('link', { name: 'Níveis' }).click();
+  await page.goBack();
+  await expect(page.locator('.tela-jogadores')).toBeVisible();
+});
+
+test.describe('com tudo montado', () => {
+  test.use({ montados: 32 });
+
+  test('nenhum nível aparece como o próximo', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.lista-de-niveis [data-estado="feito"]')).toHaveCount(8);
   });
 });
 
