@@ -1,0 +1,137 @@
+.lista-de-jogadores {
+  border-top: 1px solid var(--linha);
+}
+
+.lista-de-jogadores li {
+  position: relative;
+  border-bottom: 1px solid var(--linha);
+}
+
+/* O traço aceso da régua marca quem está jogando. */
+.lista-de-jogadores [data-jogando='true']::before {
+  content: '';
+  position: absolute;
+  top: 27px;
+  left: 0;
+  width: 14px;
+  height: 2px;
+  background: var(--sinal);
+}
+
+.linha-do-jogador {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding-right: calc(var(--margem) - 13px);
+}
+
+.escolher {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 12px 0 var(--margem);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.escolher:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.escolher:focus-visible {
+  outline-offset: -3px;
+}
+
+[data-jogando='true'] .escolher .apelido {
+  font-weight: 600;
+}
+
+.montados {
+  color: var(--apagado);
+  font-variant-numeric: tabular-nums;
+}
+
+.edicao {
+  display: grid;
+  gap: 12px;
+  padding: 4px var(--margem) 12px;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 180ms var(--saida-forte),
+    transform 180ms var(--saida-forte);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.formulario-de-apelido {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.formulario-de-apelido label,
+.formulario-de-apelido .recusa {
+  grid-column: 1 / -1;
+}
+
+/* Menor que 16px, o iPhone aproxima a página ao tocar no campo. */
+.formulario-de-apelido input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--traco);
+  border-radius: 6px;
+  background: var(--tinta);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.formulario-de-apelido input::placeholder {
+  color: var(--apagado);
+}
+
+.formulario-de-apelido input:focus-visible {
+  border-color: var(--sinal);
+  outline-offset: 0;
+}
+
+.formulario-de-apelido .recusa {
+  color: var(--sinal);
+}
+
+.formulario-de-apelido .recusa:empty {
+  display: none;
+}
+
+.novo-jogador {
+  display: grid;
+  gap: 8px;
+  padding: 24px var(--margem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .escolher:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edicao {
+    transition: opacity 180ms ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}

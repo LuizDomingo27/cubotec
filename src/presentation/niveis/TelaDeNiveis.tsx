@@ -1,23 +1,41 @@
 import type { ReactNode } from 'react';
-import { NIVEIS, type Nivel } from '../../domain/niveis';
+import { NIVEIS, niveisDoTamanho, nivelQueLibera, type Nivel } from '../../domain/niveis';
 import { estaLiberado, nivelSugerido, type Progresso } from '../../domain/progresso';
+import type { EstadoDosJogadores } from '../../services/servicoDeJogadores';
+import { AbasDeTamanho } from '../componentes/AbasDeTamanho';
+import { IconeJogador } from '../componentes/Icones';
 import { formatarTempo } from '../formatarTempo';
-import { enderecoDoNivel } from '../rota';
+import {
+  ENDERECO_DOS_JOGADORES,
+  enderecoDoNivel,
+  enderecoDosNiveis,
+  enderecoDosTempos,
+} from '../rota';
 import { TEXTOS } from '../textos';
 import './niveis.css';
 
 interface Propriedades {
-  readonly progresso: Progresso;
-  readonly guardando: boolean;
+  readonly estado: EstadoDosJogadores;
+  /** Nulo mostra o tamanho em que o jogador está. */
+  readonly tamanho: number | null;
+  readonly convite: ReactNode;
 }
 
-export function TelaDeNiveis({ progresso, guardando }: Propriedades): ReactNode {
+export function TelaDeNiveis({ estado, tamanho, convite }: Propriedades): ReactNode {
+  const { jogador, progresso, guardando } = estado;
   const sugerido = nivelSugerido(progresso);
+  const aberto = tamanho ?? sugerido.tamanho;
   return (
     <main className="tela-niveis">
       <header className="topo">
         <h1 className="marca">{TEXTOS.jogo}</h1>
-        <span className="apagado">{TEXTOS.niveis.cubo}</span>
+        <nav className="atalhos">
+          <a href={enderecoDosTempos(aberto)}>{TEXTOS.tempos.titulo}</a>
+          <a href={ENDERECO_DOS_JOGADORES} aria-label={TEXTOS.jogadores.trocar(jogador.apelido)}>
+            <IconeJogador />
+            {jogador.apelido}
+          </a>
+        </nav>
       </header>
 
       <section className="placar">
@@ -33,18 +51,40 @@ export function TelaDeNiveis({ progresso, guardando }: Propriedades): ReactNode 
         <a className="botao principal" href={enderecoDoNivel(sugerido)}>
           {TEXTOS.niveis.jogar(sugerido)}
         </a>
+        {convite}
       </section>
 
-      <ol className="lista-de-niveis" aria-label={TEXTOS.niveis.lista}>
-        {NIVEIS.map((nivel) => (
+      <section className="niveis">
+        <AbasDeTamanho tamanho={aberto} progresso={progresso} enderecoDe={enderecoDosNiveis} />
+        <ListaDeNiveis key={aberto} tamanho={aberto} progresso={progresso} sugerido={sugerido} />
+      </section>
+
+      <p className="sem-ligacao">{TEXTOS.semLigacao}</p>
+    </main>
+  );
+}
+
+interface PropriedadesDaLista {
+  readonly tamanho: number;
+  readonly progresso: Progresso;
+  readonly sugerido: Nivel;
+}
+
+function ListaDeNiveis({ tamanho, progresso, sugerido }: PropriedadesDaLista) {
+  const niveis = niveisDoTamanho(tamanho);
+  const [primeiro] = niveis;
+  const chave = primeiro && !estaLiberado(progresso, primeiro) && nivelQueLibera(primeiro);
+  return (
+    <div className="conteudo-da-aba">
+      {chave && <p className="fechados">{TEXTOS.niveis.fechados(tamanho, chave)}</p>}
+      <ol className="lista-de-niveis" aria-label={TEXTOS.niveis.lista(tamanho)}>
+        {niveis.map((nivel) => (
           <li key={nivel.id} data-estado={estadoDoNivel(progresso, nivel, sugerido)}>
             <LinhaDoNivel nivel={nivel} progresso={progresso} />
           </li>
         ))}
       </ol>
-
-      <p className="sem-ligacao">{TEXTOS.semLigacao}</p>
-    </main>
+    </div>
   );
 }
 
@@ -78,5 +118,6 @@ function tempoDaLinha(nivel: Nivel, progresso: Progresso): string {
 
 function estadoDoNivel(progresso: Progresso, nivel: Nivel, sugerido: Nivel) {
   if (nivel === sugerido) return 'atual';
-  return progresso.has(nivel.id) ? 'feito' : 'fechado';
+  if (progresso.has(nivel.id)) return 'feito';
+  return estaLiberado(progresso, nivel) ? 'aberto' : 'fechado';
 }

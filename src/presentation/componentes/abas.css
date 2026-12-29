@@ -1,0 +1,61 @@
+.abas {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--linha);
+}
+
+.abas a {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 56px;
+  color: var(--apagado);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: color 160ms ease;
+}
+
+.abas small {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.abas [aria-current] {
+  color: var(--texto);
+}
+
+.abas a:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.abas a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* O traço aceso da régua, que corre até a aba aberta. */
+.abas::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 25%;
+  height: 2px;
+  background: var(--sinal);
+  transform: translateX(calc(var(--aberta) * 100%));
+  transition: transform 220ms var(--saida-forte);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abas a:hover {
+    color: var(--texto);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abas::after {
+    transition: none;
+  }
+}
