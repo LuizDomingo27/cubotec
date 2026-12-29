@@ -7,28 +7,23 @@ import {
   type Resultado,
   type Vitoria,
 } from '../domain/progresso';
+import { tentarNoAparelho, type ArmazenamentoIndisponivelError } from './armazenamento';
 
-export class ProgressoIndisponivelError extends Error {
-  constructor(motivo: string, options?: ErrorOptions) {
-    super(`O progresso do jogador não pôde ser lido nem guardado: ${motivo}`, options);
-    this.name = 'ProgressoIndisponivelError';
-  }
-}
-
-/** Os dois métodos lançam ProgressoIndisponivelError quando o aparelho não colabora. */
+/** O progresso de um jogador. Lança ArmazenamentoIndisponivelError quando o aparelho não colabora. */
 export interface RepositorioDeProgresso {
   carregar(): Progresso;
   salvar(progresso: Progresso): void;
+  apagar(): void;
 }
 
-/** Guarda as vitórias. Se o aparelho não deixar, o jogo segue com elas só na memória. */
+/** Guarda as vitórias de um jogador. Se o aparelho não deixar, o jogo segue com elas só na memória. */
 export class ServicoDeProgresso {
   private progresso: Progresso = PROGRESSO_VAZIO;
   private salvou = true;
 
   constructor(
     private readonly repositorio: RepositorioDeProgresso,
-    private readonly aoFalhar: (erro: ProgressoIndisponivelError) => void,
+    private readonly aoFalhar: (erro: ArmazenamentoIndisponivelError) => void,
   ) {
     this.recarregar();
   }
@@ -42,8 +37,17 @@ export class ServicoDeProgresso {
     return this.progresso;
   }
 
+  /** Busca o que outra aba pode ter guardado depois que esta abriu. */
+  recarregar(): void {
+    const leu = this.tentar(() => {
+      // Junta em vez de trocar: a memória pode ter vitórias que não puderam ser gravadas.
+      this.progresso = juntarProgressos(this.progresso, this.repositorio.carregar());
+    });
+    // Ler não grava: o que ficou só na memória continua por guardar.
+    this.salvou &&= leu;
+  }
+
   concluir(nivel: Nivel, resultado: Resultado): Vitoria {
-    // Outra aba pode ter guardado uma vitória depois que esta abriu.
     this.recarregar();
     const vitoria = registrarVitoria(this.progresso, nivel, resultado);
     this.progresso = vitoria.progresso;
@@ -51,21 +55,12 @@ export class ServicoDeProgresso {
     return vitoria;
   }
 
-  private recarregar(): void {
-    this.salvou = this.tentar(() => {
-      // Junta em vez de trocar: a memória pode ter vitórias que não puderam ser gravadas.
-      this.progresso = juntarProgressos(this.progresso, this.repositorio.carregar());
-    });
+  apagar(): void {
+    this.progresso = PROGRESSO_VAZIO;
+    this.salvou = this.tentar(() => this.repositorio.apagar());
   }
 
   private tentar(acao: () => void): boolean {
-    try {
-      acao();
-      return true;
-    } catch (erro) {
-      if (!(erro instanceof ProgressoIndisponivelError)) throw erro;
-      this.aoFalhar(erro);
-      return false;
-    }
+    return tentarNoAparelho(acao, this.aoFalhar);
   }
 }
