@@ -55,7 +55,7 @@ export function usePartida(
         controle.avisarSem3d();
         return;
       }
-      void controle.ligar(cena);
+      controle.ligar(cena);
     };
     // Sem a letra do jogo, os símbolos usam a do sistema: o cubo abre do mesmo jeito.
     carregarLetraDosAdesivos().then(abrir, (erro: unknown) => {

@@ -133,8 +133,6 @@ export function avisoDaPartida({ etapa, dica, usouDica, novoRecorde }: Vista): s
   switch (etapa) {
     case 'abrindo':
       return TEXTOS.carregando;
-    case 'embaralhando':
-      return 'Embaralhando';
     case 'pronta':
       return 'Arraste uma camada. O tempo começa no primeiro giro';
     case 'jogando':

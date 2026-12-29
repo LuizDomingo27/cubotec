@@ -52,13 +52,6 @@ it('a mola chega ao alvo e para', () => {
   expect(parou).toBe(true);
 });
 
-it('a mola do embaralhamento mais rápido também chega ao alvo, sem disparar', () => {
-  const rapida = { resposta: 0.015, amortecimento: 1 };
-  const { valor, parou } = avancarMola({ valor: 0, velocidade: 0 }, 1, rapida, 1 / 30);
-  expect(valor).toBeCloseTo(1, 2);
-  expect(parou).toBe(true);
-});
-
 describe('peças tortas', () => {
   const [direita, esquerda, cima] = [
     { eixo: 'x', camada: 2, quartos: -1 },

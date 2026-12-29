@@ -1,4 +1,4 @@
-import type { Face, Giro } from '../../domain/cubo';
+import type { Cubo, Face, Giro } from '../../domain/cubo';
 import type { Nivel } from '../../domain/niveis';
 import * as regras from '../../domain/partida';
 import type { Resultado } from '../../domain/progresso';
@@ -10,10 +10,9 @@ export interface CuboNaTela {
   podeGirar: boolean;
   /** Termina na hora o giro em andamento e avisa `aoGirar`, se ele for do jogador. */
   assentar(): void;
-  /** Volta ao cubo montado, depois de assentar. */
-  remontar(): void;
-  /** Sem `segundos`, usa o ritmo do gesto. Com 0, termina na hora. */
-  girar(giro: Giro, segundos?: number): Promise<void>;
+  /** Troca o cubo por este, sem animação, depois de assentar. */
+  mostrar(cubo: Cubo): void;
+  girar(giro: Giro): void;
   /** Mostra um giro sem fazê-lo. */
   indicar(giro: Giro): void;
   comemorar(): void;
@@ -26,7 +25,7 @@ export interface CuboNaTela {
   empurrar(x: number, y: number): void;
 }
 
-export type Etapa = 'abrindo' | 'embaralhando' | 'sem3d' | regras.FaseDaPartida;
+export type Etapa = 'abrindo' | 'sem3d' | regras.FaseDaPartida;
 
 export interface Vista {
   readonly etapa: Etapa;
@@ -47,11 +46,6 @@ interface OpcoesDoControle {
   readonly aoVencer: (resultado: Resultado) => boolean;
 }
 
-/** O embaralhamento dura quase o mesmo com 1 ou com 60 giros, para não cansar. */
-const EMBARALHAR_EM_SEGUNDOS = 1.6;
-const GIRO_MAIS_LENTO_EM_SEGUNDOS = 0.35;
-const MILISSEGUNDOS = 1000;
-
 /**
  * Liga as regras da partida ao cubo na tela. Vive fora do React porque os gestos
  * chegam entre um desenho e outro, e a tela só acompanha por `assinar`.
@@ -59,7 +53,7 @@ const MILISSEGUNDOS = 1000;
 export class ControleDaPartida {
   private partida: regras.Partida;
   private cubo: CuboNaTela | null = null;
-  private preparo: 'abrindo' | 'embaralhando' | 'sem3d' | null = 'abrindo';
+  private preparo: 'abrindo' | 'sem3d' | null = 'abrindo';
   private dica: Giro | null = null;
   private novoRecorde = false;
   private vista: Vista;
@@ -77,9 +71,9 @@ export class ControleDaPartida {
   readonly tempo = (): number =>
     Math.round(regras.tempoDaPartida(this.partida, this.opcoes.agora()));
 
-  ligar(cubo: CuboNaTela): Promise<void> {
+  ligar(cubo: CuboNaTela): void {
     this.cubo = cubo;
-    return this.embaralhar();
+    this.embaralhar();
   }
 
   desligar(): void {
@@ -91,30 +85,17 @@ export class ControleDaPartida {
     this.publicar('sem3d');
   }
 
-  async embaralhar(): Promise<void> {
+  /** Começa outra partida. O cubo já aparece embaralhado: ver os giros entregaria a solução. */
+  embaralhar(): void {
     const { cubo } = this;
-    if (!cubo || this.preparo === 'embaralhando') return;
+    if (!cubo) return;
+    const partida = regras.criarPartida(this.opcoes.nivel, this.opcoes.sortear);
     // Antes de trocar a partida: o giro que ainda assenta pertence à anterior.
-    cubo.remontar();
-    cubo.podeGirar = false;
-    this.partida = regras.criarPartida(this.opcoes.nivel, this.opcoes.sortear);
+    cubo.mostrar(partida.cubo);
+    cubo.podeGirar = true;
+    this.partida = partida;
     this.dica = null;
     this.novoRecorde = false;
-    this.publicar('embaralhando');
-
-    const { embaralhamento } = this.partida;
-    const segundos = Math.min(
-      GIRO_MAIS_LENTO_EM_SEGUNDOS,
-      EMBARALHAR_EM_SEGUNDOS / embaralhamento.length,
-    );
-    const inicio = this.opcoes.agora();
-    for (const [indice, giro] of embaralhamento.entries()) {
-      // Em aparelho lento, os giros atrasados não são animados: o jogador não espera por eles.
-      const fimPrevisto = inicio + (indice + 1) * segundos * MILISSEGUNDOS;
-      await cubo.girar(giro, this.opcoes.agora() > fimPrevisto ? 0 : segundos);
-    }
-    if (this.cubo !== cubo) return;
-    cubo.podeGirar = true;
     this.publicar(null);
   }
 
@@ -125,7 +106,7 @@ export class ControleDaPartida {
     if (!cubo || !volta) return;
     this.partida = volta.partida;
     this.dica = null;
-    void cubo.girar(volta.giro);
+    cubo.girar(volta.giro);
     this.publicar();
   }
 
