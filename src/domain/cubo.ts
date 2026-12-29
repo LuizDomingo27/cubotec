@@ -166,15 +166,18 @@ export function adesivosDaPeca(cubo: Cubo, peca: Peca): Face[] {
   return FACES.filter((face) => produtoEscalar(peca.origem, NORMAL_DA_FACE[face]) === limite);
 }
 
+/** De qual face original é o adesivo que a peça mostra agora na face pedida, ou nulo sem adesivo. */
+export function adesivoNaFace(cubo: Cubo, peca: Peca, face: Face): Face | null {
+  const normal = NORMAL_DA_FACE[face];
+  const original = adesivosDaPeca(cubo, peca).find(
+    (cada) => produtoEscalar(orientar(peca.orientacao, NORMAL_DA_FACE[cada]), normal) === 1,
+  );
+  return original ?? null;
+}
+
 /** De qual face original veio cada adesivo que aparece agora na face pedida. */
 export function adesivosDaFace(cubo: Cubo, face: Face): Face[] {
-  const normal = NORMAL_DA_FACE[face];
-  return cubo.pecas.flatMap((peca) =>
-    adesivosDaPeca(cubo, peca).filter(
-      (original) =>
-        produtoEscalar(orientar(peca.orientacao, NORMAL_DA_FACE[original]), normal) === 1,
-    ),
-  );
+  return cubo.pecas.flatMap((peca) => adesivoNaFace(cubo, peca, face) ?? []);
 }
 
 /** Diz se cada face do cubo mostra uma só tecnologia, em qualquer posição. */
