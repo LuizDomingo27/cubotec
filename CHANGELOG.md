@@ -2,15 +2,17 @@
 
 ## 0.3.0
 
-Visual novo.
+Visual novo e níveis mais difíceis.
 
+- O nível agora é o tamanho do cubo: 2×2, 3×3, 4×4 e 5×5. Montar um abre o próximo.
+- Todo cubo vem totalmente embaralhado, desde o primeiro nível.
+- O tema dos símbolos virou escolha do jogador, com 8 opções que valem para todos os níveis.
 - O cubo abre já embaralhado, sem mostrar os giros.
 - Telas redesenhadas para celular, tablet e computador, com tudo alinhado e sem o vazio no meio das telas largas.
-- A lista de níveis começa pelo próximo nível, com um botão para jogar, e cada nível mostra o desenho do seu cubo.
 - Navegação entre níveis, tempos e jogadores sempre à mão: embaixo no celular, no topo nas telas maiores.
 - No computador, os atalhos de teclado aparecem ao lado do cubo.
 
-Os recordes e os jogadores continuam os mesmos.
+Os jogadores continuam os mesmos. Os níveis e os recordes recomeçam do zero, porque os antigos são de cubos com poucos giros.
 
 ## 0.2.0
 

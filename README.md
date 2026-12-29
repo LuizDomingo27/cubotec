@@ -4,7 +4,7 @@ Cubo mágico com símbolos de tecnologia, contra o relógio, no navegador do com
 
 **Jogar:** <https://cubotec.luiz-elayny.workers.dev>
 
-São 32 níveis, do 2×2 ao 5×5, com 48 símbolos de linguagens, bancos de dados, empresas e IAs. Vários jogadores dividem o mesmo aparelho, cada um com os próprios recordes. O jogo pode ser instalado na tela inicial e funciona sem internet.
+São 4 níveis, do 2×2 ao 5×5, sempre totalmente embaralhados, e 8 temas à escolha, com 48 símbolos de linguagens, bancos de dados, empresas e IAs. Vários jogadores dividem o mesmo aparelho, cada um com os próprios recordes. O jogo pode ser instalado na tela inicial e funciona sem internet.
 
 O jogo não tem ligação com as tecnologias citadas. Os símbolos são desenhos próprios, e os nomes são dos seus donos.
 

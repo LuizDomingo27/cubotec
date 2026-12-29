@@ -52,13 +52,9 @@ _Evitar_: Marca
 O símbolo desenhado para o jogo, com o nome da tecnologia, quando o logo oficial não pode ser usado. Não imita o logo.
 _Evitar_: Logo genérico, logo falso
 
-**Coleção**:
-As 6 tecnologias que aparecem juntas em um cubo, todas do mesmo tema. São 8, duas por tema, e as mesmas 8 se repetem em cada tamanho.
-_Evitar_: Pacote, conjunto
-
 **Tema**:
-A família de uma coleção: linguagens, bancos, empresas ou IA. O tema bancos inclui SQL e GraphQL, que são linguagens de consulta.
-_Evitar_: Categoria
+As 6 tecnologias que aparecem juntas em um cubo, da mesma família: linguagens, bancos, empresas ou IAs. São 8, dois por família. O escolhido vale para todos os níveis e jogadores do aparelho e não muda a dificuldade.
+_Evitar_: Coleção, categoria, pacote
 
 ### A partida
 
@@ -67,15 +63,11 @@ Quem joga, identificado por um apelido no aparelho, com progresso e recordes pr�
 _Evitar_: Usuário, conta, perfil
 
 **Nível**:
-Um degrau de dificuldade, definido pelo tamanho do cubo e pela quantidade de giros do embaralhamento. São 8 por tamanho, 32 no total.
+Um degrau de dificuldade, definido só pelo tamanho do cubo. São 4: 2×2, 3×3, 4×4 e 5×5. Montar um abre o próximo.
 _Evitar_: Fase, etapa
 
-**Nível Mestre**:
-O oitavo nível de cada tamanho, com embaralhamento completo. É opcional: o sétimo nível já libera o próximo tamanho.
-_Evitar_: Chefe, nível final
-
 **Embaralhamento**:
-Os giros aplicados ao cubo montado antes de o jogador começar, sorteados a cada partida. A quantidade deles define a dificuldade dentro de um mesmo tamanho.
+Os giros aplicados ao cubo montado antes de o jogador começar, sorteados a cada partida. É sempre completo: a quantidade depende só do tamanho.
 _Evitar_: Mistura
 
 **Partida**:
@@ -101,7 +93,7 @@ A indicação do próximo giro certo. A partida com dica libera o próximo níve
 _Evitar_: Ajuda, solução
 
 **Recorde**:
-O menor tempo de um jogador em um nível, entre as partidas sem dica.
+O menor tempo de um jogador em um nível, entre as partidas sem dica, com qualquer tema.
 _Evitar_: Pontuação, score
 
 **Tabela de tempos**:
