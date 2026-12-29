@@ -1,0 +1,2 @@
+node scripts/varrer-segredos.js
+npx lint-staged

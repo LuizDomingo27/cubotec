@@ -1,0 +1,127 @@
+.tela-niveis {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.placar {
+  padding: 12px var(--margem) 20px;
+}
+
+.placar .botao {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.alerta {
+  margin-top: 8px;
+  color: var(--sinal);
+}
+
+.lista-de-niveis {
+  align-self: start;
+  border-top: 1px solid var(--linha);
+}
+
+.linha {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2ch 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 var(--margem) 0 calc(var(--margem) + 22px);
+  color: var(--apagado);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* A mesma régua do jogo, deitada: cada nível é um traço. */
+.linha::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 14px;
+  height: 2px;
+  background: var(--traco);
+}
+
+.linha .tempo {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-estado='feito'] .linha,
+[data-estado='atual'] .linha {
+  color: var(--texto);
+}
+
+[data-estado='feito'] .linha::before {
+  background: var(--texto);
+}
+
+[data-estado='atual'] .linha::before {
+  width: calc(var(--margem) + 10px);
+  background: var(--sinal);
+}
+
+[data-estado='atual'] .tempo {
+  color: var(--sinal);
+}
+
+a.linha:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+a.linha:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.linha:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.sem-ligacao {
+  max-width: 62ch;
+  padding: 16px var(--margem) 20px;
+  color: var(--apagado);
+  font-size: 0.6875rem;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  .tela-niveis {
+    grid-template-columns: minmax(320px, 5fr) 7fr;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .topo {
+    grid-column: 1 / -1;
+  }
+
+  .placar {
+    align-self: end;
+    padding-bottom: 16px;
+  }
+
+  .placar .visor {
+    font-size: clamp(4.5rem, 10vw, 9rem);
+  }
+
+  .placar .botao {
+    width: auto;
+    padding: 0 20px;
+  }
+
+  .lista-de-niveis {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: center;
+    border-top: 0;
+    max-width: 640px;
+    border-left: 1px solid var(--linha);
+  }
+
+  .linha {
+    min-height: clamp(36px, 9vh, 60px);
+  }
+}

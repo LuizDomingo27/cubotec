@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import type { Nivel } from '../../domain/niveis';
+import type { Resultado } from '../../domain/progresso';
+import { carregarLetraDosAdesivos } from '../cubo3d/adesivos';
+import { CenaDoCubo } from '../cubo3d/cenaDoCubo';
+import { ControleDaPartida, type Vista } from './controleDaPartida';
+
+interface PartidaNaTela {
+  /** Vai no elemento em que o cubo aparece. */
+  readonly lugarDoCubo: RefObject<HTMLDivElement | null>;
+  readonly controle: ControleDaPartida;
+  readonly vista: Vista;
+}
+
+/** Abre o cubo 3D de um nível e acompanha a partida. O nível não muda depois de aberto. */
+export function usePartida(
+  nivel: Nivel,
+  aoVencer: (resultado: Resultado) => boolean,
+): PartidaNaTela {
+  const lugarDoCubo = useRef<HTMLDivElement>(null);
+  const [controle] = useState(
+    () =>
+      new ControleDaPartida({
+        nivel,
+        aoVencer,
+        sortear: Math.random,
+        agora: () => performance.now(),
+      }),
+  );
+  const vista = useSyncExternalStore(controle.assinar, controle.verVista);
+
+  useEffect(() => {
+    const elemento = lugarDoCubo.current;
+    if (!elemento) return;
+    let saiu = false;
+    let cena: CenaDoCubo | null = null;
+    const abrir = () => {
+      if (saiu) return;
+      try {
+        cena = new CenaDoCubo({
+          elemento,
+          tamanho: nivel.tamanho,
+          colecao: nivel.colecao,
+          aoComecarGiro: controle.aoComecarGiro,
+          aoGirar: controle.aoGirar,
+        });
+      } catch (erro) {
+        reportError(erro);
+        controle.avisarSem3d();
+        return;
+      }
+      void controle.ligar(cena);
+    };
+    // Sem a letra do jogo, os símbolos usam a do sistema: o cubo abre do mesmo jeito.
+    carregarLetraDosAdesivos().then(abrir, (erro: unknown) => {
+      reportError(erro);
+      abrir();
+    });
+    return () => {
+      saiu = true;
+      controle.desligar();
+      cena?.destruir();
+    };
+  }, [controle, nivel]);
+
+  useEffect(() => {
+    const aoEsconder = () => {
+      if (document.hidden) controle.pausar();
+    };
+    document.addEventListener('visibilitychange', aoEsconder);
+    return () => document.removeEventListener('visibilitychange', aoEsconder);
+  }, [controle]);
+
+  return { lugarDoCubo, controle, vista };
+}

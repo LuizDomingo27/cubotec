@@ -1,0 +1,80 @@
+# Dependências, segredos e análise do código. Roda na PR da dev para a main e
+# toda segunda-feira, porque uma falha nova é publicada sem que ninguém tenha
+# mexido no projeto.
+name: Segurança
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dependencias:
+    name: Dependências
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Barra só o que vai para o site; o de desenvolvimento sai no relatório.
+      - name: Produção (alta ou crítica)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Relatório completo
+        if: always()
+        run: npm audit || true
+
+  segredos:
+    name: Gitleaks
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # O histórico inteiro: uma chave apagada depois continua vazada.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/projeto:ro" zricethezav/gitleaks:v8.30.1 git /projeto --redact --no-banner
+
+  semgrep:
+    name: Semgrep
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # A regra excluída pede as ações por SHA; o padrão do projeto é por versão (@v7).
+      - run: >-
+          docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.190.0
+          semgrep scan --error --metrics=off
+          --config p/typescript --config p/react --config p/security-audit
+          --config p/github-actions
+          --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+
+  codeql:
+    name: CodeQL
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript, actions
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
